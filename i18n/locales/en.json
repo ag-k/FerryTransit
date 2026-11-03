@@ -259,7 +259,7 @@
   "VEHICLE_NOTE_CATERPILLAR_VEHICLES": "Caterpillar vehicles and road rollers must be loaded using a dolly.",
   "VEHICLE_NOTE_SPECIAL_LOADING": "However, if loading with a dolly is not possible due to vehicle weight, height, or other factors, we will discuss alternatives. In such cases, a 100% surcharge on the vehicle fare applies. For caterpillar vehicles and road rollers under 5m in length and under 2.5t in weight with rubber tires, standard vehicle fares apply.",
   "VEHICLE_NOTE_SPECIAL_FEES": "Additional fees may be charged for special costs incurred during vehicle loading, unloading, or during the voyage.",
-  "VEHICLE_NOTE_ROUND_TRIP_DISCOUNT": "Round-trip vehicle ferry fares receive a 10% discount on the return trip for the same vehicle (within 14 days).",
+  "OKI_KISEN_DISCOUNTS_SUSPENDED": "Since November 1, 2026, the return-leg discount for island resident round-trip tickets, the return-leg vehicle fare discount, and the Oki Free vehicle transport ticket have been suspended until further notice.",
   "VEHICLE_NOTE_LIMITATIONS": "Weight limit: 40t per vessel, Height limit: 3.8m per vessel, Minimum ground clearance: 15cm",
   "VEHICLE_NOTE_SPECIAL_VEHICLES": "Motorcycles with sidecars, bike trailers, and three-wheeled vehicles (trikes, etc.) are charged vehicle fares.",
   "VEHICLE_NOTE_LOADING_PROCEDURE": "Only the driver may handle vehicle loading. Passengers should board through the general boarding gate.",

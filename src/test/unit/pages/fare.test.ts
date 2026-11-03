@@ -3,6 +3,8 @@ import { mount } from '@vue/test-utils'
 import { setActivePinia, createPinia } from 'pinia'
 import Fare from '@/pages/fare.vue'
 import type { FareMaster } from '@/types/fare'
+import japanese from '../../../../i18n/locales/ja.json'
+import english from '../../../../i18n/locales/en.json'
 
 // Mock auto-imported composables
 const mockFormatCurrency = vi.fn((amount: number) => `¥${amount.toLocaleString()}`)
@@ -214,6 +216,24 @@ describe('fare.vue', () => {
     })
 
     expect(wrapper.find('h2').text()).toBe('FARE_TABLE')
+  })
+
+  it.each([
+    [japanese, /島民往復券.*航送車両.*隠岐フリー.*休止/, /復路運賃を1割引/],
+    [english, /island resident.*vehicle fare.*Oki Free.*suspended/, /10% discount on the return trip/]
+  ])('休止中の割引を案内し、旧案内を表示しない', (messages, expected, obsolete) => {
+    const translations = messages as unknown as Record<string, string>
+    const wrapper = mount(Fare, {
+      global: {
+        mocks: { $t: (key: string) => translations[key] ?? key },
+        stubs: { NuxtLink: true }
+      }
+    })
+
+    const panel = wrapper.get('#fare-tabpanel-okiKisen')
+    expect(panel.text()).toMatch(expected)
+    expect(panel.text()).not.toMatch(obsolete)
+    expect(panel.find('a[href="https://www.oki-kisen.co.jp/emergency/802"]').exists()).toBe(true)
   })
 
   it('shows loading state', async () => {

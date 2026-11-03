@@ -231,4 +231,13 @@ describe('AdminFarePage ferry fare editor', () => {
       }
     })
   })
+
+  it('データ取得に失敗した場合の初期値にも11月の車両運賃を使う', async () => {
+    mockGetCollection.mockRejectedValue(new Error('読み込みエラー'))
+    const wrapper = mountPage()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('¥19,910')
+    expect(wrapper.text()).not.toContain('¥18,260')
+  })
 })
