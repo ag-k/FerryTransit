@@ -27,7 +27,7 @@ describe('useModalFocus', () => {
 
     await second.setProps({ open: false })
     expect(first.attributes('data-top')).toBe('false')
-    second.vm.finishModalClose()
+    second.vm.$.exposed?.finishModalClose()
     await first.vm.$nextTick()
     expect(first.attributes('data-features')).toBe(String(FocusTrap.features.All))
     first.unmount()
