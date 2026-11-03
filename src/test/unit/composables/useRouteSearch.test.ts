@@ -2404,6 +2404,41 @@ describe("useRouteSearch", () => {
       vi.useRealTimers();
     });
 
+    it("出発港に戻る周回を本土への直通便として表示しない", async () => {
+      const store = useFerryStore();
+      store.timetableData = [
+        createTestFerryTrip({
+          tripId: 4101, nextId: 4102, name: "FERRY_OKI",
+          departure: "SAIGO", departureTime: "12:00",
+          arrival: "HISHIURA", arrivalTime: "13:10",
+        }),
+        createTestFerryTrip({
+          tripId: 4102, nextId: 4103, name: "FERRY_OKI",
+          departure: "HISHIURA", departureTime: "13:30",
+          arrival: "BEPPU", arrivalTime: "13:45",
+        }),
+        createTestFerryTrip({
+          tripId: 4103, nextId: 4104, name: "FERRY_OKI",
+          departure: "BEPPU", departureTime: "14:00",
+          arrival: "SAIGO", arrivalTime: "15:10",
+        }),
+        createTestFerryTrip({
+          tripId: 4104, name: "FERRY_OKI",
+          departure: "SAIGO", departureTime: "15:40",
+          arrival: "HONDO_SHICHIRUI", arrivalTime: "18:05",
+        }),
+      ];
+
+      const { searchRoutes } = useRouteSearch();
+      const date = new Date("2026-07-05T00:00:00+09:00");
+      const mainland = await searchRoutes("SAIGO", "HONDO_SHICHIRUI", date, "11:45");
+      const beppu = await searchRoutes("SAIGO", "BEPPU", date, "11:45");
+
+      expect(mainland.map((route) => route.departureTime.getHours())).toEqual([15]);
+      expect(mainland[0]?.arrivalTime.getHours()).toBe(18);
+      expect(beppu.some((route) => route.departureTime.getHours() === 12)).toBe(true);
+    });
+
     it("should chain next_id segments on the same ship without counting as transfers", async () => {
       const store = useFerryStore();
       store.timetableData = [

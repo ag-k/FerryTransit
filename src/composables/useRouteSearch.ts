@@ -1317,6 +1317,11 @@ export const useRouteSearch = () => {
           continue;
         }
 
+        // 出発港に戻ってから目的地へ向かう周回は、戻った後の出発便で案内する。
+        if (chain.some((trip) => departurePorts.includes(trip.arrival))) {
+          continue;
+        }
+
         const routeKey = `${firstTrip.tripId}-${chain
           .map((trip) => trip.tripId)
           .join("_")}`;
