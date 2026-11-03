@@ -8,6 +8,16 @@ test.describe('トップページ', () => {
     await page.waitForTimeout(1000)
   })
 
+  test('広告配信 API は外部通信せず空応答を返す', async ({ page }) => {
+    await setupPublicPageStubs(page)
+    await page.goto('/')
+    const status = await page.evaluate(async () => {
+      const response = await fetch('https://ad-test.invalid/api/ads/deliver?slotId=test')
+      return response.status
+    })
+    expect(status).toBe(204)
+  })
+
   test('バスの出発地・目的地選択にはバス停だけを表示する', async ({ page }) => {
     await setupPublicPageStubs(page)
     await page.goto('/')

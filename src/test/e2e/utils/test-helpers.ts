@@ -406,6 +406,11 @@ export const setupPublicPageStubs = async (page: Page, options: StubOptions = {}
     })
   })
 
+  // 配信先はビルド環境によって変わるため、ホスト名に依存せず外部広告をスタブする。
+  await page.route(url => url.pathname === '/api/ads/deliver' || url.pathname === '/api/ads/click', async (route) => {
+    await route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' } })
+  })
+
   const shipStatusApi = options.shipStatusApi ?? 'https://ship.nkk-oki.com/api'
 
   await page.route(`${shipStatusApi.replace(/\/$/, '')}/status`, async (route) => {
