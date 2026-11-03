@@ -58,7 +58,7 @@
           <div class="w-full md:w-1/3">
             <!-- 乗換案内（/transit）と同じ DatePicker 表示に統一（時刻なし） -->
             <DatePicker
-              :model-value="selectedDate" :min-date="today" margin="none" size="compact"
+              :model-value="selectedDate" :min-date="today" :aria-label="$t('DATE')" margin="none" size="compact"
               @update:model-value="handleDateChange" />
           </div>
           <!-- 地図表示ボタン（地図が非表示の時だけ表示、右端に配置） -->
@@ -80,6 +80,7 @@
             <div class="flex">
               <input
                 type="date"
+                :aria-label="$t('DATE')"
                 class="flex-1 px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-l-md bg-gray-100 dark:bg-slate-700 dark:text-gray-200"
                 disabled>
               <button

@@ -18,6 +18,17 @@ test.describe('トップページ', () => {
     expect(status).toBe(204)
   })
 
+  for (const { language, path, label } of [
+    { language: 'ja', path: '/', label: '出発日' },
+    { language: 'en', path: '/en', label: 'Date' }
+  ] as const) {
+    test(`時刻表の日付入力に読み上げ用の名前がある (${language})`, async ({ page }) => {
+      await setupPublicPageStubs(page, { language })
+      await page.goto(path)
+      await expect(page.getByLabel(label, { exact: true })).toBeVisible()
+    })
+  }
+
   test('港選択モーダル内でキーボードのフォーカスを保持する', async ({ page }) => {
     await setupPublicPageStubs(page)
     await page.goto('/')
