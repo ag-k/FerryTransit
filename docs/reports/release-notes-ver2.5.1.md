@@ -1,0 +1,19 @@
+# FerryTransit v2.5.1 Web リリースノート（公開前）
+
+## 日本語
+
+- 隠岐汽船の2026年11月1日改定運賃を運賃表に反映します。
+- 車両の復路割引が休止中であることを案内します。
+- 本土を目的地とする乗換検索に、本土向けの広告枠を追加します。
+- 出発港に戻る周回航路が直通便として表示される問題を修正します。
+
+今回の公開対象はWeb版と共通運賃データです。iOS・Androidアプリの案内文は別途更新します。
+
+## English
+
+- Update the fare table for Oki Kisen's fares effective November 1, 2026.
+- Indicate that the vehicle return-trip discount is suspended.
+- Add advertising slots for journeys to the mainland.
+- Fix circular routes returning to the departure port being shown as direct services.
+
+This release covers the web version and shared fare data. The iOS and Android app notices will be updated separately.
