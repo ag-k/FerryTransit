@@ -254,6 +254,27 @@ describe('fare.vue', () => {
     expect(panel.find('a[href="https://www.okikankou.com/fee_detail/"]').exists()).toBe(true)
   })
 
+  it.each([
+    [japanese, '小学生は小人運賃', '6歳以下の未就学児', '座席を1人で使用する場合は小人運賃', '6歳以上12歳未満'],
+    [english, 'Elementary school children pay the child fare', 'preschool child aged 6 or younger', 'seat alone pays the child fare', 'Children are 6-11 years old']
+  ])('隠岐汽船の小人・幼児運賃と高速船の座席条件を案内する', (messages, child, infant, seat, obsolete) => {
+    const translations = messages as unknown as Record<string, string>
+    const wrapper = mount(Fare, {
+      global: {
+        mocks: { $t: (key: string) => translations[key] ?? key },
+        stubs: { NuxtLink: true }
+      }
+    })
+    for (const id of ['okiKisen', 'rainbowJet']) {
+      const panel = wrapper.get(`#fare-tabpanel-${id}`)
+      expect(panel.text()).toContain(child)
+      expect(panel.text()).toContain(infant)
+      expect(panel.text()).not.toContain(obsolete)
+    }
+    expect(wrapper.get('#fare-tabpanel-rainbowJet').text()).toContain(seat)
+    expect(wrapper.get('#fare-tabpanel-okiKisen').text()).not.toContain(seat)
+  })
+
   it('shows loading state', async () => {
     mockFareStore.isLoading = true
     mockFareStore.error = null

@@ -705,6 +705,7 @@
         <div class="mt-2 text-sm text-gray-600 dark:text-gray-400">
           <p>{{ $t('CHILD_AGE_NOTE') }}</p>
           <p>{{ $t('INFANT_AGE_NOTE') }}</p>
+          <p>{{ $t('RAINBOW_JET_INFANT_SEAT_NOTE') }}</p>
           <p>{{ $t('RAINBOW_JET_ALL_SEATS_RESERVATION') }}</p>
           <p>{{ $t('INTERMEDIATE_STOP_INVALIDATES_TICKET') }}</p>
           <p class="text-red-600 dark:text-red-400">{{ $t('RAINBOW_JET_NO_VEHICLE') }}</p>
