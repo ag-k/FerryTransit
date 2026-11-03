@@ -70,6 +70,7 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const mapEl = ref<HTMLDivElement | null>(null)
+let disposed = false
 const showTouchHint = ref(false)
 let map: any | null = null
 let markerById: Map<string, any> | null = null
@@ -271,10 +272,13 @@ const clearRouteLayers = () => {
 }
 
 const createOrUpdateMap = async () => {
-  if (!mapEl.value) return
+  const container = mapEl.value
+  if (!container || disposed) return
   if (points.value.length === 0) return
 
   const L = await ensureLeafletLoaded()
+  // 読み込み待ちの間にモーダルが閉じられた場合は地図を作らない。
+  if (disposed || mapEl.value !== container || points.value.length === 0) return
   const defaultMarkerIcon = new L.Icon.Default()
   const selectedBusStopIcon = L.divIcon({
     className: 'selected-bus-stop-marker',
@@ -286,7 +290,7 @@ const createOrUpdateMap = async () => {
 
   // Create
   if (!map) {
-    map = L.map(mapEl.value, {
+    map = L.map(container, {
       zoomControl: true,
       attributionControl: true
     })
@@ -394,6 +398,7 @@ watch(
 )
 
 onUnmounted(() => {
+  disposed = true
   teardownTouchGuard?.()
   teardownTouchGuard = null
   clearTouchHintTimer()

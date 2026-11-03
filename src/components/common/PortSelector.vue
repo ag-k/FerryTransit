@@ -33,11 +33,13 @@
           @click="close"></div>
       </Transition>
 
-      <Transition name="modal-slide">
+      <Transition name="modal-slide" @after-leave="finishModalClose">
         <div v-if="isOpen"
-          class="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 overflow-y-auto" role="dialog"
-          aria-modal="true" data-testid="port-selector-modal" @click.self="close">
-          <div
+          class="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 overflow-y-auto" @click.self="close">
+          <FocusTrap
+            as="div" :features="focusTrapFeatures" role="dialog" aria-modal="true"
+            :aria-label="label || placeholder || $t('SELECT')" data-testid="port-selector-modal"
+            tabindex="-1" @keydown="trapModalTab"
             class="bg-app-surface text-app-fg rounded-t-2xl sm:rounded-lg shadow-xl border border-app-border/70 w-full max-w-lg max-h-[90vh] h-full sm:h-auto"
             @click.stop>
             <!-- Header -->
@@ -47,7 +49,7 @@
               </h3>
               <button type="button"
                 class="p-3 -m-3 hover:bg-app-surface-2 rounded-lg transition-colors touch-manipulation"
-                aria-label="Close" @click="close">
+                :aria-label="$t('CLOSE')" @click="close">
                 <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                   <path fill-rule="evenodd"
                     d="M4.293 4.293a1 1 0 0 1 1.414 0L10 8.586l4.293-4.293a1 1 0 1 1 1.414 1.414L11.414 10l4.293 4.293a1 1 0 0 1-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 0 1-1.414-1.414L8.586 10 4.293 5.707a1 1 0 0 1 0-1.414z"
@@ -208,7 +210,7 @@
                 </section>
               </div>
             </div>
-          </div>
+          </FocusTrap>
         </div>
       </Transition>
     </Teleport>
@@ -216,6 +218,8 @@
 </template>
 
 <script setup lang="ts">
+import { FocusTrap } from '@headlessui/vue'
+import { useModalFocus } from '@/composables/useModalFocus'
 import { useFerryStore } from '@/stores/ferry'
 import { useFavoriteStore } from '@/stores/favorite'
 import PortBadges from '@/components/common/PortBadges.vue'
@@ -314,6 +318,7 @@ const buttonId = `port-selector-${Math.random().toString(36).substr(2, 9)}`
 
 const canUseDom = computed(() => process.client && typeof document !== 'undefined')
 const isOpen = ref(false)
+const { isTopModal, focusTrapFeatures, finishModalClose, trapModalTab } = useModalFocus(isOpen)
 const searchQuery = ref('')
 const normalizedSearchQuery = computed(() => normalizeSearchText(searchQuery.value))
 
@@ -633,7 +638,7 @@ const selectRoute = (route: FavoriteRoute) => {
 onMounted(() => {
   if (!canUseDom.value) return
   const handleEsc = (event: KeyboardEvent) => {
-    if (event.key === 'Escape' && isOpen.value) {
+    if (event.key === 'Escape' && isOpen.value && isTopModal.value) {
       close()
     }
   }

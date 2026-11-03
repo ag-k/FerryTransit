@@ -10,13 +10,15 @@
     </Transition>
 
     <!-- Modal Content -->
-    <Transition name="modal-slide">
+    <Transition name="modal-slide" @after-leave="finishModalClose">
       <div
         v-if="visible"
         class="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 overflow-y-auto"
         @click.self="handleClose"
       >
-        <div
+        <FocusTrap
+          as="div" :features="focusTrapFeatures" role="dialog" aria-modal="true" :aria-label="$t('OPERATION_STATUS')"
+          tabindex="-1" @keydown="trapModalTab"
           class="bg-app-surface text-app-fg border border-app-border/70 rounded-t-2xl sm:rounded-lg shadow-xl w-full max-w-lg max-h-[90vh] sm:max-h-[90vh] sm:h-auto overflow-hidden"
           @click.stop
         >
@@ -245,7 +247,7 @@
               </PrimaryButton>
             </div>
           </div>
-        </div>
+        </FocusTrap>
       </div>
     </Transition>
   </Teleport>
@@ -258,6 +260,8 @@ import type { ShipStatus } from '~/types'
 import PrimaryButton from '@/components/common/PrimaryButton.vue'
 import SecondaryButton from '@/components/common/SecondaryButton.vue'
 import LocalShipDetailSection from '@/components/status/LocalShipDetailSection.vue'
+import { FocusTrap } from '@headlessui/vue'
+import { useModalFocus } from '@/composables/useModalFocus'
 
 interface Props {
   visible: boolean
@@ -265,6 +269,7 @@ interface Props {
 }
 
 const props = defineProps<Props>()
+const { isTopModal, focusTrapFeatures, finishModalClose, trapModalTab } = useModalFocus(() => props.visible)
 
 const emit = defineEmits<{
   'update:visible': [value: boolean]
@@ -478,7 +483,7 @@ const navigateToStatus = () => {
 // Handle ESC key
 onMounted(() => {
   const handleEsc = (event: KeyboardEvent) => {
-    if (event.key === 'Escape' && props.visible) {
+    if (event.key === 'Escape' && props.visible && isTopModal.value) {
       handleClose()
     }
   }

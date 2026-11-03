@@ -8,6 +8,7 @@
 - 内航船の小人運賃について、対象年齢を誤って限定する注記を修正します。
 - 本土を目的地とする乗換検索に、本土向けの広告枠を追加します。
 - 出発港に戻る周回航路が直通便として表示される問題を修正します。
+- モーダルをキーボードで操作しやすくし、港の地図を素早く閉じたときのエラーを修正します。
 
 今回の公開対象はWeb版と共通運賃データです。iOS・Androidアプリの案内文は別途更新します。
 
@@ -19,5 +20,6 @@
 - Correct an age note that incorrectly restricted the inter-island child fare.
 - Add advertising slots for journeys to the mainland.
 - Fix circular routes returning to the departure port being shown as direct services.
+- Improve keyboard access to dialogs and fix an error when closing a port map quickly.
 
 This release covers the web version and shared fare data. The iOS and Android app notices will be updated separately.

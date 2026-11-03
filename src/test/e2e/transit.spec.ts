@@ -162,19 +162,37 @@ test.describe('乗換案内', () => {
   test('経路マップモーダルに経路概要が表示される', async ({ page }) => {
     await runTransitSearch(page)
 
-    await page.getByTitle('マップで表示').first().click()
+    const opener = page.getByTitle('マップで表示').first()
+    await opener.focus()
+    await opener.press('Enter')
 
-    await expect(page.getByRole('heading', { name: '経路マップ' })).toBeVisible()
+    const dialog = page.getByRole('dialog', { name: '経路マップ' })
+    await expect(dialog.getByRole('heading', { name: '経路マップ' })).toBeVisible()
     await expect(page.getByText('総所要時間')).toBeVisible()
     await expect(page.getByText('合計運賃')).toBeVisible()
+    await expect(dialog.getByRole('button', { name: '閉じる' })).toBeFocused()
+    await page.keyboard.press('Shift+Tab')
+    await expect.poll(() => dialog.evaluate(element => element.contains(document.activeElement))).toBe(true)
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(opener).toBeFocused()
   })
 
   test('港詳細モーダルに乗り場情報が表示される', async ({ page }) => {
     await runTransitSearch(page)
 
-    await page.locator('table').getByRole('link').first().click()
+    const opener = page.locator('table').getByRole('link').first()
+    await opener.focus()
+    await opener.press('Enter')
 
-    await expect(page.getByText('乗り場')).toBeVisible()
-    await expect(page.getByText(/隠岐汽船フェリー/)).toBeVisible()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog.getByText('乗り場')).toBeVisible()
+    await expect(dialog.getByText(/隠岐汽船フェリー/)).toBeVisible()
+    await expect(dialog.getByRole('button', { name: '閉じる' })).toBeFocused()
+    await page.keyboard.press('Shift+Tab')
+    await expect.poll(() => dialog.evaluate(element => element.contains(document.activeElement))).toBe(true)
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(opener).toBeFocused()
   })
 })
