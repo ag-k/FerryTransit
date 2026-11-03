@@ -236,6 +236,24 @@ describe('fare.vue', () => {
     expect(panel.find('a[href="https://www.oki-kisen.co.jp/emergency/802"]').exists()).toBe(true)
   })
 
+  it.each([
+    [japanese, '※1歳未満は無料', '1歳以上小学校就学前の小児は大人1名につき1名無料', '小人は1歳以上小学校就学前'],
+    [english, '* Infants under 1 year old ride free', 'Pre-school children: 1 free per adult', 'Children: ages 1 to pre-school']
+  ])('内航船の幼児無料条件を示し、小人の年齢を誤って限定しない', (messages, infantFree, preschoolRule, obsolete) => {
+    const translations = messages as unknown as Record<string, string>
+    const wrapper = mount(Fare, {
+      global: {
+        mocks: { $t: (key: string) => translations[key] ?? key },
+        stubs: { NuxtLink: true }
+      }
+    })
+    const panel = wrapper.get('#fare-tabpanel-naikoSen')
+    expect(panel.text()).toContain(infantFree)
+    expect(panel.text()).toContain(preschoolRule)
+    expect(panel.text()).not.toContain(obsolete)
+    expect(panel.find('a[href="https://www.okikankou.com/fee_detail/"]').exists()).toBe(true)
+  })
+
   it('shows loading state', async () => {
     mockFareStore.isLoading = true
     mockFareStore.error = null

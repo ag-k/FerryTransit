@@ -540,7 +540,6 @@
           </table>
         </div>
         <div class="mt-2 text-sm text-gray-600 dark:text-gray-400">
-          <p>{{ $t('INNER_ISLAND_CHILD_AGE_NOTE') }}</p>
           <p>{{ $t('INNER_ISLAND_INFANT_FREE_NOTE') }}</p>
           <p>{{ $t('INNER_ISLAND_INFANT_PAID_NOTE') }}</p>
           <p>{{ $t('DISABILITY_FARE_APPLIES_TO_PERSON_AND_CAREGIVER') }}</p>
