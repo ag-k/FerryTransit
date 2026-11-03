@@ -252,6 +252,20 @@ describe('Transit Page', () => {
     expect(wrapper.find('h2').text()).toBe('TRANSIT')
   })
 
+  it('乗換案内の広告枠を目的地に応じて本土と島で切り替える', async () => {
+    const wrapper = createWrapper()
+    const page = wrapper.vm as typeof wrapper.vm & { departure: string; arrival: string }
+    page.departure = 'KURI'
+    page.arrival = 'HONDO_SHICHIRUI'
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('[data-slot-id="oki-ferry-transit-mainland-transit-results-lead"]').exists()).toBe(true)
+
+    page.departure = 'HONDO_SHICHIRUI'
+    page.arrival = 'KURI'
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('[data-slot-id="oki-ferry-transit-chiburijima-transit-results-lead"]').exists()).toBe(true)
+  })
+
   it('画像広告枠は乗換検索結果の後ろにだけ表示する', async () => {
     const wrapper = createWrapper()
     expect(wrapper.find('[data-slot-id="oki-ferry-transit-transit-results-image"]').exists()).toBe(false)
