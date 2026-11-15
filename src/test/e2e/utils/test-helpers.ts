@@ -45,6 +45,7 @@ export interface StubOptions {
   initialDeparture?: string
   initialArrival?: string
   language?: 'ja' | 'en'
+  initializeLocale?: boolean
   theme?: 'light' | 'dark' | 'system'
 }
 
@@ -163,6 +164,7 @@ export const setupPublicPageStubs = async (page: Page, options: StubOptions = {}
       initialDeparture,
       initialArrival,
       language,
+      initializeLocale,
       theme
     }) => {
       const originalFetch = window.fetch.bind(window)
@@ -238,16 +240,18 @@ export const setupPublicPageStubs = async (page: Page, options: StubOptions = {}
         return originalFetch(input, init)
       }
 
-      try {
-        const browserLanguage = language === 'en' ? 'en-US' : 'ja-JP'
-        Object.defineProperty(navigator, 'language', { value: browserLanguage, configurable: true })
-        Object.defineProperty(navigator, 'languages', { value: [browserLanguage], configurable: true })
-      } catch {
-        // ignore if readonly
+      if (initializeLocale) {
+        try {
+          const browserLanguage = language === 'en' ? 'en-US' : 'ja-JP'
+          Object.defineProperty(navigator, 'language', { value: browserLanguage, configurable: true })
+          Object.defineProperty(navigator, 'languages', { value: [browserLanguage], configurable: true })
+        } catch {
+          // ignore if readonly
+        }
+        document.cookie = `ferry-transit-locale=${language}; path=/`
+        window.localStorage.setItem('ferry-transit-locale', language)
+        window.localStorage.setItem('i18n_redirected', language)
       }
-      document.cookie = `ferry-transit-locale=${language}; path=/`
-      window.localStorage.setItem('ferry-transit-locale', language)
-      window.localStorage.setItem('i18n_redirected', language)
       window.localStorage.setItem('theme', theme)
       window.localStorage.setItem('rawTimetable', JSON.stringify(timetableData))
       window.localStorage.setItem('rawTimetable_time', Date.now().toString())
@@ -306,6 +310,7 @@ export const setupPublicPageStubs = async (page: Page, options: StubOptions = {}
       initialDeparture: options.initialDeparture,
       initialArrival: options.initialArrival,
       language: options.language ?? 'ja',
+      initializeLocale: options.initializeLocale ?? true,
       theme: options.theme ?? 'system'
     }
   )

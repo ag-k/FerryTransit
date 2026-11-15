@@ -157,7 +157,7 @@ export default defineNuxtConfig({
       cookieDomain: null,
       cookieSecure: true,
       cookieCrossOrigin: false,
-      fallbackLocale: "ja",
+      fallbackLocale: "en",
       redirectOn: "root",
       alwaysRedirect: false,
     },

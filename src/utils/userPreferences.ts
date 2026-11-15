@@ -2,6 +2,29 @@ export type SupportedLocale = 'ja' | 'en'
 
 export const LOCALE_STORAGE_KEY = 'ferry-transit-locale'
 
+/** Only the first device/browser preference determines a first-time visit. */
+export const getInitialBrowserLocale = (
+  languages: readonly string[] = [],
+  language?: string
+): SupportedLocale => {
+  const primaryLanguage = (languages[0] ?? language ?? '').trim().toLowerCase()
+  return primaryLanguage.split('-')[0] === 'ja' ? 'ja' : 'en'
+}
+
+export const resolveInitialRootLocale = (
+  path: string,
+  preferredLocale: string | null | undefined,
+  cookieLocale: string | null | undefined,
+  languages: readonly string[] = [],
+  language?: string
+): SupportedLocale | null => {
+  // Explicit localized URLs and unprefixed deep links keep their own locale.
+  if (path !== '/') return null
+  if (preferredLocale === 'ja' || preferredLocale === 'en') return preferredLocale
+  if (cookieLocale === 'ja' || cookieLocale === 'en') return cookieLocale
+  return getInitialBrowserLocale(languages, language)
+}
+
 const isSupportedLocale = (value: string | null): value is SupportedLocale => {
   return value === 'ja' || value === 'en'
 }
