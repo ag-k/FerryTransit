@@ -1,7 +1,7 @@
 {
   "id": "ichibata_bus_connection",
   "mode": "bus",
-  "generatedAt": "2026-08-06T16:00:10.803Z",
+  "generatedAt": "2026-12-06T10:24:22.516Z",
   "convertedAt": "2026-08-06T15:59:47.105Z",
   "source": {
     "sourceId": "ichibata-bus-connection",
@@ -34,8 +34,8 @@
     "publisherUrl": "https://bus.ichibata.co.jp/oki-kisen/oki-kisen-sichirui/",
     "lang": "ja",
     "startDate": "20260401",
-    "endDate": "20261231",
-    "version": "r8_0718_kisen_dia_20260401-20261231"
+    "endDate": "20270228",
+    "version": "r8_0718_kisen_dia_20260401-20270228"
   },
   "counts": {
     "agencies": 1,
