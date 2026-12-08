@@ -283,5 +283,40 @@
     "service_id": "range_0501_0506_0808_0816",
     "date": "20260816",
     "exception_type": "1"
+  },
+  {
+    "service_id": "winter27_weekday",
+    "date": "20270111",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "winter27_nonweekday",
+    "date": "20270111",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "winter27_weekday",
+    "date": "20270211",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "winter27_nonweekday",
+    "date": "20270211",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "winter27_weekday",
+    "date": "20270223",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "winter27_nonweekday",
+    "date": "20270223",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "winter27_late_weekend",
+    "date": "20270223",
+    "exception_type": "1"
   }
 ]
