@@ -9,7 +9,19 @@
     "saturday": "1",
     "sunday": "1",
     "start_date": "20260101",
-    "end_date": "20261231"
+    "end_date": "20271231"
+  },
+  {
+    "service_id": "route_new_year_2027",
+    "monday": "0",
+    "tuesday": "0",
+    "wednesday": "0",
+    "thursday": "0",
+    "friday": "0",
+    "saturday": "0",
+    "sunday": "0",
+    "start_date": "20260101",
+    "end_date": "20271231"
   },
   {
     "service_id": "town_daily_except_new_year",
@@ -21,7 +33,7 @@
     "saturday": "1",
     "sunday": "1",
     "start_date": "20260101",
-    "end_date": "20261231"
+    "end_date": "20271231"
   },
   {
     "service_id": "town_tsudo_mon_thu",
@@ -33,7 +45,7 @@
     "saturday": "0",
     "sunday": "0",
     "start_date": "20260101",
-    "end_date": "20261231"
+    "end_date": "20271231"
   },
   {
     "service_id": "town_takugi_tue_fri",
@@ -45,7 +57,7 @@
     "saturday": "0",
     "sunday": "0",
     "start_date": "20260101",
-    "end_date": "20261231"
+    "end_date": "20271231"
   },
   {
     "service_id": "town_utaki_wed",
@@ -57,6 +69,6 @@
     "saturday": "0",
     "sunday": "0",
     "start_date": "20260101",
-    "end_date": "20261231"
+    "end_date": "20271231"
   }
 ]

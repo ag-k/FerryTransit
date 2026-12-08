@@ -30,7 +30,7 @@ export function generateOkiAirportBusTrips(airTrips) {
 
   const busTrips = []
 
-  for (const airTrip of sortedTrips) {
+  for (const airTrip of sortedTrips.flatMap(splitNewYear2027)) {
     if (airTrip.arrival === AIRPORT_OKI) {
       busTrips.push(...createAirportToOfficeTrips(airTrip, FIRST_TRIP_ID + busTrips.length))
     }
@@ -40,6 +40,17 @@ export function generateOkiAirportBusTrips(airTrips) {
   }
 
   return busTrips
+}
+
+function splitNewYear2027(trip) {
+  const start = trip.start_date
+  const end = trip.end_date
+  if (!start || !end || end < '2027-01-01' || start > '2027-01-03') return [trip]
+  const result = []
+  if (start < '2027-01-01') result.push({ ...trip, end_date: '2026-12-31' })
+  result.push({ ...trip, start_date: start > '2027-01-01' ? start : '2027-01-01', end_date: end < '2027-01-03' ? end : '2027-01-03', newYear2027: true })
+  if (end > '2027-01-03') result.push({ ...trip, start_date: '2027-01-04' })
+  return result
 }
 
 function createAirportToOfficeTrips(airTrip, tripId) {
@@ -117,6 +128,15 @@ function createBusTrip({
   arrivalType,
   arrivalTime
 }) {
+  if (sourceTrip.newYear2027) {
+    if (departure === OKI_ICHIBATA_OFFICE && (departureTime === '09:05' || departureTime === '12:20')) {
+      departureTime = addMinutes(departureTime, 1)
+      arrivalTime = addMinutes(arrivalTime, 1)
+    } else if (departure === SAIGO && arrival === OKI_ICHIBATA_OFFICE && (departureTime === '09:56' || departureTime === '13:11')) {
+      departureTime = addMinutes(departureTime, -1)
+      arrivalTime = addMinutes(arrivalTime, -1)
+    }
+  }
   return {
     trip_id: String(tripId),
     start_date: sourceTrip.start_date,

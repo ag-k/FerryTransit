@@ -1,8 +1,8 @@
 {
   "id": "okinoshima",
   "mode": "bus",
-  "generatedAt": "2026-08-06T16:00:10.814Z",
-  "convertedAt": "2026-08-06T15:58:59.534Z",
+  "generatedAt": "2026-12-08T02:09:14.053Z",
+  "convertedAt": "2026-12-02T06:01:12.905Z",
   "source": {
     "sourceId": "okinoshima-town",
     "updatedAt": "2026-03-02",
@@ -58,16 +58,16 @@
     "publisherUrl": "https://www.town.okinoshima.shimane.jp/kanko/tounaikoutuujouhou/7990.html",
     "lang": "ja",
     "startDate": "20260101",
-    "endDate": "20261231",
-    "version": "20260302_20260101-20261231"
+    "endDate": "20271231",
+    "version": "20260302_20260101-20271231_assumed"
   },
   "counts": {
     "agencies": 2,
     "routes": 13,
     "stops": 69,
-    "trips": 64,
-    "stopTimes": 626,
-    "calendarServices": 5,
-    "calendarDates": 72
+    "trips": 91,
+    "stopTimes": 886,
+    "calendarServices": 6,
+    "calendarDates": 147
   }
 }

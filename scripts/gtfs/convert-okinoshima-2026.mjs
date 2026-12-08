@@ -12,13 +12,13 @@ const { unparse: unparseCsv } = Papa
 
 const ROOT = process.cwd()
 const SOURCE_DIR = join(ROOT, 'gtfs', 'pdf', 'bus', 'okinoshima')
-const RAW_DIR = join(ROOT, 'gtfs', 'raw', 'bus', 'okinoshima', '2026-03-02')
+const RAW_DIR = join(ROOT, 'gtfs', 'raw', 'bus', 'okinoshima', '2026-03-02-assumed-2027')
 const CURRENT_DIR = join(ROOT, 'gtfs', 'current', 'bus', 'okinoshima')
 const REPORT_DIR = join(ROOT, 'gtfs', 'reports', 'bus', 'okinoshima')
 
 const FEED_START = '20260101'
-const FEED_END = '20261231'
-const FEED_VERSION = '20260302_20260101-20261231'
+const FEED_END = '20271231'
+const FEED_VERSION = '20260302_20260101-20271231_assumed'
 const TOWN_SOURCE_URL = getTransportSourceOperation('okinoshima-town').sourceUrl
 const ICHIBATA_SOURCE_URL = 'https://oki.ichibata.co.jp/route-time.html'
 
@@ -30,14 +30,15 @@ const REQUIRED_SOURCES = [
   'seibu_20260302.pdf'
 ]
 
-const NEW_YEAR_DATES = ['20260101', '20260102', '20260103']
+const NEW_YEAR_DATES = ['20260101', '20260102', '20260103', '20270101', '20270102', '20270103']
 const YEAR_END_NEW_YEAR_DATES = [
   '20260101',
   '20260102',
   '20260103',
   '20261229',
   '20261230',
-  '20261231'
+  '20261231',
+  '20270101', '20270102', '20270103', '20271229', '20271230', '20271231'
 ]
 const JAPAN_HOLIDAYS_2026 = [
   '20260101',
@@ -56,7 +57,10 @@ const JAPAN_HOLIDAYS_2026 = [
   '20260923',
   '20261012',
   '20261103',
-  '20261123'
+  '20261123',
+  '20270101', '20270111', '20270211', '20270223', '20270321', '20270322',
+  '20270429', '20270503', '20270504', '20270505', '20270719', '20270811',
+  '20270920', '20270923', '20271011', '20271103', '20271123'
 ]
 
 const STOP_COORDS = {
@@ -318,6 +322,45 @@ const TRIPS = [
   ])
 ]
 
+// The published special timetable applies only to these three dates.
+const NEW_YEAR_2027_DEPARTURES = {
+  OKI_ICHIBATA_GOKA: ['12:28', '14:58', '09:56', '13:36'],
+  OKI_ICHIBATA_TSUMA: ['12:14', '14:34', '09:45', '13:25'],
+  OKI_ICHIBATA_NAKAMURA: ['11:53', '14:51', '09:52', '13:32'],
+  OKI_ICHIBATA_FUSE: ['11:52', '14:56', '09:54', '13:34'],
+  OKI_ICHIBATA_LOOP_RIGHT: ['09:20', '10:45', '11:39', '14:13'],
+  OKI_ICHIBATA_LOOP_LEFT: ['11:52', '13:01'],
+  OKI_ICHIBATA_SUISAN: ['11:53']
+}
+const NEW_YEAR_SERVICE = 'route_new_year_2027'
+const specialTrips = TRIPS.filter(trip =>
+  NEW_YEAR_2027_DEPARTURES[trip.routeId]?.includes(trip.stops[0].time)
+).map(trip => ({
+  ...trip,
+  tripId: `${trip.tripId}_new_year_2027`,
+  serviceId: NEW_YEAR_SERVICE,
+  stops: trip.routeId === 'OKI_ICHIBATA_LOOP_RIGHT' && trip.stops[0].time === '10:45'
+    ? trip.stops.slice(1)
+    : trip.stops
+}))
+
+specialTrips.push(
+  ...singleDirectionTrips('OKI_ICHIBATA_LOOP_RIGHT', NEW_YEAR_SERVICE, '循環線 右回り',
+    ['oki_hospital', 'ja_mae', 'bunka_kaikan', 'shioguchi', 'port_mae', 'gogin_mae', 'yaobashi', 'eigyosho'], [
+      ['10:30', '10:32', '10:36', '10:37', '10:39', '10:42', '10:44', '10:46'],
+      ['14:25', '14:27', '14:31', '14:32', '14:34', '14:37', '14:39', '14:41']
+    ]),
+  ...singleDirectionTrips('OKI_ICHIBATA_LOOP_LEFT', NEW_YEAR_SERVICE, '循環線 左回り',
+    ['eigyosho', 'shioguchi', 'port_mae', 'gogin_mae', 'yaobashi', 'bunka_kaikan', 'ja_mae', 'oki_hospital'], [
+      ['12:14', '12:16', '12:18', '12:21', '12:23', '12:24', '12:28', '12:30']
+    ]),
+  ...singleDirectionTrips('OKI_ICHIBATA_LOOP_LEFT', NEW_YEAR_SERVICE, '循環線 左回り',
+    ['eigyosho', 'nata', 'oki_hospital', 'heishinkaichi', 'yakuba_mae', 'shimonishi', 'bunka_kaikan', 'shioguchi', 'port_mae', 'gogin_mae', 'yaobashi', 'bunka_kaikan', 'ja_mae', 'oki_hospital'], [
+      ['14:34', '14:36', '14:38', '14:42', '14:44', '14:46', '14:49', '14:50', '14:52', '14:55', '14:57', '14:58', '15:02', '15:04']
+    ])
+)
+TRIPS.push(...specialTrips)
+
 function stop(id, name, lat, lon) {
   const [resolvedLat, resolvedLon] = STOP_COORDS[id] ?? [lat, lon]
 
@@ -404,6 +447,7 @@ function agencyRows() {
 function calendarRows() {
   return [
     calendar('route_daily_except_new_year', [1, 1, 1, 1, 1, 1, 1]),
+    calendar(NEW_YEAR_SERVICE, [0, 0, 0, 0, 0, 0, 0]),
     calendar('town_daily_except_new_year', [1, 1, 1, 1, 1, 1, 1]),
     calendar('town_tsudo_mon_thu', [1, 0, 0, 1, 0, 0, 0]),
     calendar('town_takugi_tue_fri', [0, 1, 0, 0, 1, 0, 0]),
@@ -428,6 +472,9 @@ function calendar(serviceId, [monday, tuesday, wednesday, thursday, friday, satu
 
 function calendarDateRows() {
   const rows = []
+  for (const date of ['20270101', '20270102', '20270103']) {
+    rows.push({ service_id: NEW_YEAR_SERVICE, date, exception_type: '1' })
+  }
   for (const serviceId of ['route_daily_except_new_year', 'town_daily_except_new_year']) {
     for (const date of NEW_YEAR_DATES) {
       rows.push({ service_id: serviceId, date, exception_type: '2' })
@@ -579,6 +626,7 @@ function writeGtfs(outputDir) {
 function parseArgs(argv) {
   return {
     outputDir: valueAfter(argv, '--output') || RAW_DIR,
+    reportDir: valueAfter(argv, '--report-dir') || REPORT_DIR,
     updateCurrent: argv.includes('--current')
   }
 }
@@ -611,7 +659,7 @@ function main() {
     cpSync(args.outputDir, CURRENT_DIR, { recursive: true })
   }
 
-  mkdirSync(REPORT_DIR, { recursive: true })
+  mkdirSync(args.reportDir, { recursive: true })
   const report = {
     convertedAt,
     sourceDir: SOURCE_DIR,
@@ -634,13 +682,15 @@ function main() {
       stopTimes: stopTimeRows().length
     },
     notes: [
+      '2027年は2026年の運行時刻と運休規則を暫定延長したもので、公式の2027年ダイヤではない',
+      '2027年1月1日から3日は町公表の路線バス特別ダイヤを反映: https://www.town.okinoshima.shimane.jp/kurashi/kokyo_kotsu/kotsu_joho/10038.html',
       '隠岐一畑交通の固定時刻表と隠岐の島町営バス3資料を GTFS に転記',
       '隠岐空港線は航空便連動の相対時刻のため固定時刻GTFSから除外',
       '町営バス都万診療所循環線は曜日別運行と祝祭日・年末年始運休を calendar/calendar_dates に反映',
       '隠岐一畑交通の運賃は区間制のため、アプリ表示用には最大運賃500円を fare_attributes に保持'
     ]
   }
-  writeFileSync(join(REPORT_DIR, '2026-03-02.conversion.json'), `${JSON.stringify(report, null, 2)}\n`, 'utf-8')
+  writeFileSync(join(args.reportDir, '2026-03-02-assumed-2027.conversion.json'), `${JSON.stringify(report, null, 2)}\n`, 'utf-8')
 
   console.log(`隠岐の島町バス GTFS を生成しました: ${args.outputDir}`)
   if (args.updateCurrent) {
