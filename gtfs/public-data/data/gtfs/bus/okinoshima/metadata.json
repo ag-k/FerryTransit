@@ -1,8 +1,8 @@
 {
   "id": "okinoshima",
   "mode": "bus",
-  "generatedAt": "2026-12-08T02:09:14.053Z",
-  "convertedAt": "2026-12-02T06:01:12.905Z",
+  "generatedAt": "2026-12-09T04:59:38.230Z",
+  "convertedAt": "2026-12-09T04:59:31.886Z",
   "source": {
     "sourceId": "okinoshima-town",
     "updatedAt": "2026-03-02",
@@ -13,7 +13,8 @@
       "https://www.town.okinoshima.shimane.jp/material/files/group/17/rosen_2.pdf",
       "https://www.town.okinoshima.shimane.jp/material/files/group/17/goka_2.pdf",
       "https://www.town.okinoshima.shimane.jp/material/files/group/17/sinnryoujo_2.pdf",
-      "https://www.town.okinoshima.shimane.jp/material/files/group/17/seibu_2.pdf"
+      "https://www.town.okinoshima.shimane.jp/material/files/group/17/seibu_2.pdf",
+      "https://www.town.okinoshima.shimane.jp/material/images/group/17/tokubetudaiya.jpg"
     ],
     "documents": [
       {
@@ -50,6 +51,13 @@
         "sourceDate": "2026-03-02",
         "url": "https://www.town.okinoshima.shimane.jp/material/files/group/17/seibu_2.pdf",
         "sha256": "498b36b348263aa841c57c618d8b74a0ca94c25a628e499687d532dcf662931f"
+      },
+      {
+        "id": "okinoshima-newyear-2027",
+        "title": "隠岐一畑交通 令和9年1月1日から3日まで路線バス運行時刻",
+        "sourceDate": "2026-11-18",
+        "url": "https://www.town.okinoshima.shimane.jp/material/images/group/17/tokubetudaiya.jpg",
+        "sha256": "9934c4fcffa6e5c491d4cb6bd8e829afca6dca0a29e5aa0709118a3d11eb7976"
       }
     ]
   },
@@ -65,8 +73,8 @@
     "agencies": 2,
     "routes": 13,
     "stops": 69,
-    "trips": 91,
-    "stopTimes": 886,
+    "trips": 84,
+    "stopTimes": 872,
     "calendarServices": 6,
     "calendarDates": 147
   }

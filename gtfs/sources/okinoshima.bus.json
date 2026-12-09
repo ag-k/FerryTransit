@@ -50,10 +50,18 @@
       "url": "https://www.town.okinoshima.shimane.jp/material/files/group/17/seibu_2.pdf",
       "file": "gtfs/pdf/bus/okinoshima/seibu_20260302.pdf",
       "sha256": "498b36b348263aa841c57c618d8b74a0ca94c25a628e499687d532dcf662931f"
+    },
+    {
+      "id": "okinoshima-newyear-2027",
+      "title": "隠岐一畑交通 令和9年1月1日から3日まで路線バス運行時刻",
+      "sourceDate": "2026-11-18",
+      "url": "https://www.town.okinoshima.shimane.jp/material/images/group/17/tokubetudaiya.jpg",
+      "file": "gtfs/pdf/bus/okinoshima/20261118-new-year-2027.jpg",
+      "sha256": "9934c4fcffa6e5c491d4cb6bd8e829afca6dca0a29e5aa0709118a3d11eb7976"
     }
   ],
   "notes": [
-    "2027年は2026年の時刻・運休規則を暫定延長したものであり、2027年の公式ダイヤとして確認したものではない",
+    "2027年1月1日から3日の隠岐一畑交通路線バスを除き、2027年は2026年の時刻・運休規則を暫定延長したものであり、2027年の公式ダイヤとして確認したものではない",
     "総合時刻表、路線バス時刻表、町営バス3路線のPDF原本は gtfs/pdf/bus/okinoshima に保管",
     "scripts/gtfs/convert-okinoshima-2026.mjs で raw/bus/okinoshima/2026-03-02 と current/bus/okinoshima を生成",
     "隠岐空港線は航空便連動の相対時刻のため固定時刻GTFSには含めない",

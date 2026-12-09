@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import Papa from 'papaparse'
+import { buildBusTripsForRoute } from '@/utils/gtfsBusTimetable'
 
 const readCsv = (file: string) => Papa.parse<Record<string, string>>(
   readFileSync(resolve(process.cwd(), 'gtfs/current/bus/okinoshima', file), 'utf8'),
@@ -30,10 +31,55 @@ describe('隠岐の島町内バスの2027年暫定ダイヤ', () => {
       .map(row => times.find(time => time.trip_id === row.trip_id)?.departure_time)
       .sort()
     expect(departures('OKI_ICHIBATA_GOKA')).toEqual(['09:56:00', '12:28:00', '13:36:00', '14:58:00'])
-    expect(departures('OKI_ICHIBATA_LOOP_LEFT')).toEqual(['11:52:00', '12:14:00', '13:01:00', '14:34:00'])
-    expect(departures('OKI_ICHIBATA_LOOP_RIGHT')).toEqual(['09:20:00', '10:30:00', '10:45:00', '11:39:00', '14:13:00', '14:25:00'])
+    expect(departures('OKI_ICHIBATA_LOOP_LEFT')).toEqual(['13:01:00'])
+    expect(departures('OKI_ICHIBATA_LOOP_RIGHT')).toEqual(['09:20:00', '11:39:00', '14:13:00'])
     expect(departures('OKI_ICHIBATA_OKI_HIGH')).toEqual([])
-    expect(departures('OKI_ICHIBATA_SUISAN')).toEqual(['11:53:00'])
+    expect(departures('OKI_ICHIBATA_SUISAN')).toEqual([])
+  })
+
+  it('年始の路線をまたぐ7本の直通便を、途中停留所から終点まで検索できる', () => {
+    const feed = JSON.parse(readFileSync(resolve(process.cwd(), 'gtfs/public-data/data/bus-search/okinoshima.json'), 'utf8'))
+    const cases = [
+      ['fukuura', 'port_mae', '09:56', '10:39'],
+      ['iibi', 'port_mae', '09:54', '10:54'],
+      ['iibi', 'port_mae', '13:34', '14:34'],
+      ['port_mae', 'iibi', '12:10', '13:13'],
+      ['port_mae', 'tsuma_mukoyama', '12:18', '13:10'],
+      ['port_mae', 'tsuma_mukoyama', '14:52', '15:44'],
+      ['nishinaka_iriguchi', 'igo', '12:15', '12:58']
+    ]
+    for (const date of ['2027-01-01', '2027-01-02', '2027-01-03']) {
+      for (const [from, to, departure, arrival] of cases) {
+        const trips = buildBusTripsForRoute(feed, `BUS_OKINOSHIMA_${from}`, `BUS_OKINOSHIMA_${to}`, date)
+        expect(trips.filter(trip => trip.departureTime === departure && trip.arrivalTime === arrival), `${date} ${from} ${to}`).toHaveLength(1)
+      }
+    }
+    const followingDay = buildBusTripsForRoute(feed, 'BUS_OKINOSHIMA_port_mae', 'BUS_OKINOSHIMA_tsuma_mukoyama', '2027-01-04')
+    expect(followingDay.some(trip => trip.departureTime === '12:18' && trip.arrivalTime === '13:10')).toBe(false)
+  })
+
+  it('年始の各停留所間検索で異なる便に同じ検索用IDを割り当てない', () => {
+    const feed = JSON.parse(readFileSync(resolve(process.cwd(), 'gtfs/public-data/data/bus-search/okinoshima.json'), 'utf8'))
+    const pairs = new Set<string>()
+    for (const trip of feed.trips.filter((item: { serviceId: string }) => item.serviceId === 'route_new_year_2027')) {
+      for (let from = 0; from < trip.stops.length; from++) {
+        for (let to = from + 1; to < trip.stops.length; to++) {
+          if (trip.stops[from][0] !== trip.stops[to][0]) pairs.add(`${trip.stops[from][0]}|${trip.stops[to][0]}`)
+        }
+      }
+    }
+    const ids = new Map<number, string>()
+    for (const pair of pairs) {
+      const [from, to] = pair.split('|')
+      const trips = buildBusTripsForRoute(feed, from, to, '2027-01-01')
+      expect(new Set(trips.map(trip => trip.tripId)).size, pair).toBe(trips.length)
+      for (const trip of trips) {
+        const key = `${pair}|${trip.departureTime}|${trip.arrivalTime}|${trip.vehicleId}`
+        const previous = ids.get(trip.tripId)
+        expect(previous === undefined || previous === key, `検索用ID ${trip.tripId}: ${previous} / ${key}`).toBe(true)
+        ids.set(trip.tripId, key)
+      }
+    }
   })
 
   it('年始と診療所線の祝日・年末を運休日にする', () => {
