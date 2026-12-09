@@ -252,6 +252,27 @@ describe('Transit Page', () => {
     expect(wrapper.find('h2').text()).toBe('TRANSIT')
   })
 
+  it('隠岐病院での乗り継ぎは乗継券・上限運賃と同時刻の注意を表示する', async () => {
+    const departureTime = new Date('2027-01-01T12:18:00+09:00')
+    const transferTime = new Date('2027-01-01T12:30:00+09:00')
+    const arrivalTime = new Date('2027-01-01T13:10:00+09:00')
+    const wrapper = createWrapper()
+    wrapper.vm.searchResults = [{
+      departureTime, arrivalTime, totalFare: 500, transferCount: 1,
+      segments: [
+        { tripId: 'local', ship: 'OKI_ICHIBATA_BUS', mode: 'BUS', operatorId: 'OKI_ICHIBATA', vehicleId: 'OKI_ICHIBATA_LOOP_LEFT', departure: 'BUS_OKINOSHIMA_port_mae', arrival: 'BUS_OKINOSHIMA_oki_hospital', departureTime, arrivalTime: transferTime, status: 0, fare: 500 },
+        { tripId: 'tsuma', ship: 'OKI_ICHIBATA_BUS', mode: 'BUS', operatorId: 'OKI_ICHIBATA', vehicleId: 'OKI_ICHIBATA_TSUMA', departure: 'BUS_OKINOSHIMA_oki_hospital', arrival: 'BUS_OKINOSHIMA_tsuma_mukoyama', departureTime: transferTime, arrivalTime, status: 0, fare: 500 }
+      ]
+    }]
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('[data-testid="oki-transfer-ticket-note"]').text()).toContain('OKI_BUS_TRANSFER_TICKET_NOTE')
+    expect(wrapper.find('[data-testid="oki-transfer-zero-wait-note"]').text()).toContain('OKI_BUS_TRANSFER_ZERO_WAIT')
+    expect(wrapper.find('[data-testid="transit-route-total-fare"]').text()).toContain('FARE_UP_TO')
+    expect(wrapper.findAll('[data-testid="transit-segment-fare"]').map(item => item.text())).toEqual([
+      'OKI_BUS_TRANSFER_INCLUDED', 'OKI_BUS_TRANSFER_INCLUDED'
+    ])
+  })
+
   it('乗換案内の広告枠を目的地に応じて本土と島で切り替える', async () => {
     const wrapper = createWrapper()
     const page = wrapper.vm as typeof wrapper.vm & { departure: string; arrival: string }

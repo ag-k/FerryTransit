@@ -26,6 +26,7 @@ import {
   loadBusTripsForRoute,
 } from "@/utils/gtfsBusTimetable";
 import { summarizeTransitRouteFare } from "@/utils/transitFare";
+import { isOkiHospitalTransfer } from "@/utils/okiBusTransfer";
 import { isTransferRouteDominated } from "@/utils/transitRouteDominance";
 
 const WALK_TRANSFER_MINUTES = 3;
@@ -1142,7 +1143,11 @@ export const useRouteSearch = () => {
         const secondArrivalTime = new Date(secondDepartureTime);
         secondArrivalTime.setHours(secondArrHours, secondArrMinutes, 0, 0);
 
-        if (secondDepartureTime <= firstArrivalTime) continue;
+        if (secondDepartureTime < firstArrivalTime) continue;
+        if (
+          secondDepartureTime.getTime() === firstArrivalTime.getTime() &&
+          !isOkiHospitalTransfer(firstTrip, secondTrip)
+        ) continue;
 
         if (isArrivalMode && secondArrivalTime > searchTime) continue;
 
@@ -1506,7 +1511,11 @@ export const useRouteSearch = () => {
             secondArrivalTime.setDate(secondArrivalTime.getDate() + 1);
           }
 
-          if (secondDepartureTime <= firstLegCandidate.arrivalTime) continue;
+          if (secondDepartureTime < firstLegCandidate.arrivalTime) continue;
+          if (
+            secondDepartureTime.getTime() === firstLegCandidate.arrivalTime.getTime() &&
+            !isOkiHospitalTransfer(firstLegCandidate.finalTrip, secondTrip)
+          ) continue;
 
           if (isArrivalMode && secondArrivalTime > searchTime) continue;
 

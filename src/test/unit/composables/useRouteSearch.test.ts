@@ -529,6 +529,53 @@ describe("useRouteSearch", () => {
   });
 
   describe("searchRoutes", () => {
+    it("年始の隠岐病院での同時刻乗り換えを2区間・上限500円で検索する", async () => {
+      const store = useFerryStore();
+      store.timetableData = [];
+      const feed = JSON.parse(readFileSync(resolve(process.cwd(), "gtfs/public-data/data/bus-search/okinoshima.json"), "utf8"));
+      vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200, json: async () => feed })));
+
+      const { searchRoutes } = useRouteSearch();
+      const routes = await searchRoutes(
+        "BUS_OKINOSHIMA_port_mae", "BUS_OKINOSHIMA_tsuma_mukoyama",
+        new Date(2027, 0, 1), "12:00", false
+      );
+      const route = routes.find(item => item.segments.length === 2 &&
+        item.segments[0]?.departureTime.getHours() === 12 &&
+        item.segments[0]?.departureTime.getMinutes() === 18 &&
+        item.segments[1]?.arrivalTime.getHours() === 13 &&
+        item.segments[1]?.arrivalTime.getMinutes() === 10);
+
+      expect(route).toBeDefined();
+      expect(route?.transferCount).toBe(1);
+      expect(route?.totalFare).toBe(500);
+      expect(route?.segments.map(segment => segment.vehicleId)).toEqual([
+        "OKI_ICHIBATA_LOOP_LEFT", "OKI_ICHIBATA_TSUMA"
+      ]);
+      expect(route?.segments[0]?.arrivalTime.getTime()).toBe(route?.segments[1]?.departureTime.getTime());
+
+      const reverseRoutes = await searchRoutes(
+        "BUS_OKINOSHIMA_fukuura", "BUS_OKINOSHIMA_port_mae",
+        new Date(2027, 0, 1), "09:00", false
+      );
+      expect(reverseRoutes.some(item => item.transferCount === 1 && item.totalFare === 500 &&
+        item.segments[0]?.departureTime.getHours() === 9 && item.segments[0]?.departureTime.getMinutes() === 56 &&
+        item.segments[1]?.arrivalTime.getHours() === 10 && item.segments[1]?.arrivalTime.getMinutes() === 39)).toBe(true);
+    });
+
+    it("対象外事業者の同時刻接続は乗り換え候補にしない", async () => {
+      const store = useFerryStore();
+      store.timetableData = [];
+      const feed = JSON.parse(readFileSync(resolve(process.cwd(), "gtfs/public-data/data/bus-search/okinoshima.json"), "utf8"));
+      feed.routes.OKI_ICHIBATA_TSUMA.agencyId = "OKINOSHIMA_TOWN";
+      vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200, json: async () => feed })));
+      const { searchRoutes } = useRouteSearch();
+      const routes = await searchRoutes("BUS_OKINOSHIMA_port_mae", "BUS_OKINOSHIMA_tsuma_mukoyama", new Date(2027, 0, 1), "12:00", false);
+      expect(routes.some(item => item.segments[0]?.departureTime.getHours() === 12 &&
+        item.segments[0]?.departureTime.getMinutes() === 18 &&
+        item.segments.at(-1)?.arrivalTime.getHours() === 13 &&
+        item.segments.at(-1)?.arrivalTime.getMinutes() === 10)).toBe(false);
+    });
     it("should find Isokaze routes from the canonical timetable on 2026-07-22", async () => {
       const store = useFerryStore();
       store.timetableData = loadCanonicalTripsByName("ISOKAZE");

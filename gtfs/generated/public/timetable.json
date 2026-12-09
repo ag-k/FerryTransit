@@ -12520,7 +12520,7 @@
   {
     "trip_id": "8100013",
     "start_date": "2026-12-26",
-    "end_date": "2027-01-03",
+    "end_date": "2026-12-31",
     "active_days": [
       0,
       1,
@@ -12546,7 +12546,7 @@
   {
     "trip_id": "8100014",
     "start_date": "2026-12-26",
-    "end_date": "2027-01-03",
+    "end_date": "2026-12-31",
     "active_days": [
       0,
       1,
@@ -12570,6 +12570,57 @@
   },
   {
     "trip_id": "8100015",
+    "start_date": "2027-01-01",
+    "end_date": "2027-01-03",
+    "active_days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "name": "OKI_AIRPORT_BUS",
+    "mode": "BUS",
+    "operator_id": "OKI_ICHIBATA",
+    "service_id": "oki_airport_bus_jal_oki_itami_20261226_20270103",
+    "departure": "AIRPORT_OKI",
+    "departure_type": "AIRPORT",
+    "departure_time": "13:00",
+    "arrival": "SAIGO",
+    "arrival_type": "PORT",
+    "arrival_time": "13:10",
+    "next_id": "8100016",
+    "status": 0
+  },
+  {
+    "trip_id": "8100016",
+    "start_date": "2027-01-01",
+    "end_date": "2027-01-03",
+    "active_days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "name": "OKI_AIRPORT_BUS",
+    "mode": "BUS",
+    "operator_id": "OKI_ICHIBATA",
+    "service_id": "oki_airport_bus_jal_oki_itami_20261226_20270103",
+    "departure": "SAIGO",
+    "departure_type": "PORT",
+    "departure_time": "13:10",
+    "arrival": "BUS_OKINOSHIMA_eigyosho",
+    "arrival_type": "STOP",
+    "arrival_time": "13:14",
+    "status": 0
+  },
+  {
+    "trip_id": "8100017",
     "start_date": "2027-01-04",
     "end_date": "2027-01-04",
     "active_days": [
@@ -12591,11 +12642,11 @@
     "arrival": "SAIGO",
     "arrival_type": "PORT",
     "arrival_time": "13:45",
-    "next_id": "8100016",
+    "next_id": "8100018",
     "status": 0
   },
   {
-    "trip_id": "8100016",
+    "trip_id": "8100018",
     "start_date": "2027-01-04",
     "end_date": "2027-01-04",
     "active_days": [
@@ -12620,7 +12671,7 @@
     "status": 0
   },
   {
-    "trip_id": "8100017",
+    "trip_id": "8100019",
     "start_date": "2026-07-01",
     "end_date": "2026-07-31",
     "active_days": [
@@ -12642,11 +12693,11 @@
     "arrival": "SAIGO",
     "arrival_type": "PORT",
     "arrival_time": "14:14",
-    "next_id": "8100018",
+    "next_id": "8100020",
     "status": 0
   },
   {
-    "trip_id": "8100018",
+    "trip_id": "8100020",
     "start_date": "2026-07-01",
     "end_date": "2026-07-31",
     "active_days": [
@@ -12671,7 +12722,7 @@
     "status": 0
   },
   {
-    "trip_id": "8100019",
+    "trip_id": "8100021",
     "start_date": "2026-08-01",
     "end_date": "2026-08-28",
     "active_days": [
@@ -12693,11 +12744,11 @@
     "arrival": "SAIGO",
     "arrival_type": "PORT",
     "arrival_time": "12:54",
-    "next_id": "8100020",
+    "next_id": "8100022",
     "status": 0
   },
   {
-    "trip_id": "8100020",
+    "trip_id": "8100022",
     "start_date": "2026-08-01",
     "end_date": "2026-08-28",
     "active_days": [
@@ -12722,7 +12773,7 @@
     "status": 0
   },
   {
-    "trip_id": "8100021",
+    "trip_id": "8100023",
     "start_date": "2026-08-29",
     "end_date": "2026-10-24",
     "active_days": [
@@ -12744,11 +12795,11 @@
     "arrival": "SAIGO",
     "arrival_type": "PORT",
     "arrival_time": "14:14",
-    "next_id": "8100022",
+    "next_id": "8100024",
     "status": 0
   },
   {
-    "trip_id": "8100022",
+    "trip_id": "8100024",
     "start_date": "2026-08-29",
     "end_date": "2026-10-24",
     "active_days": [
@@ -12773,7 +12824,7 @@
     "status": 0
   },
   {
-    "trip_id": "8100023",
+    "trip_id": "8100025",
     "start_date": "2026-10-25",
     "end_date": "2026-11-30",
     "active_days": [
@@ -12795,11 +12846,11 @@
     "arrival": "SAIGO",
     "arrival_type": "PORT",
     "arrival_time": "12:49",
-    "next_id": "8100024",
+    "next_id": "8100026",
     "status": 0
   },
   {
-    "trip_id": "8100024",
+    "trip_id": "8100026",
     "start_date": "2026-10-25",
     "end_date": "2026-11-30",
     "active_days": [
@@ -12824,7 +12875,7 @@
     "status": 0
   },
   {
-    "trip_id": "8100025",
+    "trip_id": "8100027",
     "start_date": "2026-12-01",
     "end_date": "2026-12-25",
     "active_days": [
@@ -12846,11 +12897,11 @@
     "arrival": "SAIGO",
     "arrival_type": "PORT",
     "arrival_time": "12:59",
-    "next_id": "8100026",
+    "next_id": "8100028",
     "status": 0
   },
   {
-    "trip_id": "8100026",
+    "trip_id": "8100028",
     "start_date": "2026-12-01",
     "end_date": "2026-12-25",
     "active_days": [
@@ -12875,9 +12926,9 @@
     "status": 0
   },
   {
-    "trip_id": "8100027",
+    "trip_id": "8100029",
     "start_date": "2026-12-26",
-    "end_date": "2027-01-03",
+    "end_date": "2026-12-31",
     "active_days": [
       0,
       1,
@@ -12897,12 +12948,63 @@
     "arrival": "SAIGO",
     "arrival_type": "PORT",
     "arrival_time": "12:24",
-    "next_id": "8100028",
+    "next_id": "8100030",
     "status": 0
   },
   {
-    "trip_id": "8100028",
+    "trip_id": "8100030",
     "start_date": "2026-12-26",
+    "end_date": "2026-12-31",
+    "active_days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "name": "OKI_AIRPORT_BUS",
+    "mode": "BUS",
+    "operator_id": "OKI_ICHIBATA",
+    "service_id": "oki_airport_bus_jal_oki_itami_20261226_20270103",
+    "departure": "SAIGO",
+    "departure_type": "PORT",
+    "departure_time": "12:25",
+    "arrival": "AIRPORT_OKI",
+    "arrival_type": "AIRPORT",
+    "arrival_time": "12:35",
+    "status": 0
+  },
+  {
+    "trip_id": "8100031",
+    "start_date": "2027-01-01",
+    "end_date": "2027-01-03",
+    "active_days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "name": "OKI_AIRPORT_BUS",
+    "mode": "BUS",
+    "operator_id": "OKI_ICHIBATA",
+    "service_id": "oki_airport_bus_jal_oki_itami_20261226_20270103",
+    "departure": "BUS_OKINOSHIMA_eigyosho",
+    "departure_type": "STOP",
+    "departure_time": "12:21",
+    "arrival": "SAIGO",
+    "arrival_type": "PORT",
+    "arrival_time": "12:25",
+    "next_id": "8100032",
+    "status": 0
+  },
+  {
+    "trip_id": "8100032",
+    "start_date": "2027-01-01",
     "end_date": "2027-01-03",
     "active_days": [
       0,
@@ -12926,7 +13028,7 @@
     "status": 0
   },
   {
-    "trip_id": "8100029",
+    "trip_id": "8100033",
     "start_date": "2027-01-04",
     "end_date": "2027-01-04",
     "active_days": [
@@ -12948,11 +13050,11 @@
     "arrival": "SAIGO",
     "arrival_type": "PORT",
     "arrival_time": "12:59",
-    "next_id": "8100030",
+    "next_id": "8100034",
     "status": 0
   },
   {
-    "trip_id": "8100030",
+    "trip_id": "8100034",
     "start_date": "2027-01-04",
     "end_date": "2027-01-04",
     "active_days": [
@@ -12977,8 +13079,110 @@
     "status": 0
   },
   {
-    "trip_id": "8100031",
+    "trip_id": "8100035",
     "start_date": "2026-07-01",
+    "end_date": "2026-12-31",
+    "active_days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "name": "OKI_AIRPORT_BUS",
+    "mode": "BUS",
+    "operator_id": "OKI_ICHIBATA",
+    "service_id": "oki_airport_bus_jal_oki_izumo_20260701_20270104",
+    "departure": "AIRPORT_OKI",
+    "departure_type": "AIRPORT",
+    "departure_time": "09:45",
+    "arrival": "SAIGO",
+    "arrival_type": "PORT",
+    "arrival_time": "09:55",
+    "next_id": "8100036",
+    "status": 0
+  },
+  {
+    "trip_id": "8100036",
+    "start_date": "2026-07-01",
+    "end_date": "2026-12-31",
+    "active_days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "name": "OKI_AIRPORT_BUS",
+    "mode": "BUS",
+    "operator_id": "OKI_ICHIBATA",
+    "service_id": "oki_airport_bus_jal_oki_izumo_20260701_20270104",
+    "departure": "SAIGO",
+    "departure_type": "PORT",
+    "departure_time": "09:56",
+    "arrival": "BUS_OKINOSHIMA_eigyosho",
+    "arrival_type": "STOP",
+    "arrival_time": "10:00",
+    "status": 0
+  },
+  {
+    "trip_id": "8100037",
+    "start_date": "2027-01-01",
+    "end_date": "2027-01-03",
+    "active_days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "name": "OKI_AIRPORT_BUS",
+    "mode": "BUS",
+    "operator_id": "OKI_ICHIBATA",
+    "service_id": "oki_airport_bus_jal_oki_izumo_20260701_20270104",
+    "departure": "AIRPORT_OKI",
+    "departure_type": "AIRPORT",
+    "departure_time": "09:45",
+    "arrival": "SAIGO",
+    "arrival_type": "PORT",
+    "arrival_time": "09:55",
+    "next_id": "8100038",
+    "status": 0
+  },
+  {
+    "trip_id": "8100038",
+    "start_date": "2027-01-01",
+    "end_date": "2027-01-03",
+    "active_days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "name": "OKI_AIRPORT_BUS",
+    "mode": "BUS",
+    "operator_id": "OKI_ICHIBATA",
+    "service_id": "oki_airport_bus_jal_oki_izumo_20260701_20270104",
+    "departure": "SAIGO",
+    "departure_type": "PORT",
+    "departure_time": "09:55",
+    "arrival": "BUS_OKINOSHIMA_eigyosho",
+    "arrival_type": "STOP",
+    "arrival_time": "09:59",
+    "status": 0
+  },
+  {
+    "trip_id": "8100039",
+    "start_date": "2027-01-04",
     "end_date": "2027-01-04",
     "active_days": [
       0,
@@ -12999,12 +13203,12 @@
     "arrival": "SAIGO",
     "arrival_type": "PORT",
     "arrival_time": "09:55",
-    "next_id": "8100032",
+    "next_id": "8100040",
     "status": 0
   },
   {
-    "trip_id": "8100032",
-    "start_date": "2026-07-01",
+    "trip_id": "8100040",
+    "start_date": "2027-01-04",
     "end_date": "2027-01-04",
     "active_days": [
       0,
@@ -13028,8 +13232,110 @@
     "status": 0
   },
   {
-    "trip_id": "8100033",
+    "trip_id": "8100041",
     "start_date": "2026-07-01",
+    "end_date": "2026-12-31",
+    "active_days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "name": "OKI_AIRPORT_BUS",
+    "mode": "BUS",
+    "operator_id": "OKI_ICHIBATA",
+    "service_id": "oki_airport_bus_jal_oki_izumo_20260701_20270104",
+    "departure": "BUS_OKINOSHIMA_eigyosho",
+    "departure_type": "STOP",
+    "departure_time": "09:05",
+    "arrival": "SAIGO",
+    "arrival_type": "PORT",
+    "arrival_time": "09:09",
+    "next_id": "8100042",
+    "status": 0
+  },
+  {
+    "trip_id": "8100042",
+    "start_date": "2026-07-01",
+    "end_date": "2026-12-31",
+    "active_days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "name": "OKI_AIRPORT_BUS",
+    "mode": "BUS",
+    "operator_id": "OKI_ICHIBATA",
+    "service_id": "oki_airport_bus_jal_oki_izumo_20260701_20270104",
+    "departure": "SAIGO",
+    "departure_type": "PORT",
+    "departure_time": "09:10",
+    "arrival": "AIRPORT_OKI",
+    "arrival_type": "AIRPORT",
+    "arrival_time": "09:20",
+    "status": 0
+  },
+  {
+    "trip_id": "8100043",
+    "start_date": "2027-01-01",
+    "end_date": "2027-01-03",
+    "active_days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "name": "OKI_AIRPORT_BUS",
+    "mode": "BUS",
+    "operator_id": "OKI_ICHIBATA",
+    "service_id": "oki_airport_bus_jal_oki_izumo_20260701_20270104",
+    "departure": "BUS_OKINOSHIMA_eigyosho",
+    "departure_type": "STOP",
+    "departure_time": "09:06",
+    "arrival": "SAIGO",
+    "arrival_type": "PORT",
+    "arrival_time": "09:10",
+    "next_id": "8100044",
+    "status": 0
+  },
+  {
+    "trip_id": "8100044",
+    "start_date": "2027-01-01",
+    "end_date": "2027-01-03",
+    "active_days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "name": "OKI_AIRPORT_BUS",
+    "mode": "BUS",
+    "operator_id": "OKI_ICHIBATA",
+    "service_id": "oki_airport_bus_jal_oki_izumo_20260701_20270104",
+    "departure": "SAIGO",
+    "departure_type": "PORT",
+    "departure_time": "09:10",
+    "arrival": "AIRPORT_OKI",
+    "arrival_type": "AIRPORT",
+    "arrival_time": "09:20",
+    "status": 0
+  },
+  {
+    "trip_id": "8100045",
+    "start_date": "2027-01-04",
     "end_date": "2027-01-04",
     "active_days": [
       0,
@@ -13050,12 +13356,12 @@
     "arrival": "SAIGO",
     "arrival_type": "PORT",
     "arrival_time": "09:09",
-    "next_id": "8100034",
+    "next_id": "8100046",
     "status": 0
   },
   {
-    "trip_id": "8100034",
-    "start_date": "2026-07-01",
+    "trip_id": "8100046",
+    "start_date": "2027-01-04",
     "end_date": "2027-01-04",
     "active_days": [
       0,

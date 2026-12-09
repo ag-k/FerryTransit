@@ -3,8 +3,8 @@
   "sourceId": "okinoshima-town",
   "sourceUpdatedAt": "2026-03-02",
   "officialPageUpdatedAt": "2026-03-02",
-  "convertedAt": "2026-08-06T15:58:59.534Z",
-  "feedVersion": "20260302_20260101-20261231",
+  "convertedAt": "2026-12-09T06:07:21.458Z",
+  "feedVersion": "20260302_20260101-20271231_assumed",
   "documents": [
     {
       "id": "okinoshima-sougou-20260302",
@@ -45,6 +45,14 @@
       "url": "https://www.town.okinoshima.shimane.jp/material/files/group/17/seibu_2.pdf",
       "file": "gtfs/pdf/bus/okinoshima/seibu_20260302.pdf",
       "sha256": "498b36b348263aa841c57c618d8b74a0ca94c25a628e499687d532dcf662931f"
+    },
+    {
+      "id": "okinoshima-newyear-2027",
+      "title": "隠岐一畑交通 令和9年1月1日から3日まで路線バス運行時刻",
+      "sourceDate": "2026-11-18",
+      "url": "https://www.town.okinoshima.shimane.jp/material/images/group/17/tokubetudaiya.jpg",
+      "file": "gtfs/pdf/bus/okinoshima/20261118-new-year-2027.jpg",
+      "sha256": "9934c4fcffa6e5c491d4cb6bd8e829afca6dca0a29e5aa0709118a3d11eb7976"
     }
   ]
 }

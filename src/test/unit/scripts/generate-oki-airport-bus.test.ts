@@ -61,6 +61,27 @@ const baseAirTrip = {
 >;
 
 describe("generateOkiAirportBusTrips", () => {
+  it("2027年の正月三が日だけ公式の空港連絡バス時刻にする", () => {
+    const trips: AirTripFixture[] = [{
+      ...baseAirTrip,
+      trip_id: "8000001", start_date: "2026-12-30", end_date: "2027-01-05",
+      departure: "AIRPORT_OKI", departure_type: "AIRPORT", departure_time: "10:00",
+      arrival: "AIRPORT_IZUMO", arrival_type: "AIRPORT", arrival_time: "10:30",
+    }];
+    const bus = generateOkiAirportBusTrips(trips);
+    expect(bus).toHaveLength(6);
+    expect(bus[0]).toMatchObject({ start_date: "2026-12-30", end_date: "2026-12-31", departure_time: "09:05", arrival_time: "09:09" });
+    expect(bus[2]).toMatchObject({ start_date: "2027-01-01", end_date: "2027-01-03", departure_time: "09:06", arrival_time: "09:10", next_id: bus[3].trip_id });
+    expect(bus[3]).toMatchObject({ departure_time: "09:10", arrival_time: "09:20" });
+    expect(bus[4]).toMatchObject({ start_date: "2027-01-04", end_date: "2027-01-05", departure_time: "09:05", arrival_time: "09:09" });
+    const inbound = generateOkiAirportBusTrips([{
+      ...trips[0], trip_id: "8000002", departure: "AIRPORT_IZUMO", departure_time: "09:00",
+      arrival: "AIRPORT_OKI", arrival_time: "09:30",
+    }]);
+    expect(inbound[2]).toMatchObject({ departure_time: "09:45", arrival_time: "09:55", next_id: inbound[3].trip_id });
+    expect(inbound[3]).toMatchObject({ departure_time: "09:55", arrival_time: "09:59" });
+    expect(inbound[5]).toMatchObject({ departure_time: "09:56", arrival_time: "10:00" });
+  });
   it("航空便の隠岐空港発着時刻からnext_id連結の空港連絡バスを生成する", () => {
     const trips: AirTripFixture[] = [
       {

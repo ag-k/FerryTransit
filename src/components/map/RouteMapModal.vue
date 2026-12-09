@@ -68,6 +68,9 @@
                     </p>
                   </div>
                 </div>
+                <p v-if="hasOkiTransfer" class="mt-2 text-sm text-gray-600 dark:text-gray-300">
+                  {{ $t('OKI_BUS_TRANSFER_TICKET_NOTE') }}
+                </p>
               </div>
             </div>
           </FocusTrap>
@@ -82,6 +85,7 @@ import type { TransitRoute } from '@/types'
 import { useRouteSearch } from '@/composables/useRouteSearch'
 import TimetableMap from '@/components/map/TimetableMap.vue'
 import { summarizeTransitRouteFare } from '@/utils/transitFare'
+import { hasOkiTransferFare, isOkiHospitalTransfer } from '@/utils/okiBusTransfer'
 import { FocusTrap } from '@headlessui/vue'
 import { useModalFocus } from '@/composables/useModalFocus'
 
@@ -99,10 +103,15 @@ const emit = defineEmits<{
 const { calculateDuration } = useRouteSearch()
 const { t } = useI18n()
 
+const hasOkiTransfer = computed(() => !!props.route && props.route.segments.some((segment, index, segments) =>
+  !!segments[index + 1] && isOkiHospitalTransfer(segment, segments[index + 1]!)
+))
+
 const routeFareLabel = computed(() => {
   if (!props.route) return '-'
   const route = summarizeTransitRouteFare(props.route)
-  const fare = `¥${route.knownFareTotal?.toLocaleString() ?? '0'}`
+  const rawFare = `¥${route.knownFareTotal?.toLocaleString() ?? '0'}`
+  const fare = hasOkiTransferFare(route.segments) ? t('FARE_UP_TO', { fare: rawFare }) : rawFare
   if (route.fareStatus === 'VARIABLE') {
     return route.knownFareTotal
       ? t('KNOWN_FARE_PLUS_VARIABLE', { fare })
@@ -121,7 +130,7 @@ const routeFareLabel = computed(() => {
 const isRouteFareUncertain = computed(() => {
   if (!props.route) return false
   const status = summarizeTransitRouteFare(props.route).fareStatus
-  return status === 'VARIABLE' || status === 'UNAVAILABLE'
+  return status === 'VARIABLE' || status === 'UNAVAILABLE' || hasOkiTransferFare(props.route.segments)
 })
 
 const mapRouteSegments = computed(() => {

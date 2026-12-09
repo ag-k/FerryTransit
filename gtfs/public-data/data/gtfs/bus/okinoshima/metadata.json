@@ -1,8 +1,8 @@
 {
   "id": "okinoshima",
   "mode": "bus",
-  "generatedAt": "2026-08-06T16:00:10.814Z",
-  "convertedAt": "2026-08-06T15:58:59.534Z",
+  "generatedAt": "2026-12-09T06:07:31.947Z",
+  "convertedAt": "2026-12-09T06:07:21.458Z",
   "source": {
     "sourceId": "okinoshima-town",
     "updatedAt": "2026-03-02",
@@ -13,7 +13,8 @@
       "https://www.town.okinoshima.shimane.jp/material/files/group/17/rosen_2.pdf",
       "https://www.town.okinoshima.shimane.jp/material/files/group/17/goka_2.pdf",
       "https://www.town.okinoshima.shimane.jp/material/files/group/17/sinnryoujo_2.pdf",
-      "https://www.town.okinoshima.shimane.jp/material/files/group/17/seibu_2.pdf"
+      "https://www.town.okinoshima.shimane.jp/material/files/group/17/seibu_2.pdf",
+      "https://www.town.okinoshima.shimane.jp/material/images/group/17/tokubetudaiya.jpg"
     ],
     "documents": [
       {
@@ -50,6 +51,13 @@
         "sourceDate": "2026-03-02",
         "url": "https://www.town.okinoshima.shimane.jp/material/files/group/17/seibu_2.pdf",
         "sha256": "498b36b348263aa841c57c618d8b74a0ca94c25a628e499687d532dcf662931f"
+      },
+      {
+        "id": "okinoshima-newyear-2027",
+        "title": "隠岐一畑交通 令和9年1月1日から3日まで路線バス運行時刻",
+        "sourceDate": "2026-11-18",
+        "url": "https://www.town.okinoshima.shimane.jp/material/images/group/17/tokubetudaiya.jpg",
+        "sha256": "9934c4fcffa6e5c491d4cb6bd8e829afca6dca0a29e5aa0709118a3d11eb7976"
       }
     ]
   },
@@ -58,16 +66,16 @@
     "publisherUrl": "https://www.town.okinoshima.shimane.jp/kanko/tounaikoutuujouhou/7990.html",
     "lang": "ja",
     "startDate": "20260101",
-    "endDate": "20261231",
-    "version": "20260302_20260101-20261231"
+    "endDate": "20271231",
+    "version": "20260302_20260101-20271231_assumed"
   },
   "counts": {
     "agencies": 2,
     "routes": 13,
     "stops": 69,
-    "trips": 64,
-    "stopTimes": 626,
-    "calendarServices": 5,
-    "calendarDates": 72
+    "trips": 91,
+    "stopTimes": 879,
+    "calendarServices": 6,
+    "calendarDates": 147
   }
 }

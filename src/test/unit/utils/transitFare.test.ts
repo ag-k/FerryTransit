@@ -82,4 +82,25 @@ describe('transitFare', () => {
     expect(getRouteFareSortRank(known)).toBeLessThan(getRouteFareSortRank(variable))
     expect(getRouteFareSortRank(variable)).toBeLessThan(getRouteFareSortRank(unavailable))
   })
+
+  it('対象のバス乗り継ぎは券を前提に片道500円を上限とし、他の運賃を加算する', () => {
+    const hospital = 'BUS_OKINOSHIMA_oki_hospital'
+    const first = makeSegment({
+      tripId: 'local', ship: 'OKI_ICHIBATA_BUS', mode: 'BUS', operatorId: 'OKI_ICHIBATA',
+      vehicleId: 'OKI_ICHIBATA_LOOP_LEFT', departure: 'BUS_OKINOSHIMA_port_mae', arrival: hospital,
+      arrivalTime: new Date('2027-01-01T12:30:00+09:00'), fare: 500
+    })
+    const second = makeSegment({
+      tripId: 'outlying', ship: 'OKI_ICHIBATA_BUS', mode: 'BUS', operatorId: 'OKI_ICHIBATA',
+      vehicleId: 'OKI_ICHIBATA_TSUMA', departure: hospital, arrival: 'BUS_OKINOSHIMA_tsuma_mukoyama',
+      departureTime: new Date('2027-01-01T12:30:00+09:00'), fare: 500
+    })
+    const route = summarizeTransitRouteFare(makeRoute([first, second]))
+    expect(route.totalFare).toBe(500)
+    expect(route.knownFareTotal).toBe(500)
+    expect(getRouteFareSortRank(route)).toBeGreaterThan(getRouteFareSortRank(makeRoute([makeSegment()])))
+    expect(summarizeTransitRouteFare(makeRoute([first, second, makeSegment({ fare: 1000 })])).totalFare).toBe(1500)
+    expect(summarizeTransitRouteFare(makeRoute([first, { ...second, operatorId: 'OTHER' }])).totalFare).toBe(1000)
+    expect(summarizeTransitRouteFare(makeRoute([first, { ...second, vehicleId: 'OKI_ICHIBATA_LOOP_RIGHT' }])).totalFare).toBe(1000)
+  })
 })

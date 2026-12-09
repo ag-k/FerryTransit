@@ -129,7 +129,7 @@
     "saturday": "1",
     "sunday": "1",
     "start_date": "20261101",
-    "end_date": "20261231"
+    "end_date": "20270228"
   },
   {
     "service_id": "service_sakaiminato_20260401_20260430",
@@ -237,6 +237,6 @@
     "saturday": "1",
     "sunday": "1",
     "start_date": "20261201",
-    "end_date": "20261231"
+    "end_date": "20270228"
   }
 ]
