@@ -58,3 +58,53 @@ NISHINOSHIMA_HATO,star_weekday_plus_summer,H03_HATO_1533,由良車庫,0,,波止�
 NISHINOSHIMA_DIRECT,holiday_direct_except_summer,D01_DIRECT_HOLIDAY_1130,隠岐汽船（別府港）,0,,直行便 土日祝ダイヤ,,直行便 土日祝ダイヤ（7/18-8/17運休）,D01_DIRECT_HOLIDAY_1130
 NISHINOSHIMA_DIRECT,star_weekday_plus_summer,D02_DIRECT_WEEKDAY_1210,由良車庫,1,,直行便 平日ダイヤ,,直行便 平日ダイヤ,D02_DIRECT_WEEKDAY_1210
 NISHINOSHIMA_DIRECT,holiday_direct_except_summer,D03_DIRECT_HOLIDAY_1215,由良車庫,1,,直行便 土日祝ダイヤ,,直行便 土日祝ダイヤ（7/18-8/17運休）,D03_DIRECT_HOLIDAY_1215
+NISHINOSHIMA_UGA,winter27_weekday,W27_N0_01_WK,宇賀,0,,宇賀線,,宇賀線,W27_N0_01_WK
+NISHINOSHIMA_MAIN,winter27_weekday,W27_N0_02_WK,大山,0,,1便,,1便,W27_N0_02_WK
+NISHINOSHIMA_MAIN,winter27_late_weekend,W27_N0_02_LW,隠岐汽船（別府港）,0,,1便,,1便,W27_N0_02_LW
+NISHINOSHIMA_CHINZAKI_SANDO,winter27_weekday,W27_N0_03_WK,浦郷,0,,珍崎線・三度線,,珍崎線・三度線,W27_N0_03_WK
+NISHINOSHIMA_MAIN,winter27_daily,W27_N0_04,島前病院,0,,2便,,2便,W27_N0_04
+NISHINOSHIMA_MAIN,winter27_daily,W27_N0_05,島前病院,0,,3便,,3便,W27_N0_05
+NISHINOSHIMA_MAIN,winter27_weekday,W27_N0_06_WK,宇賀,0,,4便,,4便,W27_N0_06_WK
+NISHINOSHIMA_MAIN,winter27_nonweekday,W27_N0_06_NW,隠岐汽船（別府港）,0,,4便,,4便,W27_N0_06_NW
+NISHINOSHIMA_MAIN,winter27_weekday,W27_N0_07_WK,大山,0,,5便,,5便,W27_N0_07_WK
+NISHINOSHIMA_MAIN,winter27_nonweekday,W27_N0_07_NW,隠岐汽船（別府港）,0,,5便,,5便,W27_N0_07_NW
+NISHINOSHIMA_CHINZAKI_SANDO,winter27_weekday,W27_N0_08_WK,浦郷,0,,珍崎線・三度線,,珍崎線・三度線,W27_N0_08_WK
+NISHINOSHIMA_MAIN,winter27_daily,W27_N0_09,島前病院,0,,6便,,6便,W27_N0_09
+NISHINOSHIMA_MAIN,winter27_weekday,W27_N0_10_WK,大山,0,,7便,,7便,W27_N0_10_WK
+NISHINOSHIMA_MAIN,winter27_nonweekday,W27_N0_10_NW,隠岐汽船（別府港）,0,,7便,,7便,W27_N0_10_NW
+NISHINOSHIMA_CHINZAKI_SANDO,winter27_weekday,W27_N0_11_WK,浦郷,0,,珍崎線・三度線,,珍崎線・三度線,W27_N0_11_WK
+NISHINOSHIMA_MAIN,winter27_daily,W27_N0_12,隠岐汽船（別府港）,0,,8便,,8便,W27_N0_12
+NISHINOSHIMA_MAIN,winter27_weekday,W27_N0_13_WK,宇賀,0,,9便,,9便,W27_N0_13_WK
+NISHINOSHIMA_MAIN,winter27_late_weekend,W27_N0_13_LW,隠岐汽船（別府港）,0,,9便,,9便,W27_N0_13_LW
+NISHINOSHIMA_UGA,winter27_weekday,W27_N1_01_WK,別府交通センター,1,,宇賀線,,宇賀線,W27_N1_01_WK
+NISHINOSHIMA_MAIN,winter27_weekday,W27_N1_02_WK,由良車庫,1,,1便,,1便,W27_N1_02_WK
+NISHINOSHIMA_MAIN,winter27_late_weekend,W27_N1_02_LW,由良車庫,1,,1便,,1便,W27_N1_02_LW
+NISHINOSHIMA_CHINZAKI_SANDO,winter27_weekday,W27_N1_03_WK,三度,1,,珍崎線・三度線,,珍崎線・三度線,W27_N1_03_WK
+NISHINOSHIMA_MAIN,winter27_daily,W27_N1_04,赤ノ江,1,,2便,,2便,W27_N1_04
+NISHINOSHIMA_MAIN,winter27_daily,W27_N1_05,由良車庫,1,,3便,,3便,W27_N1_05
+NISHINOSHIMA_MAIN,winter27_weekday,W27_N1_06_WK,由良車庫,1,,4便,,4便,W27_N1_06_WK
+NISHINOSHIMA_MAIN,winter27_nonweekday,W27_N1_06_NW,由良車庫,1,,4便,,4便,W27_N1_06_NW
+NISHINOSHIMA_MAIN,winter27_weekday,W27_N1_07_WK,由良車庫,1,,5便,,5便,W27_N1_07_WK
+NISHINOSHIMA_MAIN,winter27_nonweekday,W27_N1_07_NW,由良車庫,1,,5便,,5便,W27_N1_07_NW
+NISHINOSHIMA_CHINZAKI_SANDO,winter27_weekday,W27_N1_08_WK,三度,1,,珍崎線・三度線,,珍崎線・三度線,W27_N1_08_WK
+NISHINOSHIMA_MAIN,winter27_daily,W27_N1_09,由良車庫,1,,6便,,6便,W27_N1_09
+NISHINOSHIMA_MAIN,winter27_weekday,W27_N1_10_WK,由良車庫,1,,7便,,7便,W27_N1_10_WK
+NISHINOSHIMA_MAIN,winter27_nonweekday,W27_N1_10_NW,由良車庫,1,,7便,,7便,W27_N1_10_NW
+NISHINOSHIMA_CHINZAKI_SANDO,winter27_weekday,W27_N1_11_WK,三度,1,,珍崎線・三度線,,珍崎線・三度線,W27_N1_11_WK
+NISHINOSHIMA_MAIN,winter27_daily,W27_N1_12,由良車庫,1,,8便,,8便,W27_N1_12
+NISHINOSHIMA_MAIN,winter27_weekday,W27_N1_13_WK,由良車庫,1,,9便,,9便,W27_N1_13_WK
+NISHINOSHIMA_MAIN,winter27_late_weekend,W27_N1_13_LW,由良車庫,1,,9便,,9便,W27_N1_13_LW
+NISHINOSHIMA_MAIN,winter27_new_year,W27_NY0_01,隠岐汽船（別府港）,0,,正月臨時 1便,,正月臨時 1便,W27_NY0_01
+NISHINOSHIMA_MAIN,winter27_new_year,W27_NY0_02,隠岐汽船（別府港）,0,,正月臨時 2便,,正月臨時 2便,W27_NY0_02
+NISHINOSHIMA_MAIN,winter27_new_year,W27_NY0_03,隠岐汽船（別府港）,0,,正月臨時 3便,,正月臨時 3便,W27_NY0_03
+NISHINOSHIMA_MAIN,winter27_new_year,W27_NY0_04,隠岐汽船（別府港）,0,,正月臨時 4便,,正月臨時 4便,W27_NY0_04
+NISHINOSHIMA_MAIN,winter27_new_year,W27_NY0_05,隠岐汽船（別府港）,0,,正月臨時 5便,,正月臨時 5便,W27_NY0_05
+NISHINOSHIMA_MAIN,winter27_new_year,W27_NY1_01,由良車庫,1,,正月臨時 1便,,正月臨時 1便,W27_NY1_01
+NISHINOSHIMA_MAIN,winter27_new_year,W27_NY1_02,由良車庫,1,,正月臨時 2便,,正月臨時 2便,W27_NY1_02
+NISHINOSHIMA_MAIN,winter27_new_year,W27_NY1_03,由良車庫,1,,正月臨時 3便,,正月臨時 3便,W27_NY1_03
+NISHINOSHIMA_MAIN,winter27_new_year,W27_NY1_04,由良車庫,1,,正月臨時 4便,,正月臨時 4便,W27_NY1_04
+NISHINOSHIMA_MAIN,winter27_new_year,W27_NY1_05,由良車庫,1,,正月臨時 5便,,正月臨時 5便,W27_NY1_05
+NISHINOSHIMA_HATO,winter27_weekday,W27_H01_HATO_0735,由良車庫,0,,波止線 1便,,波止線 1便,W27_H01_HATO_0735
+NISHINOSHIMA_HATO,winter27_weekday,W27_H02_HATO_1130,島前病院,0,,波止線 2便,,波止線 2便,W27_H02_HATO_1130
+NISHINOSHIMA_HATO,winter27_weekday,W27_H03_HATO_1533,由良車庫,0,,波止線 3便,,波止線 3便,W27_H03_HATO_1533
+NISHINOSHIMA_DIRECT,winter27_weekday,W27_D02_DIRECT_WEEKDAY_1210,由良車庫,1,,直行便 平日ダイヤ,,直行便 平日ダイヤ,W27_D02_DIRECT_WEEKDAY_1210

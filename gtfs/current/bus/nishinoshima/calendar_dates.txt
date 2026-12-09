@@ -934,3 +934,10 @@ kuniga_summer_base_star_off,20261219,1
 kuniga_summer_base_star_off,20261220,1
 kuniga_summer_base_star_off,20261226,1
 kuniga_summer_base_star_off,20261227,1
+winter27_weekday,20270111,2
+winter27_nonweekday,20270111,1
+winter27_weekday,20270211,2
+winter27_nonweekday,20270211,1
+winter27_weekday,20270223,2
+winter27_nonweekday,20270223,1
+winter27_late_weekend,20270223,1

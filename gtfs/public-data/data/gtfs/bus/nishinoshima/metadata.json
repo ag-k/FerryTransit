@@ -1,7 +1,7 @@
 {
   "id": "nishinoshima",
   "mode": "bus",
-  "generatedAt": "2026-08-06T16:00:10.808Z",
+  "generatedAt": "2026-12-06T10:24:21.792Z",
   "convertedAt": "2026-08-06T15:59:47.094Z",
   "source": {
     "sourceId": "nishinoshima-town",
@@ -9,7 +9,9 @@
     "officialPageUpdatedAt": null,
     "legacyEndDate": null,
     "urls": [
-      "https://www.town.nishinoshima.shimane.jp/files/original/20260220140915710489010da.pdf"
+      "https://www.town.nishinoshima.shimane.jp/files/original/20260220140915710489010da.pdf",
+      "https://www.town.nishinoshima.shimane.jp/files/original/202605131341213535162e8e5.pdf",
+      "https://www.town.nishinoshima.shimane.jp/files/original/20260513134051809764dc34f.pdf"
     ],
     "documents": [
       {
@@ -18,6 +20,20 @@
         "sourceDate": "2026-03-01",
         "url": "https://www.town.nishinoshima.shimane.jp/files/original/20260220140915710489010da.pdf",
         "sha256": "60f9f0217b397d3f3d4cdfc72b6c1611bdf9c63fef3b9f017c7394993f7bc0f3"
+      },
+      {
+        "id": "nishinoshima-2027-normal",
+        "title": "西ノ島町営バス時刻表 2027年1月1日～2月28日",
+        "sourceDate": "2027-01-01",
+        "url": "https://www.town.nishinoshima.shimane.jp/files/original/202605131341213535162e8e5.pdf",
+        "sha256": "d5a6369aad999e005109bc08adfc9c330abe46d39e2d480a0da40694967596f1"
+      },
+      {
+        "id": "nishinoshima-2027-new-year",
+        "title": "西ノ島町営バス時刻表 2027年1月1日～1月3日（正月臨時ダイヤ）",
+        "sourceDate": "2027-01-01",
+        "url": "https://www.town.nishinoshima.shimane.jp/files/original/20260513134051809764dc34f.pdf",
+        "sha256": "b338b84e9073ff756c91838d95a79a9b069ca40327173fc65935674ce78b3834"
       }
     ]
   },
@@ -26,16 +42,16 @@
     "publisherUrl": "https://www.town.nishinoshima.shimane.jp/bunya/b_kurashi/b_kotsu/47",
     "lang": "ja",
     "startDate": "20260301",
-    "endDate": "20261231",
-    "version": "20260220140915710489010da_20260301-20261231_rev20260731_symbols"
+    "endDate": "20270228",
+    "version": "nishinoshima_2026-2027_winter"
   },
   "counts": {
     "agencies": 1,
     "routes": 6,
     "stops": 27,
-    "trips": 59,
-    "stopTimes": 817,
-    "calendarServices": 7,
-    "calendarDates": 935
+    "trips": 109,
+    "stopTimes": 1499,
+    "calendarServices": 12,
+    "calendarDates": 942
   }
 }
