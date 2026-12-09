@@ -62,6 +62,7 @@
   ],
   "notes": [
     "2027年1月1日から3日の隠岐一畑交通路線バスを除き、2027年は2026年の時刻・運休規則を暫定延長したものであり、2027年の公式ダイヤとして確認したものではない",
+    "年始を含め循環線・水産高校線と都万線・五箇線・中村線・布施線の間は隠岐病院で乗り換えが必要: https://oki.ichibata.co.jp/route.html",
     "総合時刻表、路線バス時刻表、町営バス3路線のPDF原本は gtfs/pdf/bus/okinoshima に保管",
     "scripts/gtfs/convert-okinoshima-2026.mjs で raw/bus/okinoshima/2026-03-02 と current/bus/okinoshima を生成",
     "隠岐空港線は航空便連動の相対時刻のため固定時刻GTFSには含めない",

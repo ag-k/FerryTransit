@@ -1,8 +1,8 @@
 {
   "id": "okinoshima",
   "mode": "bus",
-  "generatedAt": "2026-12-09T04:59:38.230Z",
-  "convertedAt": "2026-12-09T04:59:31.886Z",
+  "generatedAt": "2026-12-09T06:07:31.947Z",
+  "convertedAt": "2026-12-09T06:07:21.458Z",
   "source": {
     "sourceId": "okinoshima-town",
     "updatedAt": "2026-03-02",
@@ -73,8 +73,8 @@
     "agencies": 2,
     "routes": 13,
     "stops": 69,
-    "trips": 84,
-    "stopTimes": 872,
+    "trips": 91,
+    "stopTimes": 879,
     "calendarServices": 6,
     "calendarDates": 147
   }

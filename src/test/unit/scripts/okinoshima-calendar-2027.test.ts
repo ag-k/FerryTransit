@@ -31,27 +31,35 @@ describe('隠岐の島町内バスの2027年暫定ダイヤ', () => {
       .map(row => times.find(time => time.trip_id === row.trip_id)?.departure_time)
       .sort()
     expect(departures('OKI_ICHIBATA_GOKA')).toEqual(['09:56:00', '12:28:00', '13:36:00', '14:58:00'])
-    expect(departures('OKI_ICHIBATA_LOOP_LEFT')).toEqual(['13:01:00'])
-    expect(departures('OKI_ICHIBATA_LOOP_RIGHT')).toEqual(['09:20:00', '11:39:00', '14:13:00'])
+    expect(departures('OKI_ICHIBATA_LOOP_LEFT')).toEqual(['11:52:00', '12:14:00', '13:01:00', '14:34:00'])
+    expect(departures('OKI_ICHIBATA_LOOP_RIGHT')).toEqual(['09:20:00', '10:30:00', '10:45:00', '11:39:00', '14:13:00', '14:25:00'])
     expect(departures('OKI_ICHIBATA_OKI_HIGH')).toEqual([])
-    expect(departures('OKI_ICHIBATA_SUISAN')).toEqual([])
+    expect(departures('OKI_ICHIBATA_SUISAN')).toEqual(['11:53:00'])
   })
 
-  it('年始の路線をまたぐ7本の直通便を、途中停留所から終点まで検索できる', () => {
+  it('年始の路線間移動は隠岐病院で別便に乗り換える', () => {
     const feed = JSON.parse(readFileSync(resolve(process.cwd(), 'gtfs/public-data/data/bus-search/okinoshima.json'), 'utf8'))
     const cases = [
-      ['fukuura', 'port_mae', '09:56', '10:39'],
-      ['iibi', 'port_mae', '09:54', '10:54'],
-      ['iibi', 'port_mae', '13:34', '14:34'],
-      ['port_mae', 'iibi', '12:10', '13:13'],
-      ['port_mae', 'tsuma_mukoyama', '12:18', '13:10'],
-      ['port_mae', 'tsuma_mukoyama', '14:52', '15:44'],
-      ['nishinaka_iriguchi', 'igo', '12:15', '12:58']
+      ['fukuura', 'port_mae', '09:56', '10:30', '10:39'],
+      ['iibi', 'port_mae', '09:54', '10:45', '10:54'],
+      ['iibi', 'port_mae', '13:34', '14:25', '14:34'],
+      ['port_mae', 'iibi', '12:10', '12:22', '13:13'],
+      ['port_mae', 'tsuma_mukoyama', '12:18', '12:30', '13:10'],
+      ['port_mae', 'tsuma_mukoyama', '14:52', '15:04', '15:44'],
+      ['nishinaka_iriguchi', 'igo', '12:15', '12:25', '12:58']
     ]
     for (const date of ['2027-01-01', '2027-01-02', '2027-01-03']) {
-      for (const [from, to, departure, arrival] of cases) {
-        const trips = buildBusTripsForRoute(feed, `BUS_OKINOSHIMA_${from}`, `BUS_OKINOSHIMA_${to}`, date)
-        expect(trips.filter(trip => trip.departureTime === departure && trip.arrivalTime === arrival), `${date} ${from} ${to}`).toHaveLength(1)
+      for (const [from, to, departure, transfer, arrival] of cases) {
+        const a = `BUS_OKINOSHIMA_${from}`
+        const b = 'BUS_OKINOSHIMA_oki_hospital'
+        const c = `BUS_OKINOSHIMA_${to}`
+        const first = buildBusTripsForRoute(feed, a, b, date).filter(trip => trip.departureTime === departure && trip.arrivalTime === transfer)
+        const second = buildBusTripsForRoute(feed, b, c, date).filter(trip => trip.departureTime === transfer && trip.arrivalTime === arrival)
+        const direct = buildBusTripsForRoute(feed, a, c, date).filter(trip => trip.departureTime === departure && trip.arrivalTime === arrival)
+        expect(first, `${date} ${from} -> hospital`).toHaveLength(1)
+        expect(second, `${date} hospital -> ${to}`).toHaveLength(1)
+        expect(first[0].tripId).not.toBe(second[0].tripId)
+        expect(direct, `${date} ${from} -> ${to}`).toHaveLength(0)
       }
     }
     const followingDay = buildBusTripsForRoute(feed, 'BUS_OKINOSHIMA_port_mae', 'BUS_OKINOSHIMA_tsuma_mukoyama', '2027-01-04')

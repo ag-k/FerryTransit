@@ -756,6 +756,30 @@
     "jpPatternId": "OKINOSHIMA_TOWN_SEIBU_1_02_1328"
   },
   {
+    "routeId": "OKINOSHIMA_TOWN_SEIBU",
+    "serviceId": "town_daily_except_new_year",
+    "tripId": "OKINOSHIMA_TOWN_SEIBU_1_03_1608",
+    "headsign": "蔵田",
+    "directionId": 1,
+    "blockId": "",
+    "shortName": "都万西部線",
+    "shapeId": "",
+    "jpTripDesc": "",
+    "jpPatternId": "OKINOSHIMA_TOWN_SEIBU_1_03_1608"
+  },
+  {
+    "routeId": "OKI_ICHIBATA_LOOP_LEFT",
+    "serviceId": "route_new_year_2027",
+    "tripId": "OKI_ICHIBATA_LOOP_LEFT_0_01_1434",
+    "headsign": "隠岐病院",
+    "directionId": 0,
+    "blockId": "",
+    "shortName": "循環線 左回り",
+    "shapeId": "",
+    "jpTripDesc": "",
+    "jpPatternId": "OKI_ICHIBATA_LOOP_LEFT_0_01_1434"
+  },
+  {
     "routeId": "OKI_ICHIBATA_FUSE",
     "serviceId": "route_new_year_2027",
     "tripId": "OKI_ICHIBATA_FUSE_0_02_1152_new_year_2027",
@@ -766,6 +790,18 @@
     "shapeId": "",
     "jpTripDesc": "",
     "jpPatternId": "OKI_ICHIBATA_FUSE_0_02_1152_new_year_2027"
+  },
+  {
+    "routeId": "OKI_ICHIBATA_LOOP_LEFT",
+    "serviceId": "route_new_year_2027",
+    "tripId": "OKI_ICHIBATA_LOOP_LEFT_0_02_1152_new_year_2027",
+    "headsign": "営業所",
+    "directionId": 0,
+    "blockId": "",
+    "shortName": "循環線 左回り",
+    "shapeId": "",
+    "jpTripDesc": "",
+    "jpPatternId": "OKI_ICHIBATA_LOOP_LEFT_0_02_1152_new_year_2027"
   },
   {
     "routeId": "OKI_ICHIBATA_FUSE",
@@ -780,16 +816,64 @@
     "jpPatternId": "OKI_ICHIBATA_FUSE_0_03_1456_new_year_2027"
   },
   {
+    "routeId": "OKI_ICHIBATA_LOOP_LEFT",
+    "serviceId": "route_new_year_2027",
+    "tripId": "OKI_ICHIBATA_LOOP_LEFT_0_03_1301_new_year_2027",
+    "headsign": "営業所",
+    "directionId": 0,
+    "blockId": "",
+    "shortName": "循環線 左回り",
+    "shapeId": "",
+    "jpTripDesc": "",
+    "jpPatternId": "OKI_ICHIBATA_LOOP_LEFT_0_03_1301_new_year_2027"
+  },
+  {
     "routeId": "OKI_ICHIBATA_FUSE",
     "serviceId": "route_new_year_2027",
     "tripId": "OKI_ICHIBATA_FUSE_1_02_0954_new_year_2027",
-    "headsign": "営業所",
+    "headsign": "隠岐病院",
     "directionId": 1,
     "blockId": "",
     "shortName": "布施線",
     "shapeId": "",
     "jpTripDesc": "",
     "jpPatternId": "OKI_ICHIBATA_FUSE_1_02_0954_new_year_2027"
+  },
+  {
+    "routeId": "OKI_ICHIBATA_LOOP_RIGHT",
+    "serviceId": "route_new_year_2027",
+    "tripId": "OKI_ICHIBATA_LOOP_RIGHT_0_01_0920_new_year_2027",
+    "headsign": "営業所",
+    "directionId": 0,
+    "blockId": "",
+    "shortName": "循環線 右回り",
+    "shapeId": "",
+    "jpTripDesc": "",
+    "jpPatternId": "OKI_ICHIBATA_LOOP_RIGHT_0_01_0920_new_year_2027"
+  },
+  {
+    "routeId": "OKI_ICHIBATA_FUSE",
+    "serviceId": "route_new_year_2027",
+    "tripId": "OKI_ICHIBATA_FUSE_1_03_1334_new_year_2027",
+    "headsign": "隠岐病院",
+    "directionId": 1,
+    "blockId": "",
+    "shortName": "布施線",
+    "shapeId": "",
+    "jpTripDesc": "",
+    "jpPatternId": "OKI_ICHIBATA_FUSE_1_03_1334_new_year_2027"
+  },
+  {
+    "routeId": "OKI_ICHIBATA_LOOP_RIGHT",
+    "serviceId": "route_new_year_2027",
+    "tripId": "OKI_ICHIBATA_LOOP_RIGHT_0_02_1045_new_year_2027",
+    "headsign": "営業所",
+    "directionId": 0,
+    "blockId": "",
+    "shortName": "循環線 右回り",
+    "shapeId": "",
+    "jpTripDesc": "",
+    "jpPatternId": "OKI_ICHIBATA_LOOP_RIGHT_0_02_1045_new_year_2027"
   },
   {
     "routeId": "OKI_ICHIBATA_GOKA",
@@ -804,16 +888,16 @@
     "jpPatternId": "OKI_ICHIBATA_GOKA_0_02_1228_new_year_2027"
   },
   {
-    "routeId": "OKI_ICHIBATA_FUSE",
+    "routeId": "OKI_ICHIBATA_LOOP_RIGHT",
     "serviceId": "route_new_year_2027",
-    "tripId": "OKI_ICHIBATA_FUSE_1_03_1334_new_year_2027",
+    "tripId": "OKI_ICHIBATA_LOOP_RIGHT_0_03_1139_new_year_2027",
     "headsign": "営業所",
-    "directionId": 1,
+    "directionId": 0,
     "blockId": "",
-    "shortName": "布施線",
+    "shortName": "循環線 右回り",
     "shapeId": "",
     "jpTripDesc": "",
-    "jpPatternId": "OKI_ICHIBATA_FUSE_1_03_1334_new_year_2027"
+    "jpPatternId": "OKI_ICHIBATA_LOOP_RIGHT_0_03_1139_new_year_2027"
   },
   {
     "routeId": "OKI_ICHIBATA_GOKA",
@@ -828,16 +912,40 @@
     "jpPatternId": "OKI_ICHIBATA_GOKA_0_03_1458_new_year_2027"
   },
   {
+    "routeId": "OKI_ICHIBATA_LOOP_RIGHT",
+    "serviceId": "route_new_year_2027",
+    "tripId": "OKI_ICHIBATA_LOOP_RIGHT_0_04_1413_new_year_2027",
+    "headsign": "営業所",
+    "directionId": 0,
+    "blockId": "",
+    "shortName": "循環線 右回り",
+    "shapeId": "",
+    "jpTripDesc": "",
+    "jpPatternId": "OKI_ICHIBATA_LOOP_RIGHT_0_04_1413_new_year_2027"
+  },
+  {
     "routeId": "OKI_ICHIBATA_GOKA",
     "serviceId": "route_new_year_2027",
     "tripId": "OKI_ICHIBATA_GOKA_1_02_0956_new_year_2027",
-    "headsign": "営業所",
+    "headsign": "隠岐病院",
     "directionId": 1,
     "blockId": "",
     "shortName": "五箇線",
     "shapeId": "",
     "jpTripDesc": "",
     "jpPatternId": "OKI_ICHIBATA_GOKA_1_02_0956_new_year_2027"
+  },
+  {
+    "routeId": "OKI_ICHIBATA_SUISAN",
+    "serviceId": "route_new_year_2027",
+    "tripId": "OKI_ICHIBATA_SUISAN_0_02_1153_new_year_2027",
+    "headsign": "営業所",
+    "directionId": 0,
+    "blockId": "",
+    "shortName": "水産高校線",
+    "shapeId": "",
+    "jpTripDesc": "",
+    "jpPatternId": "OKI_ICHIBATA_SUISAN_0_02_1153_new_year_2027"
   },
   {
     "routeId": "OKI_ICHIBATA_GOKA",
@@ -854,98 +962,38 @@
   {
     "routeId": "OKI_ICHIBATA_LOOP_LEFT",
     "serviceId": "route_new_year_2027",
-    "tripId": "OKI_ICHIBATA_LOOP_LEFT_0_03_1301_new_year_2027",
-    "headsign": "営業所",
+    "tripId": "OKI_ICHIBATA_LOOP_LEFT_0_01_1214",
+    "headsign": "隠岐病院",
     "directionId": 0,
     "blockId": "",
     "shortName": "循環線 左回り",
     "shapeId": "",
     "jpTripDesc": "",
-    "jpPatternId": "OKI_ICHIBATA_LOOP_LEFT_0_03_1301_new_year_2027"
-  },
-  {
-    "routeId": "OKI_ICHIBATA_NAKAMURA",
-    "serviceId": "route_new_year_2027",
-    "tripId": "OKI_ICHIBATA_NAKAMURA_0_03_1451_new_year_2027",
-    "headsign": "伊後",
-    "directionId": 0,
-    "blockId": "",
-    "shortName": "中村線",
-    "shapeId": "",
-    "jpTripDesc": "",
-    "jpPatternId": "OKI_ICHIBATA_NAKAMURA_0_03_1451_new_year_2027"
+    "jpPatternId": "OKI_ICHIBATA_LOOP_LEFT_0_01_1214"
   },
   {
     "routeId": "OKI_ICHIBATA_LOOP_RIGHT",
     "serviceId": "route_new_year_2027",
-    "tripId": "OKI_ICHIBATA_LOOP_RIGHT_0_01_0920_new_year_2027",
+    "tripId": "OKI_ICHIBATA_LOOP_RIGHT_0_01_1030",
     "headsign": "営業所",
     "directionId": 0,
     "blockId": "",
     "shortName": "循環線 右回り",
     "shapeId": "",
     "jpTripDesc": "",
-    "jpPatternId": "OKI_ICHIBATA_LOOP_RIGHT_0_01_0920_new_year_2027"
-  },
-  {
-    "routeId": "OKI_ICHIBATA_NAKAMURA",
-    "serviceId": "route_new_year_2027",
-    "tripId": "OKI_ICHIBATA_NAKAMURA_1_02_0952_new_year_2027",
-    "headsign": "営業所",
-    "directionId": 1,
-    "blockId": "",
-    "shortName": "中村線",
-    "shapeId": "",
-    "jpTripDesc": "",
-    "jpPatternId": "OKI_ICHIBATA_NAKAMURA_1_02_0952_new_year_2027"
+    "jpPatternId": "OKI_ICHIBATA_LOOP_RIGHT_0_01_1030"
   },
   {
     "routeId": "OKI_ICHIBATA_LOOP_RIGHT",
     "serviceId": "route_new_year_2027",
-    "tripId": "OKI_ICHIBATA_LOOP_RIGHT_0_03_1139_new_year_2027",
+    "tripId": "OKI_ICHIBATA_LOOP_RIGHT_0_02_1425",
     "headsign": "営業所",
     "directionId": 0,
     "blockId": "",
     "shortName": "循環線 右回り",
     "shapeId": "",
     "jpTripDesc": "",
-    "jpPatternId": "OKI_ICHIBATA_LOOP_RIGHT_0_03_1139_new_year_2027"
-  },
-  {
-    "routeId": "OKI_ICHIBATA_NAKAMURA",
-    "serviceId": "route_new_year_2027",
-    "tripId": "OKI_ICHIBATA_NAKAMURA_1_03_1332_new_year_2027",
-    "headsign": "営業所",
-    "directionId": 1,
-    "blockId": "",
-    "shortName": "中村線",
-    "shapeId": "",
-    "jpTripDesc": "",
-    "jpPatternId": "OKI_ICHIBATA_NAKAMURA_1_03_1332_new_year_2027"
-  },
-  {
-    "routeId": "OKI_ICHIBATA_LOOP_RIGHT",
-    "serviceId": "route_new_year_2027",
-    "tripId": "OKI_ICHIBATA_LOOP_RIGHT_0_04_1413_new_year_2027",
-    "headsign": "営業所",
-    "directionId": 0,
-    "blockId": "",
-    "shortName": "循環線 右回り",
-    "shapeId": "",
-    "jpTripDesc": "",
-    "jpPatternId": "OKI_ICHIBATA_LOOP_RIGHT_0_04_1413_new_year_2027"
-  },
-  {
-    "routeId": "OKI_ICHIBATA_TSUMA",
-    "serviceId": "route_new_year_2027",
-    "tripId": "OKI_ICHIBATA_TSUMA_1_02_0945_new_year_2027",
-    "headsign": "営業所",
-    "directionId": 1,
-    "blockId": "",
-    "shortName": "都万線",
-    "shapeId": "",
-    "jpTripDesc": "",
-    "jpPatternId": "OKI_ICHIBATA_TSUMA_1_02_0945_new_year_2027"
+    "jpPatternId": "OKI_ICHIBATA_LOOP_RIGHT_0_02_1425"
   },
   {
     "routeId": "OKI_ICHIBATA_NAKAMURA",
@@ -960,16 +1008,40 @@
     "jpPatternId": "OKI_ICHIBATA_NAKAMURA_0_02_1153_new_year_2027"
   },
   {
-    "routeId": "OKI_ICHIBATA_TSUMA",
+    "routeId": "OKI_ICHIBATA_NAKAMURA",
     "serviceId": "route_new_year_2027",
-    "tripId": "OKI_ICHIBATA_TSUMA_1_03_1325_new_year_2027",
+    "tripId": "OKI_ICHIBATA_NAKAMURA_0_03_1451_new_year_2027",
+    "headsign": "伊後",
+    "directionId": 0,
+    "blockId": "",
+    "shortName": "中村線",
+    "shapeId": "",
+    "jpTripDesc": "",
+    "jpPatternId": "OKI_ICHIBATA_NAKAMURA_0_03_1451_new_year_2027"
+  },
+  {
+    "routeId": "OKI_ICHIBATA_NAKAMURA",
+    "serviceId": "route_new_year_2027",
+    "tripId": "OKI_ICHIBATA_NAKAMURA_1_02_0952_new_year_2027",
     "headsign": "営業所",
     "directionId": 1,
     "blockId": "",
-    "shortName": "都万線",
+    "shortName": "中村線",
     "shapeId": "",
     "jpTripDesc": "",
-    "jpPatternId": "OKI_ICHIBATA_TSUMA_1_03_1325_new_year_2027"
+    "jpPatternId": "OKI_ICHIBATA_NAKAMURA_1_02_0952_new_year_2027"
+  },
+  {
+    "routeId": "OKI_ICHIBATA_NAKAMURA",
+    "serviceId": "route_new_year_2027",
+    "tripId": "OKI_ICHIBATA_NAKAMURA_1_03_1332_new_year_2027",
+    "headsign": "営業所",
+    "directionId": 1,
+    "blockId": "",
+    "shortName": "中村線",
+    "shapeId": "",
+    "jpTripDesc": "",
+    "jpPatternId": "OKI_ICHIBATA_NAKAMURA_1_03_1332_new_year_2027"
   },
   {
     "routeId": "OKI_ICHIBATA_TSUMA",
@@ -984,18 +1056,6 @@
     "jpPatternId": "OKI_ICHIBATA_TSUMA_0_02_1214_new_year_2027"
   },
   {
-    "routeId": "OKINOSHIMA_TOWN_SEIBU",
-    "serviceId": "town_daily_except_new_year",
-    "tripId": "OKINOSHIMA_TOWN_SEIBU_1_03_1608",
-    "headsign": "蔵田",
-    "directionId": 1,
-    "blockId": "",
-    "shortName": "都万西部線",
-    "shapeId": "",
-    "jpTripDesc": "",
-    "jpPatternId": "OKINOSHIMA_TOWN_SEIBU_1_03_1608"
-  },
-  {
     "routeId": "OKI_ICHIBATA_TSUMA",
     "serviceId": "route_new_year_2027",
     "tripId": "OKI_ICHIBATA_TSUMA_0_03_1434_new_year_2027",
@@ -1006,5 +1066,29 @@
     "shapeId": "",
     "jpTripDesc": "",
     "jpPatternId": "OKI_ICHIBATA_TSUMA_0_03_1434_new_year_2027"
+  },
+  {
+    "routeId": "OKI_ICHIBATA_TSUMA",
+    "serviceId": "route_new_year_2027",
+    "tripId": "OKI_ICHIBATA_TSUMA_1_02_0945_new_year_2027",
+    "headsign": "営業所",
+    "directionId": 1,
+    "blockId": "",
+    "shortName": "都万線",
+    "shapeId": "",
+    "jpTripDesc": "",
+    "jpPatternId": "OKI_ICHIBATA_TSUMA_1_02_0945_new_year_2027"
+  },
+  {
+    "routeId": "OKI_ICHIBATA_TSUMA",
+    "serviceId": "route_new_year_2027",
+    "tripId": "OKI_ICHIBATA_TSUMA_1_03_1325_new_year_2027",
+    "headsign": "営業所",
+    "directionId": 1,
+    "blockId": "",
+    "shortName": "都万線",
+    "shapeId": "",
+    "jpTripDesc": "",
+    "jpPatternId": "OKI_ICHIBATA_TSUMA_1_03_1325_new_year_2027"
   }
 ]

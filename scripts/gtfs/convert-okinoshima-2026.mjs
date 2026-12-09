@@ -360,54 +360,38 @@ specialTrips.push(
     ])
 )
 
-function joinNewYearTrips(firstRoute, firstTime, secondRoute, secondTime, mainRoute) {
-  const findTrip = (routeId, time) => {
-    const matches = specialTrips.filter(trip => trip.routeId === routeId && trip.stops[0].time === time)
-    if (matches.length !== 1) throw new Error(`年始直通便を一意に特定できません: ${routeId} ${time}`)
-    return matches[0]
-  }
-  const first = findTrip(firstRoute, firstTime)
-  const second = findTrip(secondRoute, secondTime)
-  const firstJoin = first.stops.findIndex(stop => stop.stopId === 'oki_hospital' &&
-    second.stops.some(next => next.stopId === stop.stopId && next.time === stop.time))
-  const secondJoin = second.stops.findIndex(stop => stop.stopId === 'oki_hospital' &&
-    stop.time === first.stops[firstJoin]?.time)
-  if (firstJoin < 0 || secondJoin < 0) throw new Error(`年始直通便の接続時刻が一致しません: ${firstRoute} ${firstTime}`)
-
-  const main = first.routeId === mainRoute ? first : second
-  const stops = [...first.stops.slice(0, firstJoin + 1), ...second.stops.slice(secondJoin + 1)]
-  const throughTrip = { ...main, stops, headsign: stopName(stops[stops.length - 1].stopId) }
-  specialTrips.splice(specialTrips.indexOf(first), 1)
-  specialTrips.splice(specialTrips.indexOf(second), 1)
-  specialTrips.push(throughTrip)
+// A change of vehicle is required at the hospital, including on New Year's days.
+function limitNewYearTripAtHospital(routeId, startTime, hospitalTime, direction) {
+  const matches = specialTrips.filter(trip => trip.routeId === routeId && trip.stops[0].time === startTime)
+  if (matches.length !== 1) throw new Error(`年始便を一意に特定できません: ${routeId} ${startTime}`)
+  const trip = matches[0]
+  const hospital = trip.stops.findIndex(stop => stop.stopId === 'oki_hospital' && stop.time === hospitalTime)
+  if (hospital < 0) throw new Error(`年始便の隠岐病院時刻が一致しません: ${routeId} ${startTime}`)
+  trip.stops = direction === 'to_hospital' ? trip.stops.slice(0, hospital + 1) : trip.stops.slice(hospital)
+  trip.headsign = stopName(trip.stops[trip.stops.length - 1].stopId)
 }
 
-joinNewYearTrips('OKI_ICHIBATA_GOKA', '09:56', 'OKI_ICHIBATA_LOOP_RIGHT', '10:30', 'OKI_ICHIBATA_GOKA')
-joinNewYearTrips('OKI_ICHIBATA_FUSE', '09:54', 'OKI_ICHIBATA_LOOP_RIGHT', '10:45', 'OKI_ICHIBATA_FUSE')
-joinNewYearTrips('OKI_ICHIBATA_FUSE', '13:34', 'OKI_ICHIBATA_LOOP_RIGHT', '14:25', 'OKI_ICHIBATA_FUSE')
-joinNewYearTrips('OKI_ICHIBATA_LOOP_LEFT', '11:52', 'OKI_ICHIBATA_FUSE', '11:52', 'OKI_ICHIBATA_FUSE')
-joinNewYearTrips('OKI_ICHIBATA_LOOP_LEFT', '12:14', 'OKI_ICHIBATA_TSUMA', '12:14', 'OKI_ICHIBATA_TSUMA')
-joinNewYearTrips('OKI_ICHIBATA_LOOP_LEFT', '14:34', 'OKI_ICHIBATA_TSUMA', '14:34', 'OKI_ICHIBATA_TSUMA')
-joinNewYearTrips('OKI_ICHIBATA_SUISAN', '11:53', 'OKI_ICHIBATA_NAKAMURA', '11:53', 'OKI_ICHIBATA_NAKAMURA')
+limitNewYearTripAtHospital('OKI_ICHIBATA_GOKA', '09:56', '10:30', 'to_hospital')
+limitNewYearTripAtHospital('OKI_ICHIBATA_FUSE', '09:54', '10:45', 'to_hospital')
+limitNewYearTripAtHospital('OKI_ICHIBATA_FUSE', '13:34', '14:25', 'to_hospital')
+limitNewYearTripAtHospital('OKI_ICHIBATA_FUSE', '11:52', '12:22', 'from_hospital')
+limitNewYearTripAtHospital('OKI_ICHIBATA_TSUMA', '12:14', '12:30', 'from_hospital')
+limitNewYearTripAtHospital('OKI_ICHIBATA_TSUMA', '14:34', '15:04', 'from_hospital')
+limitNewYearTripAtHospital('OKI_ICHIBATA_NAKAMURA', '11:53', '12:25', 'from_hospital')
 // The released search client derives numeric IDs from trip and stop indexes.
 // Separate long trips so its legacy encoding cannot collide on the holiday.
 specialTrips.sort((a, b) => a.tripId.localeCompare(b.tripId))
 const longSpecialTrips = specialTrips.filter(trip => trip.stops.length >= 12)
 const shortSpecialTrips = specialTrips.filter(trip => trip.stops.length < 12)
-const normalSpacer = TRIPS.pop()
-if (!normalSpacer || normalSpacer.routeId !== 'OKINOSHIMA_TOWN_SEIBU' || normalSpacer.serviceId !== 'town_daily_except_new_year') {
-  throw new Error('検索用IDの衝突を避ける通常便を特定できません')
-}
 const specialOrder = []
 for (const [index, trip] of longSpecialTrips.entries()) {
   specialOrder.push(trip)
   if (index < longSpecialTrips.length - 1) {
-    const spacer = shortSpecialTrips.shift() || normalSpacer
-    if (specialOrder.includes(spacer)) throw new Error('検索用IDの衝突を避ける便が不足しています')
+    const spacer = shortSpecialTrips.shift()
+    if (!spacer) throw new Error('検索用IDの衝突を避ける便が不足しています')
     specialOrder.push(spacer)
   }
 }
-if (!specialOrder.includes(normalSpacer)) specialOrder.push(normalSpacer)
 TRIPS.push(...specialOrder, ...shortSpecialTrips)
 
 function stop(id, name, lat, lon) {
@@ -733,6 +717,7 @@ function main() {
     notes: [
       '2027年1月1日から3日の隠岐一畑交通路線バスを除き、2027年の運行時刻と運休規則は暫定延長',
       '2027年1月1日から3日は町公表の路線バス特別ダイヤを反映: https://www.town.okinoshima.shimane.jp/kurashi/kokyo_kotsu/kotsu_joho/10038.html',
+      '隠岐病院で循環線・水産高校線と各方面線を乗り換えるため、接続区間を別便として扱う',
       '隠岐一畑交通の固定時刻表と隠岐の島町営バス3資料を GTFS に転記',
       '隠岐空港線は航空便連動の相対時刻のため固定時刻GTFSから除外',
       '町営バス都万診療所循環線は曜日別運行と祝祭日・年末年始運休を calendar/calendar_dates に反映',
