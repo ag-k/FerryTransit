@@ -1,10 +1,8 @@
 // @vitest-environment node
-import { createReadStream } from 'node:fs'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { copyFile, mkdtemp, readFile, rm } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { pipeline } from 'node:stream/promises'
 import { afterEach, describe, expect, it } from 'vitest'
 
 const require = createRequire(import.meta.url)
@@ -35,12 +33,32 @@ describe('アーカイブ依存関係の互換性', () => {
     expect(await readFile(join(output, 'app/build.gradle'), 'utf8')).toContain('com.android.application')
   })
 
-  it('node-pre-gypが使うtar展開先はNode.jsストリームを受け付ける', async () => {
-    const tar = require(require.resolve('tar', { paths: [preGypDir] })) as typeof import('tar')
+  // node-pre-gyp's file URL handling does not support these paths.
+  it.skipIf(process.platform === 'win32' || /\s/.test(tmpdir()))('node-pre-gypでローカルアーカイブを展開できる', async () => {
+    const install = require(join(preGypDir, 'lib/install.js')) as (
+      config: object, args: string[], callback: (error?: Error | null) => void
+    ) => void
     const output = await createTempDir()
+    await copyFile(template, join(output, 'fixture.tar.gz'))
+    const config = {
+      package_json: {
+        name: 'ferry-archive-test',
+        version: '1.0.0',
+        main: 'index.js',
+        binary: {
+          module_name: 'fixture',
+          module_path: output,
+          host: `file://${output}/`,
+          package_name: 'fixture.tar.gz'
+        }
+      },
+      opts: {}
+    }
 
-    await pipeline(createReadStream(template), tar.extract({ cwd: output }))
+    await new Promise<void>((resolve, reject) => {
+      install(config, [], error => error ? reject(error) : resolve())
+    })
 
-    expect(await readFile(join(output, 'app/build.gradle'), 'utf8')).toContain('com.android.application')
+    expect(await readFile(join(output, 'build.gradle'), 'utf8')).toContain('com.android.application')
   })
 })
