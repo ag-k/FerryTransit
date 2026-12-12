@@ -111,7 +111,7 @@ export const useRouteSearch = () => {
 
     const bestBySignature = new Map<string, TransitRoute>();
     for (const route of transferRoutes) {
-      const signature = buildRouteSignature(route);
+      const signature = `${buildRouteSignature(route)}@${route.departureTime.getTime()}`;
       const currentBest = bestBySignature.get(signature);
       if (!currentBest || isBetterTransferCandidate(route, currentBest)) {
         bestBySignature.set(signature, route);
@@ -328,8 +328,7 @@ export const useRouteSearch = () => {
       );
     }
 
-    // De-duplicate transfer routes that have the same path + vessel sequence
-    // and differ only by transfer wait time.
+    // De-duplicate transfers from the same departure that differ only by wait time.
     const dedupedRoutes = dedupeTransferRoutesByWaitTime(routes);
     const filteredRoutes = filterDominatedTransferRoutes(dedupedRoutes);
 

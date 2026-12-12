@@ -529,6 +529,26 @@ describe("useRouteSearch", () => {
   });
 
   describe("searchRoutes", () => {
+    it.each([1, 2, 3])("年始%d日の検索で同一路線の午後便も残す", async (day) => {
+      const store = useFerryStore();
+      store.timetableData = [];
+      const feed = JSON.parse(readFileSync(resolve(process.cwd(), "gtfs/public-data/data/bus-search/okinoshima.json"), "utf8"));
+      vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200, json: async () => feed })));
+
+      const { searchRoutes } = useRouteSearch();
+      const routes = await searchRoutes(
+        "BUS_OKINOSHIMA_port_mae", "BUS_OKINOSHIMA_tsuma_mukoyama",
+        new Date(2027, 0, day), "12:00", false
+      );
+      for (const [hour, minute, arrivalHour, arrivalMinute] of [[12, 18, 13, 10], [14, 52, 15, 44]]) {
+        expect(routes.some(route => route.transferCount === 1 && route.totalFare === 500 &&
+          route.segments[0]?.departureTime.getHours() === hour &&
+          route.segments[0]?.departureTime.getMinutes() === minute &&
+          route.segments.at(-1)?.arrivalTime.getHours() === arrivalHour &&
+          route.segments.at(-1)?.arrivalTime.getMinutes() === arrivalMinute)).toBe(true);
+      }
+    });
+
     it("年始の隠岐病院での同時刻乗り換えを2区間・上限500円で検索する", async () => {
       const store = useFerryStore();
       store.timetableData = [];
