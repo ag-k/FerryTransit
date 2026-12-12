@@ -95,6 +95,16 @@ export const buildOkiKisenTrips = (data, firstTripId) => {
 }
 
 export const updateOkiKisenTimetable = (currentTrips, sourceData) => {
+  const coverageEnd = sourceData?.source?.coverage_end
+  if (!coverageEnd || !DATE_PATTERN.test(coverageEnd)) {
+    throw new Error('出典のcoverage_endが不正です')
+  }
+  const futureTrips = currentTrips.filter(trip => (
+    MANAGED_NAMES.has(trip.name) && normalizeDate(trip.end_date) > normalizeDate(coverageEnd)
+  ))
+  if (futureTrips.length) {
+    throw new Error(`出典期間より後の隠岐汽船便は置換できません: ${futureTrips.map(trip => trip.trip_id).join(', ')}`)
+  }
   const preserved = currentTrips.filter((trip) => {
     if (!MANAGED_NAMES.has(trip.name)) return true
     return normalizeDate(trip.end_date) < REPLACEMENT_START
