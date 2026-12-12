@@ -98,6 +98,7 @@
   "HATSUMI_BUS": "Hatsumi Kotsu",
   "HATSUMI_BUS_CONNECTION": "Hatsumi Kotsu Oki Kisen Connection",
   "OKI_AIRPORT_BUS": "Oki Airport Shuttle Bus",
+  "OKI_AIRPORT_BUS_DEPARTURE_NOTE": "From the airport, the bus departs when passengers are ready. Times shown are estimates.",
   "JAL": "Japan Airlines (JAL)",
   "JAL_OKI_ITAMI": "JAL Osaka (Itami) Route",
   "JAL_OKI_IZUMO": "JAL Izumo Route",

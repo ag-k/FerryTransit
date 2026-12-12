@@ -726,7 +726,8 @@ const formatTripMeta = (trip: Trip) => {
     flightNumber ? `${t('SEGMENT.FLIGHT')}: ${flightNumber}` : '',
     trip.platform ? `${t('SEGMENT.PLATFORM')}: ${trip.platform}` : '',
     trip.terminal ? `${t('SEGMENT.TERMINAL')}: ${trip.terminal}` : '',
-    trip.gate ? `${t('SEGMENT.GATE')}: ${trip.gate}` : ''
+    trip.gate ? `${t('SEGMENT.GATE')}: ${trip.gate}` : '',
+    trip.name === 'OKI_AIRPORT_BUS' ? t('OKI_AIRPORT_BUS_DEPARTURE_NOTE') : ''
   ].filter(Boolean)
   return parts.join(' / ')
 }

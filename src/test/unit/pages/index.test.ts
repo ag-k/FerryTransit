@@ -766,11 +766,13 @@ describe("IndexPage (時刻表ページ)", () => {
       const tabs = wrapper.findAll('[role="tab"]');
 
       await tabs[1]!.trigger("click");
+      expect(wrapper.text()).toContain("OKI_AIRPORT_BUS_DEPARTURE_NOTE");
       await wrapper.find('[data-test="transport-details-link"]').trigger("click");
       expect(wrapper.find('[data-test="ship-modal"]').attributes("data-ship-id")).toBe("OKI_AIRPORT_BUS");
 
       await wrapper.findComponent({ name: "CommonShipModal" }).vm.$emit("update:visible", false);
       await tabs[2]!.trigger("click");
+      expect(wrapper.text()).not.toContain("OKI_AIRPORT_BUS_DEPARTURE_NOTE");
       await wrapper.find('[data-test="transport-details-link"]').trigger("click");
       expect(wrapper.find('[data-test="ship-modal"]').attributes("data-ship-id")).toBe("JAL_OKI_ITAMI");
     });

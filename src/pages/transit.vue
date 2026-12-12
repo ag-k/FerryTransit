@@ -843,7 +843,8 @@ const formatSegmentMeta = (segment: TransitSegment) => {
     flightNumber ? `${t('SEGMENT.FLIGHT')}: ${flightNumber}` : '',
     segment.platform ? `${t('SEGMENT.PLATFORM')}: ${segment.platform}` : '',
     segment.terminal ? `${t('SEGMENT.TERMINAL')}: ${segment.terminal}` : '',
-    segment.gate ? `${t('SEGMENT.GATE')}: ${segment.gate}` : ''
+    segment.gate ? `${t('SEGMENT.GATE')}: ${segment.gate}` : '',
+    segment.ship === 'OKI_AIRPORT_BUS' ? t('OKI_AIRPORT_BUS_DEPARTURE_NOTE') : ''
   ].filter(Boolean)
   return parts.join(' / ')
 }

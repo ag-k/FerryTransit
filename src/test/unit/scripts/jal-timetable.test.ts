@@ -123,6 +123,27 @@ describe("JAL timetable parser", () => {
     });
   });
 
+  it("2027年2月の公式備考を20日・21日の境界で分割する", () => {
+    const period = parsePublicationPeriod("20270105_20270228");
+    const trips = buildJalTimetableTrips([{
+      route,
+      direction: outbound,
+      period,
+      row: {
+        flight: "JAL 2331 J-AIR運航",
+        departureTime: "12:30",
+        arrivalTime: "13:20",
+        remarks: "2月1～20日1時間5分遅発2月21～28日1時間15分遅発",
+      },
+    }]);
+
+    expect(trips).toEqual([
+      expect.objectContaining({ start_date: "2027-01-05", end_date: "2027-01-31", departure_time: "12:30", arrival_time: "13:20" }),
+      expect.objectContaining({ start_date: "2027-02-01", end_date: "2027-02-20", departure_time: "13:35", arrival_time: "14:25" }),
+      expect.objectContaining({ start_date: "2027-02-21", end_date: "2027-02-28", departure_time: "13:45", arrival_time: "14:35" }),
+    ]);
+  });
+
   it("期間ごとの基準時刻と注記を連続する運航期間へ再集約する", () => {
     const julyAugust = parsePublicationPeriod("20260701_20260831");
     const septemberOctober = parsePublicationPeriod("20260901_20261024");

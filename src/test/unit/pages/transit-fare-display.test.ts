@@ -715,6 +715,7 @@ describe('Transit Page - Fare Display', () => {
       expect(routeFares).toContain('KNOWN_FARE_PLUS_VARIABLE')
       expect(routeFares).toContain('¥12,340')
       expect(routeFares).not.toContain('¥520')
+      expect(wrapper.text()).toContain('OKI_AIRPORT_BUS_DEPARTURE_NOTE')
 
       const fareLinks = wrapper.findAll('a').filter(link => link.text().includes('CHECK_AIRFARE'))
       expect(fareLinks.length).toBeGreaterThan(0)
