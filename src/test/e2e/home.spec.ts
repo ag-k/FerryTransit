@@ -126,27 +126,41 @@ test.describe('トップページ', () => {
   })
 
   test('島前3島間のルートでは乗換を含むルートを検索ボタンが表示されない', async ({ page }) => {
+    const initializationErrors: string[] = []
+    page.on('console', msg => {
+      if (msg.type() === 'error' && msg.text().includes('NUXT_E1005')) {
+        initializationErrors.push(msg.text())
+      }
+    })
     await setupPublicPageStubs(page, { initialDeparture: 'BEPPU', initialArrival: 'HISHIURA' })
     await page.goto('/')
 
-    const transferButton = () => page.getByRole('button', { name: /乗換を含むルートを検索|Search routes with transfers/ })
-    await expect(transferButton()).not.toBeVisible()
+    const endpoints = page.getByTestId('route-endpoints-selector').locator('[data-testid="port-selector-button"]')
+    const transferButton = page.getByRole('button', { name: /乗換を含むルートを検索|Search routes with transfers/ })
+    const expectRoute = async (departure: string, arrival: string) => {
+      await expect(endpoints.first()).toContainText(departure)
+      await expect(endpoints.nth(1)).toContainText(arrival)
+      await expect(transferButton).not.toBeVisible()
+    }
+    await expectRoute('別府', '菱浦')
+    await page.reload()
+    await expectRoute('別府', '菱浦')
 
     // 菱浦 → 来居
-    await page.evaluate(() => {
-      window.localStorage.setItem('departure', 'HISHIURA')
-      window.localStorage.setItem('arrival', 'KURI')
-    })
-    await page.reload()
-    await expect(transferButton()).not.toBeVisible()
+    await endpoints.nth(1).click()
+    await page.getByTestId('port-selector-modal').getByRole('button', { name: /来居/ }).click()
+    await endpoints.first().click()
+    await page.getByTestId('port-selector-modal').getByRole('button', { name: /菱浦/ }).click()
+    await expectRoute('菱浦', '来居')
 
     // 来居 → 別府
-    await page.evaluate(() => {
-      window.localStorage.setItem('departure', 'KURI')
-      window.localStorage.setItem('arrival', 'BEPPU')
-    })
-    await page.reload()
-    await expect(transferButton()).not.toBeVisible()
+    await endpoints.nth(1).click()
+    await page.getByTestId('port-selector-modal').getByRole('button', { name: /別府/ }).click()
+    await endpoints.first().click()
+    await page.getByTestId('port-selector-modal').getByRole('button', { name: /来居/ }).click()
+    await expectRoute('来居', '別府')
+    await page.waitForLoadState('networkidle')
+    expect(initializationErrors).toEqual([])
   })
 
   test('乗換を含むルートを検索ボタンをクリックすると乗換案内画面に遷移する', async ({ page }) => {
