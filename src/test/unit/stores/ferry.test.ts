@@ -1,7 +1,10 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { setActivePinia, createPinia } from "pinia";
 import { useFerryStore } from "@/stores/ferry";
 import type { Trip } from "@/types";
+import { updateOkiKisen2027Timetable } from "../../../../scripts/timetable/update-oki-kisen-2027.mjs";
 import {
   mockTrips,
   mockShipStatus,
@@ -763,6 +766,50 @@ describe("Ferry Store", () => {
   });
 
   describe("Getters", () => {
+    it("令和9年の本土到着後の折返しを島前間の直行便にせず、島内の連続区間は表示する", () => {
+      const store = useFerryStore();
+      const readJson = (path: string) => JSON.parse(readFileSync(resolve(process.cwd(), path), "utf8"));
+      const rawTrips = readJson("timetable.json");
+      const source = readJson("gtfs/raw/ferry/oki-kisen-2027.json");
+      store.timetableData = updateOkiKisen2027Timetable(rawTrips, source).trips.map((trip: any) => ({
+        tripId: Number(trip.trip_id), nextId: trip.next_id ? Number(trip.next_id) : undefined,
+        startDate: trip.start_date, endDate: trip.end_date, name: trip.name,
+        departure: trip.departure, departureTime: trip.departure_time,
+        arrival: trip.arrival, arrivalTime: trip.arrival_time,
+        activeDays: trip.active_days, addedDates: trip.added_dates, removedDates: trip.removed_dates,
+        status: 0,
+      }));
+
+      store.setDeparture("BEPPU");
+      store.setArrival("HISHIURA");
+      store.setSelectedDate(new Date(2027, 7, 10));
+      expect(store.filteredTimetable.some(trip => trip.name === "RAINBOWJET" &&
+        trip.departureTime === "14:12" && trip.arrivalTime === "18:40")).toBe(false);
+      expect(store.filteredTimetable).toEqual(expect.arrayContaining([
+        expect.objectContaining({ name: "RAINBOWJET", departureTime: "7:40", arrivalTime: "7:50" }),
+      ]));
+      store.setArrival("HONDO_SHICHIRUI");
+      expect(store.filteredTimetable.some(trip => trip.name === "RAINBOWJET" &&
+        trip.departureTime === "14:12" && trip.arrivalTime === "15:12")).toBe(true);
+      store.setDeparture("HONDO_SHICHIRUI");
+      store.setArrival("HISHIURA");
+      expect(store.filteredTimetable.some(trip => trip.name === "RAINBOWJET" &&
+        trip.departureTime === "16:50" && trip.arrivalTime === "18:40")).toBe(true);
+
+      store.setDeparture("BEPPU");
+      store.setArrival("SAIGO");
+      store.setSelectedDate(new Date(2027, 0, 5));
+      expect(store.filteredTimetable.some(trip => trip.name === "FERRY_SHIRASHIMA" &&
+        trip.departureTime === "10:20" && trip.arrivalTime === "18:35")).toBe(false);
+      expect(store.filteredTimetable.some(trip => trip.name === "FERRY_OKI" &&
+        trip.departureTime === "14:00" && trip.arrivalTime === "15:10")).toBe(true);
+
+      store.setDeparture("HISHIURA");
+      store.setSelectedDate(new Date(2027, 2, 1));
+      expect(store.filteredTimetable.some(trip => trip.name === "FERRY_OKI" &&
+        trip.departureTime === "13:30" && trip.arrivalTime === "15:15")).toBe(true);
+    });
+
     it("should filter timetable by selected date and ports", async () => {
       const store = useFerryStore();
 

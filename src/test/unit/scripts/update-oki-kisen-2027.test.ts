@@ -7,6 +7,7 @@ import {
   updateOkiKisen2027Timetable,
   validateOkiKisen2027Source
 } from '../../../../scripts/timetable/update-oki-kisen-2027.mjs'
+import { buildOkiKisenTrips } from '../../../../scripts/timetable/update-oki-kisen-2026.mjs'
 
 const readJson = (path: string) => JSON.parse(readFileSync(resolve(process.cwd(), path), 'utf8'))
 const source = readJson('gtfs/raw/ferry/oki-kisen-2027.json')
@@ -139,7 +140,9 @@ describe('隠岐汽船2027年時刻表', () => {
   it('全日付・全区間をPDFどおりにし、既存データを保持する', () => {
     const result = updateOkiKisen2027Timetable(baseline, source)
     expect(result.added).toBe(101)
-    expect(result.trips.slice(0, baseline.length)).toEqual(baseline)
+    expect(result.trips.slice(0, baseline.length)).toEqual(baseline.map(trip =>
+      trip.trip_id === '985' ? { ...trip, next_id: '' } : trip
+    ))
     for (let date = new Date(Date.UTC(2027, 0, 1)); date <= new Date(Date.UTC(2028, 1, 29)); date.setUTCDate(date.getUTCDate() + 1)) {
       const day = date.toISOString().slice(0, 10).replaceAll('-', '/')
       expect(actualFor(result.trips, day), day).toEqual(expectedFor(day))
@@ -158,6 +161,26 @@ describe('隠岐汽船2027年時刻表', () => {
       const next = byId.get(trip.next_id)
       expect(next).toMatchObject({ name: trip.name, start_date: trip.start_date, end_date: trip.end_date, departure: trip.arrival })
     }
+  })
+
+  it('本土到着で次便への参照を切り、既存データはその参照だけを修正する', () => {
+    const legacyWinter = baseline.map(trip => trip.trip_id === '985' ? { ...trip, next_id: '986' } : trip)
+    const legacyTrips = [...legacyWinter, ...buildOkiKisenTrips({ source: source.source, schedules: validateOkiKisen2027Source(source) }, 20270001)]
+    const result = updateOkiKisen2027Timetable(legacyTrips, source)
+    const changed = result.trips.filter((trip, index) => JSON.stringify(trip) !== JSON.stringify(legacyTrips[index]))
+    expect(result.added).toBe(0)
+    expect(result.updated).toBe(16)
+    expect(changed).toHaveLength(16)
+    for (const trip of changed) {
+      const previous = legacyTrips.find(item => item.trip_id === trip.trip_id)
+      expect(previous.next_id).not.toBe('')
+      expect(['HONDO_SHICHIRUI', 'HONDO_SAKAIMINATO']).toContain(trip.arrival)
+      expect(trip).toEqual({ ...previous, next_id: '' })
+    }
+    const next = updateOkiKisen2027Timetable(result.trips, source)
+    expect(next.added).toBe(0)
+    expect(next.updated).toBe(0)
+    expect(next.trips).toEqual(result.trips)
   })
 
   it('追加期間の既存便やtrip_idの衝突がある場合は失敗する', () => {

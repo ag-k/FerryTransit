@@ -12,6 +12,7 @@ const DEFAULT_TIMETABLE_FILE = join(ROOT, 'timetable.json')
 const FIRST_TRIP_ID = 20270001
 const MANAGED_NAMES = new Set(['FERRY_OKI', 'FERRY_SHIRASHIMA', 'FERRY_KUNIGA', 'RAINBOWJET'])
 const PORTS = new Set(['HONDO_SHICHIRUI', 'HONDO_SAKAIMINATO', 'SAIGO', 'HISHIURA', 'BEPPU', 'KURI'])
+const MAINLAND_PORTS = new Set(['HONDO_SHICHIRUI', 'HONDO_SAKAIMINATO'])
 const DATE_PATTERN = /^(\d{4})\/(\d{2})\/(\d{2})$/
 const TIME_PATTERN = /^(\d{1,2}):(\d{2})$/
 
@@ -125,7 +126,8 @@ export const validateExistingWinterTrips = (currentTrips, sourceData) => {
     const chain = pattern.legs.map(leg => winterTrips.filter(trip => sameLeg(trip, pattern.name, leg)))
     if (chain.some(matches => matches.length !== 1) || chain.some((matches, index) => {
       const nextId = String(matches[0].next_id ?? '')
-      return nextId !== (index + 1 < chain.length ? String(chain[index + 1][0]?.trip_id ?? '') : '')
+      const expectedNextId = index + 1 < chain.length ? String(chain[index + 1][0]?.trip_id ?? '') : ''
+      return nextId !== expectedNextId && !(MAINLAND_PORTS.has(pattern.legs[index][2]) && nextId === '')
     })) {
       throw new Error(`既存の冬季便の時刻または接続が公式PDFと一致しません: ${id}`)
     }
@@ -136,13 +138,21 @@ export const updateOkiKisen2027Timetable = (currentTrips, sourceData) => {
   const schedules = validateOkiKisen2027Source(sourceData)
   validateTimetable(currentTrips)
   validateExistingWinterTrips(currentTrips, sourceData)
-  const expected = buildOkiKisenTrips({ source: sourceData.source, schedules }, FIRST_TRIP_ID)
+  const legacyExpected = buildOkiKisenTrips({ source: sourceData.source, schedules }, FIRST_TRIP_ID)
+  const expected = legacyExpected.map(trip => MAINLAND_PORTS.has(trip.arrival) ? { ...trip, next_id: '' } : trip)
   const expectedById = new Map(expected.map(trip => [String(trip.trip_id), trip]))
+  const legacyById = new Map(legacyExpected.map(trip => [String(trip.trip_id), trip]))
   const existingById = new Map(currentTrips.map(trip => [String(trip.trip_id ?? trip.tripId), trip]))
+  const updatesById = new Map()
   for (const [id, trip] of expectedById) {
     const existing = existingById.get(id)
     if (existing && JSON.stringify(existing) !== JSON.stringify(trip)) {
-      throw new Error(`追加予定のtrip_idが既存データと競合しています: ${id}`)
+      const legacy = legacyById.get(id)
+      if (legacy?.next_id && !trip.next_id && JSON.stringify(existing) === JSON.stringify(legacy)) {
+        updatesById.set(id, trip)
+      } else {
+        throw new Error(`追加予定のtrip_idが既存データと競合しています: ${id}`)
+      }
     }
   }
   const conflicts = currentTrips.filter(trip => (
@@ -153,10 +163,20 @@ export const updateOkiKisen2027Timetable = (currentTrips, sourceData) => {
   if (conflicts.length) {
     throw new Error(`追加期間に既存の隠岐汽船便があります: ${conflicts.map(trip => trip.trip_id).join(', ')}`)
   }
+
+  for (const id of sourceData.existing_winter_patterns) {
+    const pattern = sourceData.patterns[id]
+    for (const leg of pattern.legs.filter(item => MAINLAND_PORTS.has(item[2]))) {
+      const trip = currentTrips.find(item => sameLeg(item, pattern.name, leg) &&
+        overlaps(item, sourceData.source.coverage_start, previousDate(sourceData.source.import_start)))
+      if (trip?.next_id) updatesById.set(String(trip.trip_id), { ...trip, next_id: '' })
+    }
+  }
   const added = expected.filter(trip => !existingById.has(String(trip.trip_id)))
-  const trips = [...currentTrips, ...added]
+  const trips = [...currentTrips.map(trip => updatesById.get(String(trip.trip_id ?? trip.tripId)) ?? trip), ...added]
   validateTimetable(trips)
-  return { trips, added: added.length, unchanged: expected.length - added.length }
+  const updatedExpected = expected.filter(trip => updatesById.has(String(trip.trip_id))).length
+  return { trips, added: added.length, updated: updatesById.size, unchanged: expected.length - added.length - updatedExpected }
 }
 
 const main = () => {
@@ -177,7 +197,7 @@ const main = () => {
   console.log(`source=${sourceData.source.url}`)
   console.log(`sha256=${sourceData.source.sha256}`)
   console.log(`coverage=${sourceData.source.coverage_start}..${sourceData.source.coverage_end}`)
-  console.log(`added=${result.added} unchanged=${result.unchanged} total=${result.trips.length}`)
+  console.log(`added=${result.added} updated=${result.updated} unchanged=${result.unchanged} total=${result.trips.length}`)
   if (args.dryRun) {
     console.log('[dry-run] 正本への書き込みは行いません')
     return
