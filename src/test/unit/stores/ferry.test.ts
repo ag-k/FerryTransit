@@ -78,6 +78,7 @@ describe("Ferry Store", () => {
       expect(store.arrival).toBe("");
       expect(store.isLoading).toBe(false);
       expect(store.error).toBeNull();
+      expect(store.statusError).toBeNull();
     });
 
     it("should have correct port definitions", () => {
@@ -382,7 +383,8 @@ describe("Ferry Store", () => {
       expect(store.shipStatus.dozen?.hasAlert).toBe(false);
       expect(store.shipStatus.ferry?.ferryState).toBe("定期運航");
       expect(store.lastFetchTime?.toISOString()).toBe(cachedAt);
-      expect(store.error).toBe("LOAD_STATUS_ERROR");
+      expect(store.statusError).toBe("LOAD_STATUS_ERROR");
+      expect(store.error).toBeNull();
     });
 
     it("should ignore a corrupt ship status cache when the API is offline", async () => {
@@ -397,7 +399,32 @@ describe("Ferry Store", () => {
       expect(store.shipStatus.isokaze).toBeNull();
       expect(store.shipStatus.dozen).toBeNull();
       expect(store.shipStatus.ferry).toBeNull();
-      expect(store.error).toBe("LOAD_STATUS_ERROR");
+      expect(store.statusError).toBe("LOAD_STATUS_ERROR");
+      expect(store.error).toBeNull();
+    });
+
+    it("preserves a timetable error when the ship status request also fails", async () => {
+      const store = useFerryStore();
+      store.error = "LOAD_TIMETABLE_ERROR";
+      (global.$fetch as any).mockRejectedValue(new Error("offline"));
+
+      await store.fetchShipStatus();
+
+      expect(store.error).toBe("LOAD_TIMETABLE_ERROR");
+      expect(store.statusError).toBe("LOAD_STATUS_ERROR");
+    });
+
+    it("clears the ship status error after a successful retry", async () => {
+      const store = useFerryStore();
+      (global.$fetch as any).mockRejectedValue(new Error("offline"));
+      await store.fetchShipStatus();
+      expect(store.statusError).toBe("LOAD_STATUS_ERROR");
+
+      (global.$fetch as any).mockResolvedValue([]);
+      await store.fetchShipStatus();
+
+      expect(store.statusError).toBeNull();
+      expect(store.error).toBeNull();
     });
 
     it("should set departure and arrival", () => {

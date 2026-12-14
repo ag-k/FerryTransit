@@ -46,6 +46,7 @@ export interface StubOptions {
   initialArrival?: string
   language?: 'ja' | 'en'
   initializeLocale?: boolean
+  statusUnavailable?: boolean
   theme?: 'light' | 'dark' | 'system'
 }
 
@@ -165,6 +166,7 @@ export const setupPublicPageStubs = async (page: Page, options: StubOptions = {}
       initialArrival,
       language,
       initializeLocale,
+      statusUnavailable,
       theme
     }) => {
       const originalFetch = window.fetch.bind(window)
@@ -217,7 +219,11 @@ export const setupPublicPageStubs = async (page: Page, options: StubOptions = {}
           return Promise.resolve(jsonResponse(timetableData))
         }
         if (decodedUrl.endsWith('/status-kankou')) return Promise.resolve(jsonResponse(shipStatusKankouData))
-        if (decodedUrl.endsWith('/status')) return Promise.resolve(jsonResponse(shipStatusData))
+        if (decodedUrl.endsWith('/status')) {
+          return statusUnavailable
+            ? Promise.reject(new Error('Ship status unavailable'))
+            : Promise.resolve(jsonResponse(shipStatusData))
+        }
         if (decodedUrl.includes('/trackAnalytics')) return Promise.resolve(jsonResponse({ data: { success: true } }))
         if (decodedUrl.includes('firebase.googleapis.com/v1alpha/projects/-/apps/')) {
           return Promise.resolve(jsonResponse({
@@ -311,6 +317,7 @@ export const setupPublicPageStubs = async (page: Page, options: StubOptions = {}
       initialArrival: options.initialArrival,
       language: options.language ?? 'ja',
       initializeLocale: options.initializeLocale ?? true,
+      statusUnavailable: options.statusUnavailable ?? false,
       theme: options.theme ?? 'system'
     }
   )

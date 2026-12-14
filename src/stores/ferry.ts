@@ -219,6 +219,7 @@ export const useFerryStore = defineStore("ferry", () => {
   const arrival = ref<string>("");
   const isLoading = ref(false);
   const error = ref<string | null>(null);
+  const statusError = ref<string | null>(null);
   const lastFetchTime = ref<Date | null>(null);
   const busStops = ref<string[]>([]);
   const busStopLocations = ref<Record<string, BusStopLocation>>({});
@@ -817,8 +818,9 @@ export const useFerryStore = defineStore("ferry", () => {
         localStorage.setItem(SHIP_STATUS_CACHE_KEY, JSON.stringify(shipStatus.value));
         localStorage.setItem(SHIP_STATUS_FETCH_TIME_KEY, fetchedAt.toISOString());
       }
+      statusError.value = null;
     } catch (e) {
-      error.value = "LOAD_STATUS_ERROR";
+      statusError.value = "LOAD_STATUS_ERROR";
 
       if (typeof localStorage !== "undefined") {
         try {
@@ -985,6 +987,7 @@ export const useFerryStore = defineStore("ferry", () => {
     arrival,
     isLoading,
     error,
+    statusError,
     lastFetchTime,
 
     // Port data

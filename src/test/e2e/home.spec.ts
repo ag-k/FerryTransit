@@ -105,6 +105,22 @@ test.describe('トップページ', () => {
     await expect(ferryRow).toContainText(/11:25/)
   })
 
+  test('運航状況APIの失敗時も警告と時刻表を表示する', async ({ page }) => {
+    await setupPublicPageStubs(page, {
+      initialDeparture: 'HONDO_SHICHIRUI',
+      initialArrival: 'SAIGO',
+      statusUnavailable: true
+    })
+    await page.goto('/')
+    await page.locator('input[type="date"]').fill('2025-01-07')
+
+    await expect(page.locator('[data-test="timetable-status-warning"]')).toContainText('運航状況')
+    const ferryRow = page.getByRole('row', { name: /フェリーおき/ })
+    await expect(ferryRow).toBeVisible()
+    await expect(ferryRow).toContainText('09:00')
+    await expect(ferryRow).toContainText('11:25')
+  })
+
   test('ルート入れ替えボタンで出発地と到着地が入れ替わる', async ({ page }) => {
     await setupPublicPageStubs(page, { initialDeparture: 'HONDO_SHICHIRUI', initialArrival: 'SAIGO' })
     await page.goto('/')

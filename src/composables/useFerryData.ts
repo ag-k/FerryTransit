@@ -150,6 +150,7 @@ export const useFerryData = () => {
     arrival: computed(() => ferryStore?.arrival || ''),
     isLoading: computed(() => ferryStore?.isLoading || false),
     error: computed(() => ferryStore?.error || null),
+    statusError: computed(() => ferryStore?.statusError || null),
     
     // Port data
     hondoPorts: ferryStore?.hondoPorts || [],

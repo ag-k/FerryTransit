@@ -216,7 +216,7 @@
   "休航": "Canceled",
   "OFFLINE_TIMETABLE_ERROR": "Failed to get timetable. It may not be the latest information because the timetable data that was last acquired is displayed.",
   "LOAD_TIMETABLE_ERROR": "Failed to get timetable. Please check the network connection status.",
-  "LOAD_STATUS_ERROR": "Failed to get ships status. Please check the network connection status.",
+  "LOAD_STATUS_ERROR": "Unable to retrieve service status. The timetable may not reflect the latest operating conditions.",
   "NO_RESULT_ERROR": "No Routes have been found.",
   "FARE_TABLE": "Fare Table",
   "FARE_VERSION_CURRENT": "Current version",

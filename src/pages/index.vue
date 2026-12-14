@@ -197,6 +197,9 @@
       </div>
       <ClientOnly>
         <div class="p-0">
+          <Alert
+            v-if="statusError" :visible="true" type="warning" :dismissible="false" class="mx-4 my-3"
+            data-test="timetable-status-warning" :message="$t(statusError)" />
           <div v-if="isLoading" class="text-center py-6">
             <div class="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-blue-700"></div>
             <span class="sr-only">Loading...</span>
@@ -452,6 +455,7 @@ const {
   arrival,
   isLoading,
   error,
+  statusError,
   hondoPorts,
   dozenPorts,
   dogoPorts,
