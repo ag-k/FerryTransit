@@ -44,6 +44,7 @@ const TIMETABLE_STORAGE_PATH = "data/timetable.json";
 const TIMETABLE_CACHE_KEY = "rawTimetable";
 const SHIP_STATUS_CACHE_KEY = "shipStatusCache";
 const SHIP_STATUS_FETCH_TIME_KEY = "shipStatusFetchTime";
+const SHIP_STATUS_FETCH_TIMEOUT_MS = 10_000;
 const NATIVE_STORAGE_SDK_TIMEOUT_MS = 5000;
 const NORMAL_FERRY_OPERATION_STATES = new Set(["定期運航", "通常運航"]);
 
@@ -737,8 +738,8 @@ export const useFerryStore = defineStore("ferry", () => {
     try {
       const config = useRuntimeConfig();
       const [statusData, kankouData] = await Promise.all([
-        $fetch(`${config.public.shipStatusApi}/status`),
-        $fetch(`${config.public.shipStatusApi}/status-kankou`).catch(
+        $fetch(`${config.public.shipStatusApi}/status`, { timeout: SHIP_STATUS_FETCH_TIMEOUT_MS, retry: 0 }),
+        $fetch(`${config.public.shipStatusApi}/status-kankou`, { timeout: SHIP_STATUS_FETCH_TIMEOUT_MS, retry: 0 }).catch(
           () => null
         ),
       ]);

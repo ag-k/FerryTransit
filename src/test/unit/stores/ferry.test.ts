@@ -427,6 +427,22 @@ describe("Ferry Store", () => {
       expect(store.error).toBeNull();
     });
 
+    it("limits both ship status requests to ten seconds", async () => {
+      const store = useFerryStore();
+      (global.$fetch as any).mockResolvedValue([]);
+
+      await store.fetchShipStatus();
+
+      expect(global.$fetch).toHaveBeenCalledWith(
+        expect.stringMatching(/\/status$/),
+        { timeout: 10_000, retry: 0 },
+      );
+      expect(global.$fetch).toHaveBeenCalledWith(
+        expect.stringMatching(/\/status-kankou$/),
+        { timeout: 10_000, retry: 0 },
+      );
+    });
+
     it("should set departure and arrival", () => {
       const store = useFerryStore();
 
