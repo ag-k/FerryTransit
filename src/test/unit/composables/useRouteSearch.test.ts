@@ -529,6 +529,46 @@ describe("useRouteSearch", () => {
   });
 
   describe("searchRoutes", () => {
+    it("年始の循環線と都万線の同一便は隠岐病院乗換を優先する", async () => {
+      const store = useFerryStore();
+      store.timetableData = [];
+      const feed = JSON.parse(readFileSync(resolve(process.cwd(), "gtfs/public-data/data/bus-search/okinoshima.json"), "utf8"));
+      vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200, json: async () => feed })));
+
+      const { searchRoutes } = useRouteSearch();
+      const routes = await searchRoutes(
+        "BUS_OKINOSHIMA_port_mae", "BUS_OKINOSHIMA_tsuma_mukoyama",
+        new Date(2027, 0, 1), "14:20", false
+      );
+      const matchingRoutes = routes.filter(route => route.segments.length === 2 &&
+        route.segments[0]?.departureTime.getHours() === 14 &&
+        route.segments[0]?.departureTime.getMinutes() === 26 &&
+        route.segments[1]?.arrivalTime.getHours() === 15 &&
+        route.segments[1]?.arrivalTime.getMinutes() === 44);
+
+      expect(matchingRoutes.map(route => ({
+        transfer: route.segments[0]?.arrival,
+        fare: route.totalFare,
+      }))).toEqual([{ transfer: "BUS_OKINOSHIMA_oki_hospital", fare: 500 }]);
+    });
+
+    it("西郷港以外からの対象路線の乗継券運賃は隠岐病院以外でも適用する", async () => {
+      const store = useFerryStore();
+      store.timetableData = [];
+      const feed = JSON.parse(readFileSync(resolve(process.cwd(), "gtfs/public-data/data/bus-search/okinoshima.json"), "utf8"));
+      vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200, json: async () => feed })));
+
+      const { searchRoutes } = useRouteSearch();
+      const routes = await searchRoutes(
+        "BUS_OKINOSHIMA_shimonishi", "BUS_OKINOSHIMA_tsuma_mukoyama",
+        new Date(2027, 0, 1), "14:30", false
+      );
+      expect(routes.some(route => route.segments.length === 2 &&
+        route.segments[0]?.arrival === "BUS_OKINOSHIMA_yakuba_mae" &&
+        route.segments[1]?.departure === "BUS_OKINOSHIMA_yakuba_mae" &&
+        route.totalFare === 500)).toBe(true);
+    });
+
     it.each([1, 2, 3])("年始%d日の検索で同一路線の午後便も残す", async (day) => {
       const store = useFerryStore();
       store.timetableData = [];

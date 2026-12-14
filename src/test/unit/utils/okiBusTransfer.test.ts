@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { isOkiHospitalTransfer } from '@/utils/okiBusTransfer'
+import { isOkiHospitalTransfer, isOkiTransferFarePair } from '@/utils/okiBusTransfer'
+import type { TransitSegment } from '@/types'
 
 const hospital = 'BUS_OKINOSHIMA_oki_hospital'
 const local = {
@@ -23,5 +24,25 @@ describe('隠岐病院での対象路線間の乗り継ぎ', () => {
     expect(isOkiHospitalTransfer(local, { ...outlying, vehicleId: 'OKI_AIRPORT_BUS' })).toBe(false)
     expect(isOkiHospitalTransfer(local, { ...outlying, vehicleId: 'OKI_ICHIBATA_LOOP_RIGHT' })).toBe(false)
     expect(isOkiHospitalTransfer(local, { ...outlying, departure: 'BUS_OKINOSHIMA_yakuba_mae' })).toBe(false)
+  })
+})
+
+describe('対象路線の乗継券運賃', () => {
+  it('病院以外でも同じ停留所で対象路線を乗り継ぐ場合は対象とし、異なる停留所は対象外とする', () => {
+    const transfer = 'BUS_OKINOSHIMA_yakuba_mae'
+    const first = {
+      ...local, arrival: transfer, tripId: '1', ship: 'BUS', status: 0, fare: 500,
+      departureTime: new Date('2027-01-01T05:00:00Z'),
+      arrivalTime: new Date('2027-01-01T05:10:00Z')
+    } satisfies TransitSegment
+    const second = {
+      ...outlying, departure: transfer, tripId: '2', ship: 'BUS', status: 0, fare: 500,
+      departureTime: new Date('2027-01-01T05:20:00Z'),
+      arrivalTime: new Date('2027-01-01T05:40:00Z')
+    } satisfies TransitSegment
+
+    expect(isOkiTransferFarePair(first, second)).toBe(true)
+    expect(isOkiTransferFarePair(first, { ...second, departure: hospital })).toBe(false)
+    expect(isOkiTransferFarePair(first, { ...second, operatorId: 'OTHER' })).toBe(false)
   })
 })

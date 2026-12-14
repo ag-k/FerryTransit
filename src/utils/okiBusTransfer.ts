@@ -12,10 +12,10 @@ const OUTLYING_ROUTES = new Set([
 
 type BusLeg = Pick<Trip, 'mode' | 'operatorId' | 'vehicleId' | 'departure' | 'arrival'>
 
-export const isOkiHospitalTransfer = (first: BusLeg, second: BusLeg): boolean => {
+export const isOkiBusTransfer = (first: BusLeg, second: BusLeg): boolean => {
   if (first.mode !== 'BUS' || second.mode !== 'BUS' ||
     first.operatorId !== 'OKI_ICHIBATA' || second.operatorId !== 'OKI_ICHIBATA' ||
-    first.arrival !== HOSPITAL || second.departure !== HOSPITAL) return false
+    first.arrival !== second.departure) return false
 
   const firstRoute = first.vehicleId || ''
   const secondRoute = second.vehicleId || ''
@@ -23,10 +23,13 @@ export const isOkiHospitalTransfer = (first: BusLeg, second: BusLeg): boolean =>
     (OUTLYING_ROUTES.has(firstRoute) && LOCAL_ROUTES.has(secondRoute))
 }
 
+export const isOkiHospitalTransfer = (first: BusLeg, second: BusLeg): boolean =>
+  first.arrival === HOSPITAL && isOkiBusTransfer(first, second)
+
 export const isOkiTransferFarePair = (first: TransitSegment, second: TransitSegment): boolean => {
   const knownFare = (segment: TransitSegment) => Number.isFinite(segment.fare) && segment.fare > 0 &&
     (!segment.fareStatus || segment.fareStatus === 'KNOWN')
-  return isOkiHospitalTransfer(first, second) && knownFare(first) && knownFare(second) &&
+  return isOkiBusTransfer(first, second) && knownFare(first) && knownFare(second) &&
     first.arrivalTime.getTime() <= second.departureTime.getTime()
 }
 

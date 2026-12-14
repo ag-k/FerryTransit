@@ -26,7 +26,7 @@ import {
   loadBusTripsForRoute,
 } from "@/utils/gtfsBusTimetable";
 import { summarizeTransitRouteFare } from "@/utils/transitFare";
-import { isOkiHospitalTransfer } from "@/utils/okiBusTransfer";
+import { isOkiBusTransfer, isOkiHospitalTransfer } from "@/utils/okiBusTransfer";
 import { isTransferRouteDominated } from "@/utils/transitRouteDominance";
 
 const WALK_TRANSFER_MINUTES = 3;
@@ -144,6 +144,22 @@ export const useRouteSearch = () => {
       return !singleSegmentRoutes.some((directRoute) =>
         isTransferRouteDominated(route, directRoute)
       );
+    });
+  };
+
+  const usesNonHospitalSaigoBusTransfer = (route: TransitRoute): boolean => {
+    const first = route.segments[0];
+    const last = route.segments.at(-1);
+    if (!first || !last) return false;
+
+    const isSaigoPort = (location: string) =>
+      location === "SAIGO" || getBusStopConnectedPortId(location) === "SAIGO";
+    if (!isSaigoPort(first.departure) && !isSaigoPort(last.arrival)) return false;
+
+    return route.segments.some((segment, index) => {
+      const next = route.segments[index + 1];
+      return !!next && isOkiBusTransfer(segment, next) &&
+        !isOkiHospitalTransfer(segment, next);
     });
   };
 
@@ -330,7 +346,8 @@ export const useRouteSearch = () => {
 
     // De-duplicate transfers from the same departure that differ only by wait time.
     const dedupedRoutes = dedupeTransferRoutesByWaitTime(routes);
-    const filteredRoutes = filterDominatedTransferRoutes(dedupedRoutes);
+    const filteredRoutes = filterDominatedTransferRoutes(dedupedRoutes)
+      .filter(route => !usesNonHospitalSaigoBusTransfer(route));
 
     // Keep existing sort behavior after de-duplication
     if (isArrivalMode) {
