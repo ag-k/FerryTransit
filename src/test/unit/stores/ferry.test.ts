@@ -1,7 +1,10 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { setActivePinia, createPinia } from "pinia";
 import { useFerryStore } from "@/stores/ferry";
 import type { Trip } from "@/types";
+import { updateOkiKisen2027Timetable } from "../../../../scripts/timetable/update-oki-kisen-2027.mjs";
 import {
   mockTrips,
   mockShipStatus,
@@ -78,6 +81,7 @@ describe("Ferry Store", () => {
       expect(store.arrival).toBe("");
       expect(store.isLoading).toBe(false);
       expect(store.error).toBeNull();
+      expect(store.statusError).toBeNull();
     });
 
     it("should have correct port definitions", () => {
@@ -267,6 +271,93 @@ describe("Ferry Store", () => {
       );
     });
 
+    it("keeps status extra ships when the scheduled timetable finishes loading later", async () => {
+      const store = useFerryStore();
+      const statusWithExtraShip = {
+        ...mockShipStatus,
+        status: 0,
+        extraShips: [
+          {
+            departure: "BEPPU",
+            departure_time: "10:15",
+            arrival: "HISHIURA",
+            arrival_time: "10:25",
+          },
+        ],
+      };
+
+      (global.$fetch as any).mockImplementation((url: string) => {
+        if (url.includes("/status-kankou")) return Promise.resolve(null);
+        return Promise.resolve([statusWithExtraShip, null, null]);
+      });
+
+      await store.fetchShipStatus();
+      expect(store.timetableData.filter((trip) => trip.status === 4)).toHaveLength(1);
+
+      mockGetCachedJsonFile.mockResolvedValueOnce(mockTrips.map((trip) => ({
+        trip_id: trip.tripId.toString(),
+        start_date: trip.startDate,
+        end_date: trip.endDate,
+        name: trip.name,
+        departure: trip.departure,
+        departure_time: trip.departureTime,
+        arrival: trip.arrival,
+        arrival_time: trip.arrivalTime,
+        status: trip.status.toString(),
+      })));
+
+      await store.fetchTimetable();
+
+      expect(store.hasScheduledTimetable).toBe(true);
+      expect(store.timetableData.filter((trip) => trip.status === 4)).toHaveLength(1);
+      expect(store.timetableData).toHaveLength(mockTrips.length + 1);
+    });
+
+    it("replaces status extra ships without duplication and removes only those trips", async () => {
+      const store = useFerryStore();
+      const scheduledTrip: Trip = {
+        tripId: 3000,
+        startDate: "2026-08-09",
+        endDate: "2026-08-09",
+        name: "ISOKAZE",
+        departure: "BEPPU",
+        departureTime: "07:00",
+        arrival: "HISHIURA",
+        arrivalTime: "07:10",
+        status: 0,
+      };
+      store.timetableData = [scheduledTrip];
+
+      let extraShips = [
+        {
+          departure: "BEPPU",
+          departure_time: "10:15",
+          arrival: "HISHIURA",
+          arrival_time: "10:25",
+        },
+      ];
+      (global.$fetch as any).mockImplementation((url: string) => {
+        if (url.includes("/status-kankou")) return Promise.resolve(null);
+        return Promise.resolve([
+          { ...mockShipStatus, status: 0, extraShips },
+          null,
+          null,
+        ]);
+      });
+
+      await store.fetchShipStatus();
+      await store.fetchShipStatus();
+
+      expect(store.timetableData.filter((trip) => trip.tripId === 1000)).toHaveLength(1);
+      expect(store.timetableData).toContainEqual(scheduledTrip);
+
+      extraShips = [];
+      await store.fetchShipStatus();
+
+      expect(store.timetableData.find((trip) => trip.tripId === 1000)).toBeUndefined();
+      expect(store.timetableData).toEqual([scheduledTrip]);
+    });
+
     it("should restore cached ship status when the API is offline", async () => {
       const store = useFerryStore();
       const cachedAt = "2026-07-19T06:30:00.000Z";
@@ -295,7 +386,8 @@ describe("Ferry Store", () => {
       expect(store.shipStatus.dozen?.hasAlert).toBe(false);
       expect(store.shipStatus.ferry?.ferryState).toBe("定期運航");
       expect(store.lastFetchTime?.toISOString()).toBe(cachedAt);
-      expect(store.error).toBe("LOAD_STATUS_ERROR");
+      expect(store.statusError).toBe("LOAD_STATUS_ERROR");
+      expect(store.error).toBeNull();
     });
 
     it("should ignore a corrupt ship status cache when the API is offline", async () => {
@@ -310,7 +402,48 @@ describe("Ferry Store", () => {
       expect(store.shipStatus.isokaze).toBeNull();
       expect(store.shipStatus.dozen).toBeNull();
       expect(store.shipStatus.ferry).toBeNull();
-      expect(store.error).toBe("LOAD_STATUS_ERROR");
+      expect(store.statusError).toBe("LOAD_STATUS_ERROR");
+      expect(store.error).toBeNull();
+    });
+
+    it("preserves a timetable error when the ship status request also fails", async () => {
+      const store = useFerryStore();
+      store.error = "LOAD_TIMETABLE_ERROR";
+      (global.$fetch as any).mockRejectedValue(new Error("offline"));
+
+      await store.fetchShipStatus();
+
+      expect(store.error).toBe("LOAD_TIMETABLE_ERROR");
+      expect(store.statusError).toBe("LOAD_STATUS_ERROR");
+    });
+
+    it("clears the ship status error after a successful retry", async () => {
+      const store = useFerryStore();
+      (global.$fetch as any).mockRejectedValue(new Error("offline"));
+      await store.fetchShipStatus();
+      expect(store.statusError).toBe("LOAD_STATUS_ERROR");
+
+      (global.$fetch as any).mockResolvedValue([]);
+      await store.fetchShipStatus();
+
+      expect(store.statusError).toBeNull();
+      expect(store.error).toBeNull();
+    });
+
+    it("limits both ship status requests to ten seconds", async () => {
+      const store = useFerryStore();
+      (global.$fetch as any).mockResolvedValue([]);
+
+      await store.fetchShipStatus();
+
+      expect(global.$fetch).toHaveBeenCalledWith(
+        expect.stringMatching(/\/status$/),
+        { timeout: 10_000, retry: 0 },
+      );
+      expect(global.$fetch).toHaveBeenCalledWith(
+        expect.stringMatching(/\/status-kankou$/),
+        { timeout: 10_000, retry: 0 },
+      );
     });
 
     it("should set departure and arrival", () => {
@@ -498,7 +631,7 @@ describe("Ferry Store", () => {
       expect(extraTrip?.departureTime).toBe("10:15");
     });
 
-    it("keeps scheduled Rainbow Jet trips when clearing extra ships", async () => {
+    it("keeps scheduled trips even when their IDs overlap the legacy runtime range", async () => {
       const store = useFerryStore();
       store.selectedDate = new Date("2026-07-24T00:00:00+09:00");
       store.timetableData = [
@@ -551,7 +684,7 @@ describe("Ferry Store", () => {
         store.timetableData.find(
           (trip) => trip.tripId === 1000 && trip.name === "ISOKAZE"
         )
-      ).toBeUndefined();
+      ).toBeDefined();
       expect(
         store.timetableData
           .filter((trip) => trip.name === "RAINBOWJET")
@@ -633,6 +766,50 @@ describe("Ferry Store", () => {
   });
 
   describe("Getters", () => {
+    it("令和9年の本土到着後の折返しを島前間の直行便にせず、島内の連続区間は表示する", () => {
+      const store = useFerryStore();
+      const readJson = (path: string) => JSON.parse(readFileSync(resolve(process.cwd(), path), "utf8"));
+      const rawTrips = readJson("timetable.json");
+      const source = readJson("gtfs/raw/ferry/oki-kisen-2027.json");
+      store.timetableData = updateOkiKisen2027Timetable(rawTrips, source).trips.map((trip: any) => ({
+        tripId: Number(trip.trip_id), nextId: trip.next_id ? Number(trip.next_id) : undefined,
+        startDate: trip.start_date, endDate: trip.end_date, name: trip.name,
+        departure: trip.departure, departureTime: trip.departure_time,
+        arrival: trip.arrival, arrivalTime: trip.arrival_time,
+        activeDays: trip.active_days, addedDates: trip.added_dates, removedDates: trip.removed_dates,
+        status: 0,
+      }));
+
+      store.setDeparture("BEPPU");
+      store.setArrival("HISHIURA");
+      store.setSelectedDate(new Date(2027, 7, 10));
+      expect(store.filteredTimetable.some(trip => trip.name === "RAINBOWJET" &&
+        trip.departureTime === "14:12" && trip.arrivalTime === "18:40")).toBe(false);
+      expect(store.filteredTimetable).toEqual(expect.arrayContaining([
+        expect.objectContaining({ name: "RAINBOWJET", departureTime: "7:40", arrivalTime: "7:50" }),
+      ]));
+      store.setArrival("HONDO_SHICHIRUI");
+      expect(store.filteredTimetable.some(trip => trip.name === "RAINBOWJET" &&
+        trip.departureTime === "14:12" && trip.arrivalTime === "15:12")).toBe(true);
+      store.setDeparture("HONDO_SHICHIRUI");
+      store.setArrival("HISHIURA");
+      expect(store.filteredTimetable.some(trip => trip.name === "RAINBOWJET" &&
+        trip.departureTime === "16:50" && trip.arrivalTime === "18:40")).toBe(true);
+
+      store.setDeparture("BEPPU");
+      store.setArrival("SAIGO");
+      store.setSelectedDate(new Date(2027, 0, 5));
+      expect(store.filteredTimetable.some(trip => trip.name === "FERRY_SHIRASHIMA" &&
+        trip.departureTime === "10:20" && trip.arrivalTime === "18:35")).toBe(false);
+      expect(store.filteredTimetable.some(trip => trip.name === "FERRY_OKI" &&
+        trip.departureTime === "14:00" && trip.arrivalTime === "15:10")).toBe(true);
+
+      store.setDeparture("HISHIURA");
+      store.setSelectedDate(new Date(2027, 2, 1));
+      expect(store.filteredTimetable.some(trip => trip.name === "FERRY_OKI" &&
+        trip.departureTime === "13:30" && trip.arrivalTime === "15:15")).toBe(true);
+    });
+
     it("should filter timetable by selected date and ports", async () => {
       const store = useFerryStore();
 

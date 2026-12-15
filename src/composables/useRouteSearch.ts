@@ -25,6 +25,8 @@ import {
   loadBusTransferCandidateTripsForRoute,
   loadBusTripsForRoute,
 } from "@/utils/gtfsBusTimetable";
+import { summarizeTransitRouteFare } from "@/utils/transitFare";
+import { isOkiBusTransfer, isOkiHospitalTransfer } from "@/utils/okiBusTransfer";
 import { isTransferRouteDominated } from "@/utils/transitRouteDominance";
 
 const WALK_TRANSFER_MINUTES = 3;
@@ -109,7 +111,7 @@ export const useRouteSearch = () => {
 
     const bestBySignature = new Map<string, TransitRoute>();
     for (const route of transferRoutes) {
-      const signature = buildRouteSignature(route);
+      const signature = `${buildRouteSignature(route)}@${route.departureTime.getTime()}`;
       const currentBest = bestBySignature.get(signature);
       if (!currentBest || isBetterTransferCandidate(route, currentBest)) {
         bestBySignature.set(signature, route);
@@ -142,6 +144,22 @@ export const useRouteSearch = () => {
       return !singleSegmentRoutes.some((directRoute) =>
         isTransferRouteDominated(route, directRoute)
       );
+    });
+  };
+
+  const usesNonHospitalSaigoBusTransfer = (route: TransitRoute): boolean => {
+    const first = route.segments[0];
+    const last = route.segments.at(-1);
+    if (!first || !last) return false;
+
+    const isSaigoPort = (location: string) =>
+      location === "SAIGO" || getBusStopConnectedPortId(location) === "SAIGO";
+    if (!isSaigoPort(first.departure) && !isSaigoPort(last.arrival)) return false;
+
+    return route.segments.some((segment, index) => {
+      const next = route.segments[index + 1];
+      return !!next && isOkiBusTransfer(segment, next) &&
+        !isOkiHospitalTransfer(segment, next);
     });
   };
 
@@ -209,6 +227,7 @@ export const useRouteSearch = () => {
     });
     let busDirectTrips: Trip[] = [];
     let busTransferCandidateTrips: Trip[] = [];
+    let portConnectedBusTrips: Trip[] = [];
     if (!withCar) {
       try {
         busDirectTrips = await loadBusTripsForRoute(departure, arrival, searchDateStr);
@@ -223,18 +242,54 @@ export const useRouteSearch = () => {
             searchDateStr
           );
         }
+
+        if (!isBusStopCode(departure) && !isBusStopCode(arrival)) {
+          const departureStops = getConnectedBusStopsForPort(departure);
+          const arrivalStops = getConnectedBusStopsForPort(arrival);
+          const connectedTrips = await Promise.all(
+            departureStops.flatMap(departureStop =>
+              arrivalStops.map(arrivalStop =>
+                loadBusTripsForRoute(departureStop, arrivalStop, searchDateStr)
+              )
+            )
+          );
+          const seenTrips = new Set<string>();
+          portConnectedBusTrips = connectedTrips
+            .flat()
+            .filter((trip) => {
+              const key = [
+                trip.name,
+                trip.operatorId,
+                trip.serviceId,
+                trip.vehicleId,
+                trip.departureTime,
+                trip.arrivalTime
+              ].join("|");
+              if (seenTrips.has(key)) return false;
+              seenTrips.add(key);
+              return true;
+            })
+            .map(trip => ({
+              ...trip,
+              departure,
+              departureType: "PORT",
+              arrival,
+              arrivalType: "PORT",
+            }));
+        }
       } catch (error) {
         logger.warn("Failed to load bus search data", error);
       }
     }
     const searchableTimetable = withCar
       ? dayTimetable.filter((trip) => isVehicleSearchShip(trip.name))
-      : [...dayTimetable, ...busDirectTrips, ...busTransferCandidateTrips];
+      : [...dayTimetable, ...busDirectTrips, ...busTransferCandidateTrips, ...portConnectedBusTrips];
 
     logger.debug("Filtered timetable for date range", {
       count: dayTimetable.length,
       busDirectCount: busDirectTrips.length,
       busTransferCandidateCount: busTransferCandidateTrips.length,
+      portConnectedBusCount: portConnectedBusTrips.length,
       searchableCount: searchableTimetable.length,
       searchDate: searchDateStr,
     });
@@ -289,10 +344,10 @@ export const useRouteSearch = () => {
       );
     }
 
-    // De-duplicate transfer routes that have the same path + vessel sequence
-    // and differ only by transfer wait time.
+    // De-duplicate transfers from the same departure that differ only by wait time.
     const dedupedRoutes = dedupeTransferRoutesByWaitTime(routes);
-    const filteredRoutes = filterDominatedTransferRoutes(dedupedRoutes);
+    const filteredRoutes = filterDominatedTransferRoutes(dedupedRoutes)
+      .filter(route => !usesNonHospitalSaigoBusTransfer(route));
 
     // Keep existing sort behavior after de-duplication
     if (isArrivalMode) {
@@ -305,7 +360,7 @@ export const useRouteSearch = () => {
       );
     }
 
-    return filteredRoutes;
+    return filteredRoutes.map(summarizeTransitRouteFare);
   };
 
   // Find direct routes
@@ -382,7 +437,8 @@ export const useRouteSearch = () => {
           trip.arrival,
           departureTime,
           withCar,
-          vehicleLengthMeters
+          vehicleLengthMeters,
+          trip.price
         );
 
         const segment: TransitSegment = {
@@ -465,7 +521,8 @@ export const useRouteSearch = () => {
       trip.arrival,
       departureTime,
       false,
-      vehicleLengthMeters
+      vehicleLengthMeters,
+      trip.price
     );
 
     return {
@@ -511,6 +568,7 @@ export const useRouteSearch = () => {
       arrivalTime,
       status: 0,
       fare: 0,
+      fareStatus: "WALK",
       passengerFare: 0,
     };
   };
@@ -1101,7 +1159,11 @@ export const useRouteSearch = () => {
         const secondArrivalTime = new Date(secondDepartureTime);
         secondArrivalTime.setHours(secondArrHours, secondArrMinutes, 0, 0);
 
-        if (secondDepartureTime <= firstArrivalTime) continue;
+        if (secondDepartureTime < firstArrivalTime) continue;
+        if (
+          secondDepartureTime.getTime() === firstArrivalTime.getTime() &&
+          !isOkiHospitalTransfer(firstTrip, secondTrip)
+        ) continue;
 
         if (isArrivalMode && secondArrivalTime > searchTime) continue;
 
@@ -1200,7 +1262,8 @@ export const useRouteSearch = () => {
               t.arrival,
               depTime,
               withCar,
-              vehicleLengthMeters
+              vehicleLengthMeters,
+              t.price
             );
             totalFare += fareFields.fare;
             maxStatus = Math.max(maxStatus, status);
@@ -1267,6 +1330,11 @@ export const useRouteSearch = () => {
           continue;
         }
 
+        // 出発港に戻ってから目的地へ向かう周回は、戻った後の出発便で案内する。
+        if (chain.some((trip) => departurePorts.includes(trip.arrival))) {
+          continue;
+        }
+
         const routeKey = `${firstTrip.tripId}-${chain
           .map((trip) => trip.tripId)
           .join("_")}`;
@@ -1280,7 +1348,8 @@ export const useRouteSearch = () => {
             finalTrip.arrival,
             firstDepartureTime,
             withCar,
-            vehicleLengthMeters
+            vehicleLengthMeters,
+            firstTrip.price
           );
 
           const segment: TransitSegment = {
@@ -1320,7 +1389,8 @@ export const useRouteSearch = () => {
             firstTrip.arrival,
             firstDepartureTime,
             withCar,
-            vehicleLengthMeters
+            vehicleLengthMeters,
+            firstTrip.price
           );
 
           const fareFields2 = await calculateSegmentFareFields(
@@ -1329,7 +1399,8 @@ export const useRouteSearch = () => {
             finalTrip.arrival,
             secondDepartureTime,
             withCar,
-            vehicleLengthMeters
+            vehicleLengthMeters,
+            secondTrip.price
           );
 
           const segment1: TransitSegment = {
@@ -1456,7 +1527,11 @@ export const useRouteSearch = () => {
             secondArrivalTime.setDate(secondArrivalTime.getDate() + 1);
           }
 
-          if (secondDepartureTime <= firstLegCandidate.arrivalTime) continue;
+          if (secondDepartureTime < firstLegCandidate.arrivalTime) continue;
+          if (
+            secondDepartureTime.getTime() === firstLegCandidate.arrivalTime.getTime() &&
+            !isOkiHospitalTransfer(firstLegCandidate.finalTrip, secondTrip)
+          ) continue;
 
           if (isArrivalMode && secondArrivalTime > searchTime) continue;
 
@@ -1490,7 +1565,8 @@ export const useRouteSearch = () => {
             firstLegCandidate.finalTrip.arrival,
             firstDepartureTime,
             withCar,
-            vehicleLengthMeters
+            vehicleLengthMeters,
+            firstLegStartTrip.price
           );
 
           const fareFields2 = await calculateSegmentFareFields(
@@ -1499,7 +1575,8 @@ export const useRouteSearch = () => {
             finalTrip.arrival,
             secondDepartureTime,
             withCar,
-            vehicleLengthMeters
+            vehicleLengthMeters,
+            secondTrip.price
           );
 
           const segment1: TransitSegment = {
@@ -1665,13 +1742,36 @@ export const useRouteSearch = () => {
     arrival: string,
     date: Date | undefined,
     withCar: boolean,
-    vehicleLengthMeters: number
-  ): Promise<Pick<TransitSegment, "fare" | "passengerFare" | "vehicleFare">> => {
+    vehicleLengthMeters: number,
+    tripPrice?: number
+  ): Promise<Pick<TransitSegment, "fare" | "fareStatus" | "passengerFare" | "vehicleFare">> => {
+    if (ship === "JAL_OKI_ITAMI" || ship === "JAL_OKI_IZUMO") {
+      if (Number.isFinite(tripPrice) && tripPrice! > 0) {
+        return {
+          fare: tripPrice!,
+          fareStatus: "KNOWN",
+          passengerFare: tripPrice!,
+        };
+      }
+      if (tripPrice === 0) {
+        return {
+          fare: 0,
+          fareStatus: "FREE",
+          passengerFare: 0,
+        };
+      }
+      return {
+        fare: 0,
+        fareStatus: "VARIABLE",
+      };
+    }
+
     const passengerFare = await calculateFare(ship, departure, arrival, date);
 
     if (!withCar) {
       return {
         fare: passengerFare,
+        fareStatus: passengerFare > 0 ? "KNOWN" : "UNAVAILABLE",
         passengerFare,
       };
     }
@@ -1686,6 +1786,7 @@ export const useRouteSearch = () => {
 
     return {
       fare: vehicleFare ?? 0,
+      fareStatus: vehicleFare !== null ? (vehicleFare > 0 ? "KNOWN" : "FREE") : "UNAVAILABLE",
       passengerFare,
       vehicleFare: vehicleFare ?? undefined,
     };
@@ -1716,13 +1817,12 @@ export const useRouteSearch = () => {
     if (ship === "ICHIBATA_BUS_CONNECTION") {
       return 1200;
     }
+    if (ship === "HATSUMI_BUS_CONNECTION") {
+      return 500;
+    }
     if (ship === "OKI_AIRPORT_BUS") {
       return 520;
     }
-    if (ship === "JAL_OKI_ITAMI" || ship === "JAL_OKI_IZUMO") {
-      return 0;
-    }
-
     // Ensure fare data is loaded
     if (!fareStore) {
       logger.warn(`FareStore is not available (server-side rendering?)`);

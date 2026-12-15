@@ -1,0 +1,158 @@
+{
+  "source": {
+    "id": "oki-kisen-2027-december-2026",
+    "operator": "隠岐汽船株式会社",
+    "title": "令和9年 隠岐汽船航路時刻表",
+    "published_date": "2026-12",
+    "url": "https://www.oki-kisen.co.jp/files/original/202612110838047081f1119db.pdf",
+    "download_page": "https://www.oki-kisen.co.jp/download/dl-timetable/29",
+    "sha256": "a63f427525614b625df20c07e359959ecc94483e1b1b601a7832f4096e07fcde",
+    "coverage_start": "2027/01/01",
+    "import_start": "2027/03/01",
+    "coverage_end": "2028/02/29",
+    "note": "2027年1〜2月の既存フェリー便は本資料と一致するため保持。ドック整備中はフェリーくにがが代船となるが、個別の日付は本資料に記載されていない。"
+  },
+  "existing_winter_patterns": ["oki_winter", "shirashima_regular"],
+  "patterns": {
+    "oki_winter": {
+      "name": "FERRY_OKI",
+      "legs": [
+        ["HONDO_SHICHIRUI", "9:00", "SAIGO", "11:25"],
+        ["SAIGO", "12:00", "HISHIURA", "13:10"],
+        ["HISHIURA", "13:30", "BEPPU", "13:45"],
+        ["BEPPU", "14:00", "SAIGO", "15:10"],
+        ["SAIGO", "15:40", "HONDO_SHICHIRUI", "18:05"]
+      ]
+    },
+    "oki_regular": {
+      "name": "FERRY_OKI",
+      "legs": [
+        ["HONDO_SHICHIRUI", "9:00", "SAIGO", "11:25"],
+        ["SAIGO", "12:00", "HISHIURA", "13:10"],
+        ["HISHIURA", "13:30", "BEPPU", "13:45"],
+        ["BEPPU", "14:05", "SAIGO", "15:15"],
+        ["SAIGO", "15:55", "HONDO_SHICHIRUI", "18:20"]
+      ]
+    },
+    "shirashima_regular": {
+      "name": "FERRY_SHIRASHIMA",
+      "legs": [
+        ["SAIGO", "8:30", "HISHIURA", "9:40"],
+        ["HISHIURA", "9:50", "BEPPU", "10:05"],
+        ["BEPPU", "10:20", "KURI", "10:50"],
+        ["KURI", "10:55", "HONDO_SAKAIMINATO", "13:20"],
+        ["HONDO_SAKAIMINATO", "14:10", "KURI", "16:35"],
+        ["KURI", "16:40", "BEPPU", "17:10"],
+        ["BEPPU", "17:20", "SAIGO", "18:35"]
+      ]
+    },
+    "oki_summer": {
+      "name": "FERRY_OKI",
+      "legs": [
+        ["HONDO_SHICHIRUI", "9:00", "SAIGO", "11:25"],
+        ["SAIGO", "11:55", "HONDO_SHICHIRUI", "14:20"],
+        ["HONDO_SHICHIRUI", "14:45", "SAIGO", "17:10"],
+        ["SAIGO", "17:35", "HONDO_SHICHIRUI", "20:00"]
+      ]
+    },
+    "kuniga_summer": {
+      "name": "FERRY_KUNIGA",
+      "legs": [
+        ["HONDO_SHICHIRUI", "9:30", "KURI", "11:30"],
+        ["KURI", "11:35", "BEPPU", "12:05"],
+        ["BEPPU", "12:20", "HISHIURA", "12:40"],
+        ["HISHIURA", "12:50", "SAIGO", "14:00"],
+        ["SAIGO", "14:20", "HISHIURA", "15:30"],
+        ["HISHIURA", "15:45", "BEPPU", "16:00"],
+        ["BEPPU", "16:15", "HONDO_SHICHIRUI", "18:25"]
+      ]
+    },
+    "shirashima_summer": {
+      "name": "FERRY_SHIRASHIMA",
+      "legs": [
+        ["SAIGO", "8:30", "HISHIURA", "9:40"],
+        ["HISHIURA", "9:50", "BEPPU", "10:05"],
+        ["BEPPU", "10:20", "KURI", "10:50"],
+        ["KURI", "10:55", "HONDO_SAKAIMINATO", "13:20"],
+        ["HONDO_SAKAIMINATO", "14:25", "BEPPU", "17:05"],
+        ["BEPPU", "17:15", "SAIGO", "18:30"]
+      ]
+    },
+    "rainbow_march": {
+      "name": "RAINBOWJET",
+      "legs": [
+        ["BEPPU", "8:00", "HISHIURA", "8:10"],
+        ["HISHIURA", "8:14", "SAIGO", "8:45"],
+        ["SAIGO", "8:54", "HONDO_SAKAIMINATO", "10:17"],
+        ["HONDO_SAKAIMINATO", "16:10", "SAIGO", "17:33"],
+        ["SAIGO", "17:43", "HISHIURA", "18:14"],
+        ["HISHIURA", "18:17", "BEPPU", "18:27"]
+      ]
+    },
+    "rainbow_regular": {
+      "name": "RAINBOWJET",
+      "legs": [
+        ["BEPPU", "8:00", "HISHIURA", "8:10"],
+        ["HISHIURA", "8:14", "SAIGO", "8:45"],
+        ["SAIGO", "8:54", "HONDO_SHICHIRUI", "10:03"],
+        ["HONDO_SHICHIRUI", "16:50", "SAIGO", "17:59"],
+        ["SAIGO", "18:09", "HISHIURA", "18:40"],
+        ["HISHIURA", "18:43", "BEPPU", "18:53"]
+      ]
+    },
+    "rainbow_peak": {
+      "name": "RAINBOWJET",
+      "legs": [
+        ["BEPPU", "7:40", "HISHIURA", "7:50"],
+        ["HISHIURA", "7:54", "SAIGO", "8:25"],
+        ["SAIGO", "8:35", "HONDO_SAKAIMINATO", "9:58"],
+        ["HONDO_SAKAIMINATO", "12:00", "SAIGO", "13:23"],
+        ["SAIGO", "13:30", "BEPPU", "14:05"],
+        ["BEPPU", "14:12", "HONDO_SHICHIRUI", "15:12"],
+        ["HONDO_SHICHIRUI", "16:50", "SAIGO", "17:59"],
+        ["SAIGO", "18:09", "HISHIURA", "18:40"],
+        ["HISHIURA", "18:43", "BEPPU", "18:53"]
+      ]
+    },
+    "rainbow_autumn": {
+      "name": "RAINBOWJET",
+      "legs": [
+        ["BEPPU", "8:00", "HISHIURA", "8:10"],
+        ["HISHIURA", "8:14", "SAIGO", "8:45"],
+        ["SAIGO", "8:54", "HONDO_SHICHIRUI", "10:03"],
+        ["HONDO_SHICHIRUI", "15:40", "SAIGO", "16:49"],
+        ["SAIGO", "16:59", "HISHIURA", "17:30"],
+        ["HISHIURA", "17:33", "BEPPU", "17:43"]
+      ]
+    },
+    "rainbow_november": {
+      "name": "RAINBOWJET",
+      "legs": [
+        ["BEPPU", "8:00", "HISHIURA", "8:10"],
+        ["HISHIURA", "8:14", "SAIGO", "8:45"],
+        ["SAIGO", "8:54", "HONDO_SAKAIMINATO", "10:17"],
+        ["HONDO_SAKAIMINATO", "15:10", "SAIGO", "16:33"],
+        ["SAIGO", "16:39", "HISHIURA", "17:10"],
+        ["HISHIURA", "17:13", "BEPPU", "17:23"]
+      ]
+    }
+  },
+  "schedules": [
+    { "id": "oki-regular-spring", "pattern_id": "oki_regular", "start_date": "2027/03/01", "end_date": "2027/08/09" },
+    { "id": "oki-summer", "pattern_id": "oki_summer", "start_date": "2027/08/10", "end_date": "2027/08/16" },
+    { "id": "oki-regular-autumn-winter", "pattern_id": "oki_regular", "start_date": "2027/08/17", "end_date": "2028/02/29" },
+    { "id": "shirashima-regular-spring", "pattern_id": "shirashima_regular", "start_date": "2027/03/01", "end_date": "2027/08/09" },
+    { "id": "shirashima-summer", "pattern_id": "shirashima_summer", "start_date": "2027/08/10", "end_date": "2027/08/16" },
+    { "id": "shirashima-regular-autumn-winter", "pattern_id": "shirashima_regular", "start_date": "2027/08/17", "end_date": "2028/02/29" },
+    { "id": "kuniga-summer", "pattern_id": "kuniga_summer", "start_date": "2027/08/10", "end_date": "2027/08/16" },
+    { "id": "rainbow-march", "pattern_id": "rainbow_march", "start_date": "2027/03/01", "end_date": "2027/03/31" },
+    { "id": "rainbow-april", "pattern_id": "rainbow_regular", "start_date": "2027/04/01", "end_date": "2027/04/30" },
+    { "id": "rainbow-golden-week", "pattern_id": "rainbow_peak", "start_date": "2027/05/01", "end_date": "2027/05/05" },
+    { "id": "rainbow-before-maintenance", "pattern_id": "rainbow_regular", "start_date": "2027/05/06", "end_date": "2027/05/23" },
+    { "id": "rainbow-after-maintenance", "pattern_id": "rainbow_regular", "start_date": "2027/05/29", "end_date": "2027/08/06" },
+    { "id": "rainbow-summer-peak", "pattern_id": "rainbow_peak", "start_date": "2027/08/07", "end_date": "2027/08/15" },
+    { "id": "rainbow-late-summer", "pattern_id": "rainbow_regular", "start_date": "2027/08/16", "end_date": "2027/08/31" },
+    { "id": "rainbow-autumn", "pattern_id": "rainbow_autumn", "start_date": "2027/09/01", "end_date": "2027/10/31" },
+    { "id": "rainbow-november", "pattern_id": "rainbow_november", "start_date": "2027/11/01", "end_date": "2027/11/30" }
+  ]
+}

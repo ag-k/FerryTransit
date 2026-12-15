@@ -57,4 +57,10 @@ describe('隠岐汽船2026年6月更新ダイヤ', () => {
     expect(result.trips.filter(trip => trip.name === 'ISOKAZE')).toHaveLength(1)
     expect(result.trips.filter(trip => trip.name === 'FERRY_OKI' && trip.end_date === '2025/12/31')).toHaveLength(1)
   })
+
+  it('出典期間より後の便を消さない', () => {
+    const future = { trip_id: '20270001', next_id: '', start_date: '2027/03/01', end_date: '2027/08/09', name: 'FERRY_OKI', departure: 'A', departure_time: '1:00', arrival: 'B', arrival_time: '2:00' }
+    expect(() => updateOkiKisenTimetable([future], source)).toThrow('出典期間より後の隠岐汽船便は置換できません')
+    expect(future.end_date).toBe('2027/08/09')
+  })
 })

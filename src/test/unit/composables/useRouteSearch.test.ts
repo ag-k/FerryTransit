@@ -529,6 +529,113 @@ describe("useRouteSearch", () => {
   });
 
   describe("searchRoutes", () => {
+    it("年始の循環線と都万線の同一便は隠岐病院乗換を優先する", async () => {
+      const store = useFerryStore();
+      store.timetableData = [];
+      const feed = JSON.parse(readFileSync(resolve(process.cwd(), "gtfs/public-data/data/bus-search/okinoshima.json"), "utf8"));
+      vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200, json: async () => feed })));
+
+      const { searchRoutes } = useRouteSearch();
+      const routes = await searchRoutes(
+        "BUS_OKINOSHIMA_port_mae", "BUS_OKINOSHIMA_tsuma_mukoyama",
+        new Date(2027, 0, 1), "14:20", false
+      );
+      const matchingRoutes = routes.filter(route => route.segments.length === 2 &&
+        route.segments[0]?.departureTime.getHours() === 14 &&
+        route.segments[0]?.departureTime.getMinutes() === 26 &&
+        route.segments[1]?.arrivalTime.getHours() === 15 &&
+        route.segments[1]?.arrivalTime.getMinutes() === 44);
+
+      expect(matchingRoutes.map(route => ({
+        transfer: route.segments[0]?.arrival,
+        fare: route.totalFare,
+      }))).toEqual([{ transfer: "BUS_OKINOSHIMA_oki_hospital", fare: 500 }]);
+    });
+
+    it("西郷港以外からの対象路線の乗継券運賃は隠岐病院以外でも適用する", async () => {
+      const store = useFerryStore();
+      store.timetableData = [];
+      const feed = JSON.parse(readFileSync(resolve(process.cwd(), "gtfs/public-data/data/bus-search/okinoshima.json"), "utf8"));
+      vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200, json: async () => feed })));
+
+      const { searchRoutes } = useRouteSearch();
+      const routes = await searchRoutes(
+        "BUS_OKINOSHIMA_shimonishi", "BUS_OKINOSHIMA_tsuma_mukoyama",
+        new Date(2027, 0, 1), "14:30", false
+      );
+      expect(routes.some(route => route.segments.length === 2 &&
+        route.segments[0]?.arrival === "BUS_OKINOSHIMA_yakuba_mae" &&
+        route.segments[1]?.departure === "BUS_OKINOSHIMA_yakuba_mae" &&
+        route.totalFare === 500)).toBe(true);
+    });
+
+    it.each([1, 2, 3])("年始%d日の検索で同一路線の午後便も残す", async (day) => {
+      const store = useFerryStore();
+      store.timetableData = [];
+      const feed = JSON.parse(readFileSync(resolve(process.cwd(), "gtfs/public-data/data/bus-search/okinoshima.json"), "utf8"));
+      vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200, json: async () => feed })));
+
+      const { searchRoutes } = useRouteSearch();
+      const routes = await searchRoutes(
+        "BUS_OKINOSHIMA_port_mae", "BUS_OKINOSHIMA_tsuma_mukoyama",
+        new Date(2027, 0, day), "12:00", false
+      );
+      for (const [hour, minute, arrivalHour, arrivalMinute] of [[12, 18, 13, 10], [14, 52, 15, 44]]) {
+        expect(routes.some(route => route.transferCount === 1 && route.totalFare === 500 &&
+          route.segments[0]?.departureTime.getHours() === hour &&
+          route.segments[0]?.departureTime.getMinutes() === minute &&
+          route.segments.at(-1)?.arrivalTime.getHours() === arrivalHour &&
+          route.segments.at(-1)?.arrivalTime.getMinutes() === arrivalMinute)).toBe(true);
+      }
+    });
+
+    it("年始の隠岐病院での同時刻乗り換えを2区間・上限500円で検索する", async () => {
+      const store = useFerryStore();
+      store.timetableData = [];
+      const feed = JSON.parse(readFileSync(resolve(process.cwd(), "gtfs/public-data/data/bus-search/okinoshima.json"), "utf8"));
+      vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200, json: async () => feed })));
+
+      const { searchRoutes } = useRouteSearch();
+      const routes = await searchRoutes(
+        "BUS_OKINOSHIMA_port_mae", "BUS_OKINOSHIMA_tsuma_mukoyama",
+        new Date(2027, 0, 1), "12:00", false
+      );
+      const route = routes.find(item => item.segments.length === 2 &&
+        item.segments[0]?.departureTime.getHours() === 12 &&
+        item.segments[0]?.departureTime.getMinutes() === 18 &&
+        item.segments[1]?.arrivalTime.getHours() === 13 &&
+        item.segments[1]?.arrivalTime.getMinutes() === 10);
+
+      expect(route).toBeDefined();
+      expect(route?.transferCount).toBe(1);
+      expect(route?.totalFare).toBe(500);
+      expect(route?.segments.map(segment => segment.vehicleId)).toEqual([
+        "OKI_ICHIBATA_LOOP_LEFT", "OKI_ICHIBATA_TSUMA"
+      ]);
+      expect(route?.segments[0]?.arrivalTime.getTime()).toBe(route?.segments[1]?.departureTime.getTime());
+
+      const reverseRoutes = await searchRoutes(
+        "BUS_OKINOSHIMA_fukuura", "BUS_OKINOSHIMA_port_mae",
+        new Date(2027, 0, 1), "09:00", false
+      );
+      expect(reverseRoutes.some(item => item.transferCount === 1 && item.totalFare === 500 &&
+        item.segments[0]?.departureTime.getHours() === 9 && item.segments[0]?.departureTime.getMinutes() === 56 &&
+        item.segments[1]?.arrivalTime.getHours() === 10 && item.segments[1]?.arrivalTime.getMinutes() === 39)).toBe(true);
+    });
+
+    it("対象外事業者の同時刻接続は乗り換え候補にしない", async () => {
+      const store = useFerryStore();
+      store.timetableData = [];
+      const feed = JSON.parse(readFileSync(resolve(process.cwd(), "gtfs/public-data/data/bus-search/okinoshima.json"), "utf8"));
+      feed.routes.OKI_ICHIBATA_TSUMA.agencyId = "OKINOSHIMA_TOWN";
+      vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200, json: async () => feed })));
+      const { searchRoutes } = useRouteSearch();
+      const routes = await searchRoutes("BUS_OKINOSHIMA_port_mae", "BUS_OKINOSHIMA_tsuma_mukoyama", new Date(2027, 0, 1), "12:00", false);
+      expect(routes.some(item => item.segments[0]?.departureTime.getHours() === 12 &&
+        item.segments[0]?.departureTime.getMinutes() === 18 &&
+        item.segments.at(-1)?.arrivalTime.getHours() === 13 &&
+        item.segments.at(-1)?.arrivalTime.getMinutes() === 10)).toBe(false);
+    });
     it("should find Isokaze routes from the canonical timetable on 2026-07-22", async () => {
       const store = useFerryStore();
       store.timetableData = loadCanonicalTripsByName("ISOKAZE");
@@ -642,7 +749,39 @@ describe("useRouteSearch", () => {
         arrivalType: "AIRPORT",
       });
       expect(results[0].segments[0].fare).toBe(0);
+      expect(results[0].segments[0].fareStatus).toBe("VARIABLE");
+      expect(results[0].fareStatus).toBe("VARIABLE");
+      expect(results[0].knownFareTotal).toBe(0);
       expect(results[0].transferCount).toBe(0);
+    });
+
+    it("should use a registered JAL price as a known airfare", async () => {
+      const store = useFerryStore();
+      store.timetableData = [{
+        ...createJalOkiToItamiTrip(),
+        price: 12340,
+      }] as any;
+
+      const { searchRoutes } = useRouteSearch();
+      const results = await searchRoutes(
+        "AIRPORT_OKI",
+        "AIRPORT_ITAMI",
+        new Date("2026-06-08T00:00:00+09:00"),
+        "14:00",
+        false
+      );
+
+      expect(results).toHaveLength(1);
+      expect(results[0].segments[0]).toMatchObject({
+        fare: 12340,
+        passengerFare: 12340,
+        fareStatus: "KNOWN",
+      });
+      expect(results[0]).toMatchObject({
+        totalFare: 12340,
+        knownFareTotal: 12340,
+        fareStatus: "KNOWN",
+      });
     });
 
     it("should find direct Oki airport shuttle bus routes with fare", async () => {
@@ -798,6 +937,7 @@ describe("useRouteSearch", () => {
         departure: "AIRPORT_OKI",
         arrival: "AIRPORT_ITAMI",
         fare: 0,
+        fareStatus: "VARIABLE",
       });
       expect(transferRoute?.segments[0]?.departureTime.getHours()).toBe(14);
       expect(transferRoute?.segments[0]?.departureTime.getMinutes()).toBe(15);
@@ -806,6 +946,8 @@ describe("useRouteSearch", () => {
       expect(transferRoute?.segments[1]?.departureTime.getHours()).toBe(15);
       expect(transferRoute?.segments[1]?.departureTime.getMinutes()).toBe(5);
       expect(transferRoute?.totalFare).toBe(520);
+      expect(transferRoute?.knownFareTotal).toBe(520);
+      expect(transferRoute?.fareStatus).toBe("VARIABLE");
       expect(transferRoute?.transferCount).toBe(1);
     });
 
@@ -2367,6 +2509,41 @@ describe("useRouteSearch", () => {
       expect(resumedSegment?.status).toBe(0);
 
       vi.useRealTimers();
+    });
+
+    it("出発港に戻る周回を本土への直通便として表示しない", async () => {
+      const store = useFerryStore();
+      store.timetableData = [
+        createTestFerryTrip({
+          tripId: 4101, nextId: 4102, name: "FERRY_OKI",
+          departure: "SAIGO", departureTime: "12:00",
+          arrival: "HISHIURA", arrivalTime: "13:10",
+        }),
+        createTestFerryTrip({
+          tripId: 4102, nextId: 4103, name: "FERRY_OKI",
+          departure: "HISHIURA", departureTime: "13:30",
+          arrival: "BEPPU", arrivalTime: "13:45",
+        }),
+        createTestFerryTrip({
+          tripId: 4103, nextId: 4104, name: "FERRY_OKI",
+          departure: "BEPPU", departureTime: "14:00",
+          arrival: "SAIGO", arrivalTime: "15:10",
+        }),
+        createTestFerryTrip({
+          tripId: 4104, name: "FERRY_OKI",
+          departure: "SAIGO", departureTime: "15:40",
+          arrival: "HONDO_SHICHIRUI", arrivalTime: "18:05",
+        }),
+      ];
+
+      const { searchRoutes } = useRouteSearch();
+      const date = new Date("2026-07-05T00:00:00+09:00");
+      const mainland = await searchRoutes("SAIGO", "HONDO_SHICHIRUI", date, "11:45");
+      const beppu = await searchRoutes("SAIGO", "BEPPU", date, "11:45");
+
+      expect(mainland.map((route) => route.departureTime.getHours())).toEqual([15]);
+      expect(mainland[0]?.arrivalTime.getHours()).toBe(18);
+      expect(beppu.some((route) => route.departureTime.getHours() === 12)).toBe(true);
     });
 
     it("should chain next_id segments on the same ship without counting as transfers", async () => {

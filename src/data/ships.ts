@@ -6,11 +6,18 @@ export type ShipId =
   | 'ISOKAZE'
   | 'FERRY_DOZEN'
   | 'ICHIBATA_BUS_CONNECTION'
+  | 'HATSUMI_BUS_CONNECTION'
   | 'OKI_AIRPORT_BUS'
   | 'JAL_OKI_ITAMI'
   | 'JAL_OKI_IZUMO'
 
-type ShipOperatorKey = 'OKI_KISEN' | 'OKI_DOUZEN' | 'ICHIBATA_BUS' | 'OKI_ICHIBATA' | 'JAL'
+type ShipOperatorKey =
+  | 'OKI_KISEN'
+  | 'OKI_DOUZEN'
+  | 'ICHIBATA_BUS'
+  | 'HATSUMI_BUS'
+  | 'OKI_ICHIBATA'
+  | 'JAL'
 
 export type ShipDetails = {
   operatorKey: ShipOperatorKey
@@ -30,6 +37,7 @@ export type ShipDetails = {
   stops?: string[]
   sourceUrl?: string
   timetableUrl?: string
+  fareUrl?: string
 }
 
 export const SHIP_DETAILS: Record<ShipId, ShipDetails> = {
@@ -88,6 +96,21 @@ export const SHIP_DETAILS: Record<ShipId, ShipDetails> = {
     sourceUrl: 'https://bus.ichibata.co.jp/oki-kisen/oki-kisen-sichirui/',
     timetableUrl: 'https://bus.ichibata.co.jp/media/r8_0718_kisen_dia.pdf'
   },
+  HATSUMI_BUS_CONNECTION: {
+    operatorKey: 'HATSUMI_BUS',
+    mode: 'bus',
+    routeSummaryKey: 'ship.modal.hatsumiBusConnection.summary',
+    routeNameKey: 'ship.modal.hatsumiBusConnection.route',
+    fareTypeKey: 'BUS_ADULT_ONE_WAY_FARE',
+    fare: 500,
+    servicePeriod: {
+      startDate: '20260608',
+      endDate: '20261231'
+    },
+    stops: ['七類港', '境港駅'],
+    sourceUrl: 'https://okikouiki.jp/oki-route/bus/',
+    timetableUrl: 'https://hatsumi-koutsu.co.jp/wp-content/uploads/2026/06/7133035432d40c6d6bb59ad6e25b4aed.pdf'
+  },
   OKI_AIRPORT_BUS: {
     operatorKey: 'OKI_ICHIBATA',
     mode: 'bus',
@@ -113,7 +136,8 @@ export const SHIP_DETAILS: Record<ShipId, ShipDetails> = {
     },
     stops: ['隠岐空港', '大阪（伊丹）空港'],
     sourceUrl: 'https://www.oki-airport.jp/news/archives/14',
-    timetableUrl: 'https://www.jal.co.jp/jp/ja/dom/route/time/'
+    timetableUrl: 'https://www.jal.co.jp/jp/ja/dom/route/time/',
+    fareUrl: 'https://www.jal.co.jp/domestic/ja-jp/flights-from-oki'
   },
   JAL_OKI_IZUMO: {
     operatorKey: 'JAL',
@@ -126,6 +150,7 @@ export const SHIP_DETAILS: Record<ShipId, ShipDetails> = {
     },
     stops: ['隠岐空港', '出雲空港'],
     sourceUrl: 'https://www.oki-airport.jp/news/archives/14',
-    timetableUrl: 'https://www.izumo-airport.co.jp/flight/flight-time'
+    timetableUrl: 'https://www.izumo-airport.co.jp/flight/flight-time',
+    fareUrl: 'https://www.jal.co.jp/domestic/ja-jp/flights-from-oki'
   }
 }

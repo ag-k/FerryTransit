@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { classifyResourceType, extractJapaneseDate, extractLinksFromHtml, extractStandaloneFileUrls, normalizeHtmlPageDocument, SOURCES } from '../src/collector.mjs'
+import { classifyResourceType, extractJapaneseDate, extractLinksFromHtml, extractStandaloneFileUrls, getDocumentChangeStatus, normalizeDocumentLink, normalizeHtmlPageDocument, SOURCES } from '../src/collector.mjs'
 
 test('時刻表・運賃・運航状況のリンク種別を分類できる', () => {
   assert.equal(classifyResourceType('R8_海士島線時刻表.pdf', 'https://example.test/r8.pdf'), 'timetable')
@@ -37,6 +37,27 @@ test('監視対象のお知らせURLは現行の一覧ページを指す', () =>
 
   const chibu = SOURCES.find((item) => item.id === 'chibu-village')
   assert.equal(chibu?.pages.find((page) => page.label === 'お知らせ')?.url, 'http://www.chibu.jp/news/')
+})
+
+test('知夫の時刻表画像と案内図をURLごとの役割で分類する', () => {
+  const source = SOURCES.find((item) => item.id === 'chibu-village')
+  const page = source.pages.find((item) => item.role === 'timetable')
+  const timetable = normalizeDocumentLink({
+    url: 'http://www.chibu.jp/_src/73262207/img20230316164406123313.jpg?v=1744091048959',
+    text: '画像',
+    context: '村営バス時刻表 運航状況を含むページ文脈',
+    source: 'file'
+  }, source, page)
+  const map = normalizeDocumentLink({
+    url: 'http://www.chibu.jp/_src/73255395/img20230316103536103491.png?v=1744091048959',
+    text: '画像',
+    context: '島内交通の停留所マップ',
+    source: 'file'
+  }, source, page)
+
+  assert.equal(timetable?.type, 'timetable')
+  assert.equal(map?.type, 'map')
+  assert.equal(source.ignoredDocumentUrls.length, 2)
 })
 
 test('HTML 本文の時刻表ページを資料として扱える', () => {
@@ -104,6 +125,11 @@ test('JAL・隠岐空港発着便は空港公式のフライト時刻ページ�
       url: 'https://www.oki-airport.jp/news/archives/14',
       fetchStrategy: 'curl'
     },
+    {
+      role: 'timetable',
+      label: '島根県発表：JAL令和8年度冬ダイヤ',
+      url: 'https://www3.pref.shimane.jp/houdou/articles/166238'
+    },
     { role: 'timetable', label: '出雲空港 就航路線・時刻表', url: 'https://www.izumo-airport.co.jp/flight/flight-time' }
   ])
 })
@@ -138,4 +164,13 @@ test('航空フライト情報のHTML本文を時刻表資料として扱える'
   assert.equal(document.title, 'フライト情報｜隠岐世界ジオパーク空港')
   assert.equal(document.url, 'https://www.oki-airport.jp/flight')
   assert.equal(document.extension, 'html')
+})
+
+test('同じURLのPDF本体が差し替わった場合もハッシュで変更検知する', () => {
+  const url = 'https://example.test/timetable.pdf'
+  const previousIndex = {
+    documents: new Map([[url, { url, title: '時刻表', type: 'timetable', hash: 'old-hash' }]])
+  }
+  assert.equal(getDocumentChangeStatus({ url, title: '時刻表', type: 'timetable', hash: 'new-hash' }, previousIndex), 'changed')
+  assert.equal(getDocumentChangeStatus({ url, title: '時刻表', type: 'timetable', hash: 'old-hash' }, previousIndex), 'unchanged')
 })

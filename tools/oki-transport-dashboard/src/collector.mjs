@@ -122,17 +122,23 @@ async function collectSource(source, previousIndex, options) {
   }
 }
 
-async function collectPage(source, page, previousIndex) {
+async function collectPage(source, page, previousIndex, options = {}) {
   const collectedAt = new Date().toISOString()
   try {
     const response = await fetchResource(page.url, page)
     const text = response.text || ''
     const links = response.isText ? extractLinksFromHtml(text, page.url) : []
     const discoveredFiles = response.isText ? extractStandaloneFileUrls(text, page.url) : []
+    const ignoredDocumentUrls = new Set(source.ignoredDocumentUrls || [])
     const allLinks = mergeLinks(links, discoveredFiles)
-    const linkDocuments = allLinks
+      .filter(link => !ignoredDocumentUrls.has(link.url))
+    const normalizedLinkDocuments = allLinks
       .map((link) => normalizeDocumentLink(link, source, page))
       .filter(Boolean)
+    const linkDocuments = options.fingerprintDocuments === false
+      ? normalizedLinkDocuments
+      : await fingerprintDocuments(normalizedLinkDocuments)
+    const fingerprintErrors = linkDocuments.filter(document => document.fingerprintError)
     const notices = extractNotices(text, page, page.url)
     const title = response.isText ? extractTitle(text) : filenameFromUrl(page.url)
     const updatedText = response.isText ? extractUpdatedText(text) : null
@@ -140,6 +146,9 @@ async function collectPage(source, page, previousIndex) {
     const htmlDocument = response.isText ? normalizeHtmlPageDocument(text, page, response, title, updatedText) : null
     const documents = htmlDocument ? [htmlDocument, ...linkDocuments] : linkDocuments
     const changeStatus = getPageChangeStatus(source.id, page.url, pageHash, previousIndex)
+    const previousPage = previousIndex.pages.get(`${source.id}:${page.url}`)
+    const contentText = response.ok && response.isText ? extractComparableText(text) : null
+    const contentDiff = comparePageText(previousPage?.contentText, contentText)
 
     return {
       sourceId: source.id,
@@ -147,7 +156,7 @@ async function collectPage(source, page, previousIndex) {
       role: page.role,
       label: page.label,
       url: page.url,
-      status: response.ok ? 'ok' : 'warning',
+      status: response.ok && fingerprintErrors.length === 0 ? 'ok' : 'warning',
       statusCode: response.status,
       contentType: response.contentType,
       title,
@@ -158,13 +167,21 @@ async function collectPage(source, page, previousIndex) {
       hash: pageHash,
       shortHash: pageHash.slice(0, 12),
       changeStatus,
+      contentHtml: response.ok && response.isText ? text : previousPage?.contentHtml ?? null,
+      contentText: contentText ?? previousPage?.contentText ?? null,
+      contentDiff,
       updatedText,
       keywordHits: countKeywords(text, source.expectedKeywords),
       documents,
       notices,
-      error: response.ok ? null : `HTTP ${response.status}`
+      error: !response.ok
+        ? `HTTP ${response.status}`
+        : fingerprintErrors.length
+          ? `資料ハッシュ取得失敗: ${fingerprintErrors.map(document => document.title).join(', ')}`
+          : null
     }
   } catch (error) {
+    const previousPage = previousIndex.pages.get(`${source.id}:${page.url}`)
     return {
       sourceId: source.id,
       sourceName: source.name,
@@ -182,6 +199,9 @@ async function collectPage(source, page, previousIndex) {
       hash: null,
       shortHash: null,
       changeStatus: 'unknown',
+      contentHtml: previousPage?.contentHtml ?? null,
+      contentText: previousPage?.contentText ?? null,
+      contentDiff: { status: 'unavailable', added: [], removed: [] },
       updatedText: null,
       keywordHits: {},
       documents: [],
@@ -189,6 +209,35 @@ async function collectPage(source, page, previousIndex) {
       error: error.message
     }
   }
+}
+
+async function fingerprintDocuments(documents) {
+  const results = []
+  for (const document of documents) {
+    try {
+      const response = await fetchResource(document.url)
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      results.push({
+        ...document,
+        hash: response.hash,
+        shortHash: response.hash.slice(0, 12),
+        sizeBytes: response.sizeBytes,
+        contentType: response.contentType,
+        fingerprintedAt: new Date().toISOString(),
+        fingerprintError: null
+      })
+    } catch (error) {
+      results.push({
+        ...document,
+        hash: null,
+        shortHash: null,
+        sizeBytes: null,
+        fingerprintedAt: new Date().toISOString(),
+        fingerprintError: error.message
+      })
+    }
+  }
+  return results
 }
 
 async function fetchResource(url, options = {}) {
@@ -394,7 +443,7 @@ function extractNotices(html, page, baseUrl) {
     }))
 }
 
-function normalizeDocumentLink(link, source, page) {
+export function normalizeDocumentLink(link, source, page) {
   const extension = extname(new URL(link.url).pathname).toLowerCase()
   if (!DOCUMENT_EXTENSIONS.has(extension)) return null
   if (isIgnorableAsset(link.url)) return null
@@ -404,7 +453,9 @@ function normalizeDocumentLink(link, source, page) {
   const shouldUseContext = link.source === 'file' || isGenericLinkText(text)
   const usefulValue = shouldUseContext ? `${text} ${context}` : text
   const typeValue = shouldUseContext ? `${text} ${context}` : text
-  const classifiedType = classifyResourceType(typeValue, link.url, page.role)
+  const typeOverride = (source.documentTypeOverrides || [])
+    .find(override => link.url.startsWith(override.urlPrefix))
+  const classifiedType = typeOverride?.type || classifyResourceType(typeValue, link.url, page.role)
   const hasUsefulText = /時刻|時刻表|運賃|料金|ダイヤ|路線バス|町営バス|連絡バス|接続バス|空港連絡|デマンドタクシー|タクシー|停留所|マップ|令和|R\d|いそかぜ|どうぜん/i.test(usefulValue)
   const pathIsUseful = /timetable|jikoku|rosen|fare|fee|goka|seibu|sinnryoujo|sougou|demando|isokaze|douzen|unchin|route-time/i.test(new URL(link.url).pathname.toLowerCase())
 
@@ -591,7 +642,7 @@ function getPageChangeStatus(sourceId, pageUrl, hash, previousIndex) {
   return previous.hash === hash ? 'unchanged' : 'changed'
 }
 
-function getDocumentChangeStatus(document, previousIndex) {
+export function getDocumentChangeStatus(document, previousIndex) {
   const previous = previousIndex.documents.get(document.url)
   if (!previous) return 'new'
   if (document.hash && previous.hash && document.hash !== previous.hash) return 'changed'
@@ -724,6 +775,36 @@ function stripTags(html) {
   return html.replace(/<script[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
     .replace(/<[^>]+>/g, ' ')
+}
+
+export function extractComparableText(html) {
+  return String(html || '')
+    .replace(/<(script|style|noscript|svg)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, ' ')
+    .replace(/<\/?(?:p|div|section|article|main|header|footer|nav|li|tr|td|th|h[1-6]|br|table|ul|ol)\b[^>]*>/gi, '\n')
+    .split('\n')
+    .map(line => cleanText(stripTags(line)))
+    .filter(Boolean)
+    .join('\n')
+}
+
+export function comparePageText(previous, current) {
+  if (current == null) return { status: 'unavailable', added: [], removed: [] }
+  if (previous == null) return { status: 'baseline', added: [], removed: [] }
+  const oldLines = previous ? previous.split('\n') : []
+  const newLines = current ? current.split('\n') : []
+  const difference = (left, right) => {
+    const counts = new Map()
+    for (const line of right) counts.set(line, (counts.get(line) || 0) + 1)
+    return left.filter(line => {
+      const count = counts.get(line) || 0
+      if (!count) return true
+      counts.set(line, count - 1)
+      return false
+    })
+  }
+  const added = difference(newLines, oldLines)
+  const removed = difference(oldLines, newLines)
+  return { status: previous === current ? 'unchanged' : 'changed', added, removed, reordered: previous !== current && !added.length && !removed.length }
 }
 
 function cleanText(text) {

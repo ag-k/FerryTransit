@@ -1,5 +1,20 @@
 [
   {
+    "service_id": "route_new_year_2027",
+    "date": "20270101",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "route_new_year_2027",
+    "date": "20270102",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "route_new_year_2027",
+    "date": "20270103",
+    "exception_type": "1"
+  },
+  {
     "service_id": "route_daily_except_new_year",
     "date": "20260101",
     "exception_type": "2"
@@ -15,6 +30,21 @@
     "exception_type": "2"
   },
   {
+    "service_id": "route_daily_except_new_year",
+    "date": "20270101",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "route_daily_except_new_year",
+    "date": "20270102",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "route_daily_except_new_year",
+    "date": "20270103",
+    "exception_type": "2"
+  },
+  {
     "service_id": "town_daily_except_new_year",
     "date": "20260101",
     "exception_type": "2"
@@ -27,6 +57,21 @@
   {
     "service_id": "town_daily_except_new_year",
     "date": "20260103",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_daily_except_new_year",
+    "date": "20270101",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_daily_except_new_year",
+    "date": "20270102",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_daily_except_new_year",
+    "date": "20270103",
     "exception_type": "2"
   },
   {
@@ -57,6 +102,36 @@
   {
     "service_id": "town_tsudo_mon_thu",
     "date": "20261231",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_tsudo_mon_thu",
+    "date": "20270101",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_tsudo_mon_thu",
+    "date": "20270102",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_tsudo_mon_thu",
+    "date": "20270103",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_tsudo_mon_thu",
+    "date": "20271229",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_tsudo_mon_thu",
+    "date": "20271230",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_tsudo_mon_thu",
+    "date": "20271231",
     "exception_type": "2"
   },
   {
@@ -140,6 +215,86 @@
     "exception_type": "2"
   },
   {
+    "service_id": "town_tsudo_mon_thu",
+    "date": "20270111",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_tsudo_mon_thu",
+    "date": "20270211",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_tsudo_mon_thu",
+    "date": "20270223",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_tsudo_mon_thu",
+    "date": "20270321",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_tsudo_mon_thu",
+    "date": "20270322",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_tsudo_mon_thu",
+    "date": "20270429",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_tsudo_mon_thu",
+    "date": "20270503",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_tsudo_mon_thu",
+    "date": "20270504",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_tsudo_mon_thu",
+    "date": "20270505",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_tsudo_mon_thu",
+    "date": "20270719",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_tsudo_mon_thu",
+    "date": "20270811",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_tsudo_mon_thu",
+    "date": "20270920",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_tsudo_mon_thu",
+    "date": "20270923",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_tsudo_mon_thu",
+    "date": "20271011",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_tsudo_mon_thu",
+    "date": "20271103",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_tsudo_mon_thu",
+    "date": "20271123",
+    "exception_type": "2"
+  },
+  {
     "service_id": "town_takugi_tue_fri",
     "date": "20260101",
     "exception_type": "2"
@@ -167,6 +322,36 @@
   {
     "service_id": "town_takugi_tue_fri",
     "date": "20261231",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_takugi_tue_fri",
+    "date": "20270101",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_takugi_tue_fri",
+    "date": "20270102",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_takugi_tue_fri",
+    "date": "20270103",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_takugi_tue_fri",
+    "date": "20271229",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_takugi_tue_fri",
+    "date": "20271230",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_takugi_tue_fri",
+    "date": "20271231",
     "exception_type": "2"
   },
   {
@@ -250,6 +435,86 @@
     "exception_type": "2"
   },
   {
+    "service_id": "town_takugi_tue_fri",
+    "date": "20270111",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_takugi_tue_fri",
+    "date": "20270211",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_takugi_tue_fri",
+    "date": "20270223",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_takugi_tue_fri",
+    "date": "20270321",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_takugi_tue_fri",
+    "date": "20270322",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_takugi_tue_fri",
+    "date": "20270429",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_takugi_tue_fri",
+    "date": "20270503",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_takugi_tue_fri",
+    "date": "20270504",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_takugi_tue_fri",
+    "date": "20270505",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_takugi_tue_fri",
+    "date": "20270719",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_takugi_tue_fri",
+    "date": "20270811",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_takugi_tue_fri",
+    "date": "20270920",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_takugi_tue_fri",
+    "date": "20270923",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_takugi_tue_fri",
+    "date": "20271011",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_takugi_tue_fri",
+    "date": "20271103",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_takugi_tue_fri",
+    "date": "20271123",
+    "exception_type": "2"
+  },
+  {
     "service_id": "town_utaki_wed",
     "date": "20260101",
     "exception_type": "2"
@@ -277,6 +542,36 @@
   {
     "service_id": "town_utaki_wed",
     "date": "20261231",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_utaki_wed",
+    "date": "20270101",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_utaki_wed",
+    "date": "20270102",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_utaki_wed",
+    "date": "20270103",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_utaki_wed",
+    "date": "20271229",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_utaki_wed",
+    "date": "20271230",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_utaki_wed",
+    "date": "20271231",
     "exception_type": "2"
   },
   {
@@ -357,6 +652,86 @@
   {
     "service_id": "town_utaki_wed",
     "date": "20261123",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_utaki_wed",
+    "date": "20270111",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_utaki_wed",
+    "date": "20270211",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_utaki_wed",
+    "date": "20270223",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_utaki_wed",
+    "date": "20270321",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_utaki_wed",
+    "date": "20270322",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_utaki_wed",
+    "date": "20270429",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_utaki_wed",
+    "date": "20270503",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_utaki_wed",
+    "date": "20270504",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_utaki_wed",
+    "date": "20270505",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_utaki_wed",
+    "date": "20270719",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_utaki_wed",
+    "date": "20270811",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_utaki_wed",
+    "date": "20270920",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_utaki_wed",
+    "date": "20270923",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_utaki_wed",
+    "date": "20271011",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_utaki_wed",
+    "date": "20271103",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "town_utaki_wed",
+    "date": "20271123",
     "exception_type": "2"
   }
 ]

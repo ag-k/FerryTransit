@@ -106,7 +106,7 @@ export default defineNuxtConfig({
     },
     server: {
       fs: {
-        strict: false,
+        strict: true,
       },
     },
   },
@@ -121,6 +121,26 @@ export default defineNuxtConfig({
 
   // Remove inline config, use tailwind.config.js instead
   tailwindcss: {},
+
+  icon: {
+    clientBundle: {
+      icons: [
+        "heroicons:arrow-path",
+        "heroicons:arrow-top-right-on-square",
+        "heroicons:exclamation-circle",
+        "heroicons:exclamation-triangle",
+        "heroicons:information-circle",
+        "heroicons:magnifying-glass",
+        "heroicons:map",
+        "heroicons:map-pin",
+        "heroicons:x-mark",
+        "mdi:airplane",
+        "mdi:bus",
+        "mdi:ferry",
+        "mdi:pin",
+      ],
+    },
+  },
 
   css: ["@/assets/css/tailwind.css", "@/assets/css/main.scss"],
 
@@ -137,7 +157,7 @@ export default defineNuxtConfig({
       cookieDomain: null,
       cookieSecure: true,
       cookieCrossOrigin: false,
-      fallbackLocale: "ja",
+      fallbackLocale: "en",
       redirectOn: "root",
       alwaysRedirect: false,
     },
@@ -145,6 +165,9 @@ export default defineNuxtConfig({
     vueI18n: "../i18n.config.ts",
     bundle: {
       optimizeTranslationDirective: false,
+    },
+    experimental: {
+      optimizeMessageBundling: false,
     },
   },
 
@@ -172,6 +195,8 @@ export default defineNuxtConfig({
       shipStatusApi:
         process.env.NUXT_PUBLIC_SHIP_STATUS_API ||
         "https://ship.nkk-oki.com/api",
+      adDeliveryBaseUrl:
+        process.env.NUXT_PUBLIC_AD_DELIVERY_BASE_URL || "",
       googleMapsApiKey: process.env.NUXT_PUBLIC_GOOGLE_MAPS_API_KEY || "",
       features: {
         calendar: parseBooleanEnv(process.env.NUXT_PUBLIC_FEATURE_CALENDAR),

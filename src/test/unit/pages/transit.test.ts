@@ -14,6 +14,9 @@ vi.mock('#app', () => ({
     query: routeQuery
   }),
   useHead: vi.fn(),
+  useI18n: () => ({
+    t: (key: string) => key
+  }),
   useNuxtApp: () => ({
     $i18n: {
       t: (key: string) => key
@@ -222,6 +225,18 @@ describe('Transit Page', () => {
           $t: (key: string) => key
         },
         stubs: {
+          ClientOnly: {
+            template: '<div><slot /></div>'
+          },
+          AdSlot: {
+            name: 'AdSlot',
+            template: '<div data-test="page-ad-slot" :data-slot-id="slotId" :data-island-id="islandId" :data-exclude-ad-id="excludeAdId" />',
+            props: ['serviceId', 'slotId', 'islandId', 'excludeAdId'],
+            emits: ['resolved'],
+            mounted() {
+              if (this.slotId.endsWith('transit-results-lead')) this.$emit('resolved', 'lead-primary-ad')
+            }
+          },
           PortSelector: true,
           DatePicker: true,
           CommonShipModal: true,
@@ -235,6 +250,89 @@ describe('Transit Page', () => {
   it('renders correctly', () => {
     const wrapper = createWrapper()
     expect(wrapper.find('h2').text()).toBe('TRANSIT')
+  })
+
+  it('隠岐病院での乗り継ぎは乗継券・上限運賃と同時刻の注意を表示する', async () => {
+    const departureTime = new Date('2027-01-01T12:18:00+09:00')
+    const transferTime = new Date('2027-01-01T12:30:00+09:00')
+    const arrivalTime = new Date('2027-01-01T13:10:00+09:00')
+    const wrapper = createWrapper()
+    wrapper.vm.searchResults = [{
+      departureTime, arrivalTime, totalFare: 500, transferCount: 1,
+      segments: [
+        { tripId: 'local', ship: 'OKI_ICHIBATA_BUS', mode: 'BUS', operatorId: 'OKI_ICHIBATA', vehicleId: 'OKI_ICHIBATA_LOOP_LEFT', departure: 'BUS_OKINOSHIMA_port_mae', arrival: 'BUS_OKINOSHIMA_oki_hospital', departureTime, arrivalTime: transferTime, status: 0, fare: 500 },
+        { tripId: 'tsuma', ship: 'OKI_ICHIBATA_BUS', mode: 'BUS', operatorId: 'OKI_ICHIBATA', vehicleId: 'OKI_ICHIBATA_TSUMA', departure: 'BUS_OKINOSHIMA_oki_hospital', arrival: 'BUS_OKINOSHIMA_tsuma_mukoyama', departureTime: transferTime, arrivalTime, status: 0, fare: 500 }
+      ]
+    }]
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('[data-testid="oki-transfer-ticket-note"]').text()).toContain('OKI_BUS_TRANSFER_TICKET_NOTE')
+    expect(wrapper.find('[data-testid="oki-transfer-zero-wait-note"]').text()).toContain('OKI_BUS_TRANSFER_ZERO_WAIT')
+    expect(wrapper.find('[data-testid="transit-route-total-fare"]').text()).toContain('FARE_UP_TO')
+    expect(wrapper.findAll('[data-testid="transit-segment-fare"]').map(item => item.text())).toEqual([
+      'OKI_BUS_TRANSFER_INCLUDED', 'OKI_BUS_TRANSFER_INCLUDED'
+    ])
+  })
+
+  it('乗換案内の広告枠を目的地に応じて本土と島で切り替える', async () => {
+    const wrapper = createWrapper()
+    const page = wrapper.vm as typeof wrapper.vm & { departure: string; arrival: string }
+    page.departure = 'KURI'
+    page.arrival = 'HONDO_SHICHIRUI'
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('[data-slot-id="oki-ferry-transit-mainland-transit-results-lead"]').exists()).toBe(true)
+
+    page.departure = 'HONDO_SHICHIRUI'
+    page.arrival = 'KURI'
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('[data-slot-id="oki-ferry-transit-chiburijima-transit-results-lead"]').exists()).toBe(true)
+  })
+
+  it('画像広告枠は乗換検索結果の後ろにだけ表示する', async () => {
+    const wrapper = createWrapper()
+    expect(wrapper.find('[data-slot-id="oki-ferry-transit-transit-results-image"]').exists()).toBe(false)
+
+    wrapper.vm.searchResults = [buildRoute({
+      tripId: 'image-slot-result',
+      departureTime: '09:00',
+      arrivalTime: '11:00',
+      totalFare: 3000
+    })]
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.find('[data-slot-id="oki-ferry-transit-transit-results-image"]').exists()).toBe(true)
+  })
+
+  it('スマホでは主枠・検索結果・副枠の順にし、PCでは2枠を同じ行にする', async () => {
+    const wrapper = createWrapper()
+    wrapper.vm.searchResults = [buildRoute({
+      tripId: 'lead-slot-result',
+      departureTime: '09:00',
+      arrivalTime: '11:00',
+      totalFare: 3000
+    })]
+    await wrapper.vm.$nextTick()
+    await flushPromises()
+    const primarySlot = wrapper.find('[data-slot-id="oki-ferry-transit-transit-results-lead"]')
+    const secondarySlot = wrapper.find('[data-slot-id="oki-ferry-transit-transit-results-lead-secondary"]')
+    const searchButton = wrapper.find('[data-testid="transit-search-button"]')
+    const primaryWrap = wrapper.find('[data-testid="transit-lead-primary-wrap"]')
+    const resultsWrap = wrapper.find('[data-testid="transit-results-wrap"]')
+    const secondaryWrap = wrapper.find('[data-testid="transit-lead-secondary-wrap"]')
+
+    expect(primarySlot.exists()).toBe(true)
+    expect(secondarySlot.exists()).toBe(true)
+    expect(secondarySlot.attributes('data-exclude-ad-id')).toBe('lead-primary-ad')
+    expect(searchButton.element.compareDocumentPosition(primarySlot.element) & Node.DOCUMENT_POSITION_FOLLOWING)
+      .toBeTruthy()
+    expect(primaryWrap.element.compareDocumentPosition(resultsWrap.element) & Node.DOCUMENT_POSITION_FOLLOWING)
+      .toBeTruthy()
+    expect(resultsWrap.element.compareDocumentPosition(secondaryWrap.element) & Node.DOCUMENT_POSITION_FOLLOWING)
+      .toBeTruthy()
+    expect(primaryWrap.classes()).toContain('order-1')
+    expect(resultsWrap.classes()).toContain('order-2')
+    expect(resultsWrap.classes()).toContain('md:order-3')
+    expect(secondaryWrap.classes()).toContain('order-3')
+    expect(secondaryWrap.classes()).toContain('md:order-2')
   })
 
   it('provides accessible names for date and time inputs', async () => {

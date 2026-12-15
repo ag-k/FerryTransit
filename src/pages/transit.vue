@@ -82,7 +82,14 @@ v-model="isArrivalMode"
 
       <!-- Search Button -->
       <div>
-        <PrimaryButton type="button" block size="lg" :disabled="!canSearch || isSearching" @click="handleSearch">
+        <PrimaryButton
+          type="button"
+          block
+          size="lg"
+          data-testid="transit-search-button"
+          :disabled="!canSearch || isSearching"
+          @click="handleSearch"
+        >
           <span
 v-if="isSearching"
             class="inline-block animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></span>
@@ -98,8 +105,27 @@ stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
       </div>
     </div>
 
-    <!-- Search Results -->
-    <div v-if="filteredResults.length > 0">
+    <div class="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+      <!-- スマホでは検索結果の前、タブレット・PCでは副枠と横並び -->
+      <div class="order-1 min-w-0" data-testid="transit-lead-primary-wrap">
+        <ClientOnly>
+          <AdSlot
+            :key="transitResultsLeadAdSlotId"
+            service-id="oki-ferry-transit"
+            :slot-id="transitResultsLeadAdSlotId"
+            :island-id="adIslandId"
+            class="min-w-0 w-full"
+            @resolved="handleTransitLeadPrimaryResolved"
+          />
+        </ClientOnly>
+      </div>
+
+      <!-- Search Results -->
+      <div
+        v-if="filteredResults.length > 0"
+        class="order-2 min-w-0 md:order-3 md:col-span-2"
+        data-testid="transit-results-wrap"
+      >
       <div class="flex flex-row items-center justify-between gap-3 mb-4 flex-wrap">
         <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">
           {{ $t('SEARCH_RESULTS') }}
@@ -137,7 +163,7 @@ v-for="option in sortOptions" :key="option.value" type="button" role="tab"
         </div>
       </div>
       <!-- Route Panels -->
-      <div v-for="(route, index) in displayedResults" :key="index" class="mb-4">
+      <div v-for="(route, index) in displayedResults" :key="index" class="mb-4" data-testid="transit-result-card">
         <Card class="overflow-hidden" padding="none">
           <div
             class="bg-app-surface text-app-fg px-4 py-2 flex items-center justify-between border-b border-app-border/70"
@@ -162,9 +188,12 @@ v-for="option in sortOptions" :key="option.value" type="button" role="tab"
                 <!-- 2行目（モバイル）: 所要時間/料金 -->
                 <span class="text-sm text-app-fg truncate" data-testid="transit-header-summary">
                   {{ calculateDuration(route.departureTime, route.arrivalTime) }} /
-                  <span v-if="route.totalFare > 0">¥{{ route.totalFare.toLocaleString() }}</span>
-                  <span v-else-if="isWalkOnlyRoute(route)" class="text-app-muted">-</span>
-                  <span v-else class="text-yellow-700 dark:text-yellow-300">{{ $t('FARE_UNAVAILABLE') }}</span>
+                  <span
+                    :class="isRouteFareUncertain(route) ? 'text-yellow-700 dark:text-yellow-300' : ''"
+                    data-testid="transit-route-fare"
+                  >
+                    {{ formatRouteFare(route) }}
+                  </span>
                 </span>
               </div>
 
@@ -330,6 +359,16 @@ href="#" class="inline-flex items-center gap-1.5 text-app-primary dark:text-whit
                             >
                               {{ $t('CHECK_SEAT_AVAILABILITY') }}
                             </a>
+                            <a
+                              v-if="getJalFareUrl(segment)"
+                              :href="getJalFareUrl(segment) || undefined"
+                              class="inline-flex items-center rounded border border-app-primary dark:border-white text-app-primary dark:text-white text-xs px-2 py-0.5 whitespace-nowrap hover:bg-app-primary/10 dark:hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/60 dark:focus-visible:ring-white/60"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              :aria-label="$t('CHECK_AIRFARE')"
+                            >
+                              {{ $t('CHECK_AIRFARE') }}
+                            </a>
                           </div>
                           <span v-if="formatSegmentMeta(segment)" class="text-xs text-app-muted mt-0.5">
                             {{ formatSegmentMeta(segment) }}
@@ -338,12 +377,15 @@ href="#" class="inline-flex items-center gap-1.5 text-app-primary dark:text-whit
                       </div>
                     </td>
                     <td class="py-2 text-app-fg">
-                    <span v-if="segment.fare > 0">
-                      <span v-if="withCar" class="block text-xs text-app-muted">{{ $t('VEHICLE_FARE_WITH_DRIVER') }}</span>
-                      ¥{{ segment.fare.toLocaleString() }}
+                    <span v-if="withCar && segment.fare > 0" class="block text-xs text-app-muted">
+                      {{ $t('VEHICLE_FARE_WITH_DRIVER') }}
                     </span>
-                    <span v-else-if="normalizeTransportMode(segment.mode) === 'WALK'" class="text-app-muted">-</span>
-                    <span v-else class="text-app-muted">{{ $t('FARE_UNAVAILABLE') }}</span>
+                    <span
+                      :class="isSegmentFareUncertain(segment) ? 'text-yellow-700 dark:text-yellow-300' : 'text-app-muted'"
+                      data-testid="transit-segment-fare"
+                    >
+                      {{ formatSegmentFare(segment, route, segIndex) }}
+                    </span>
                   </td>
                   </tr>
 
@@ -367,6 +409,12 @@ href="#" class="text-app-primary dark:text-white group inline-flex items-center 
                           ({{ $t('TRANSFER') }}) {{ formatTransferWaitTime(segment.arrivalTime, getNextDepartureTime(route, segIndex)) }}
                         </span>
                       </div>
+                      <p v-if="isOkiTransferAt(route, segIndex)" class="mt-1 text-xs text-app-muted" data-testid="oki-transfer-ticket-note">
+                        {{ $t('OKI_BUS_TRANSFER_TICKET_NOTE') }}
+                      </p>
+                      <p v-if="isOkiZeroWaitAt(route, segIndex)" class="mt-1 text-xs text-yellow-700 dark:text-yellow-300" data-testid="oki-transfer-zero-wait-note">
+                        {{ $t('OKI_BUS_TRANSFER_ZERO_WAIT') }}
+                      </p>
                     </td>
                     <td class="py-2"></td>
                   </tr>
@@ -387,12 +435,15 @@ href="#" class="text-app-primary dark:text-white group inline-flex items-center 
                     </a>
                   </td>
                   <td class="py-2 font-medium text-app-fg">
-                    <span v-if="route.totalFare > 0">
-                      <span v-if="withCar" class="block text-xs font-normal text-app-muted">{{ $t('VEHICLE_FARE_WITH_DRIVER') }}</span>
-                      {{ $t('TOTAL') }}: ¥{{ route.totalFare.toLocaleString() }}
+                    <span v-if="withCar && route.totalFare > 0" class="block text-xs font-normal text-app-muted">
+                      {{ $t('VEHICLE_FARE_WITH_DRIVER') }}
                     </span>
-                    <span v-else-if="isWalkOnlyRoute(route)" class="text-app-muted">-</span>
-                    <span v-else class="text-app-muted">{{ $t('FARE_UNAVAILABLE') }}</span>
+                    <span
+                      :class="isRouteFareUncertain(route) ? 'text-yellow-700 dark:text-yellow-300' : 'text-app-muted'"
+                      data-testid="transit-route-total-fare"
+                    >
+                      <template v-if="!isWalkOnlyRoute(route)">{{ $t('TOTAL') }}: </template>{{ formatRouteFare(route) }}
+                    </span>
                   </td>
                 </tr>
               </tbody>
@@ -407,26 +458,64 @@ href="#" class="text-app-primary dark:text-white group inline-flex items-center 
           {{ $t('MORE_BUTTON') }}
         </PrimaryButton>
       </div>
-    </div>
 
-    <!-- No Results -->
-    <div
-v-else-if="hasSearched && !isSearching"
-      class="bg-blue-100 dark:bg-blue-900/30 border border-blue-200 dark:border-gray-700 text-blue-900 dark:text-blue-300 px-4 py-3 rounded">
-      <div class="flex flex-col gap-3">
-        <p class="font-medium">
-          {{ $t('NO_ROUTES_FOUND') }}
-        </p>
-        <button
-          type="button"
-          class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-md border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500
-            border-blue-700 dark:border-blue-400 text-blue-800 dark:text-blue-200 bg-white/90 dark:bg-gray-800 hover:bg-blue-50 dark:hover:bg-gray-700 disabled:opacity-60 disabled:cursor-not-allowed"
-          :disabled="!canSearch || isSearching"
-          data-testid="transit-retry-search"
-          @click="retrySearchWithAdjustedTime"
-        >
-          {{ retrySearchLabel }}
-        </button>
+      </div>
+
+      <!-- No Results -->
+      <div
+        v-else-if="hasSearched && !isSearching"
+        class="order-2 bg-blue-100 dark:bg-blue-900/30 border border-blue-200 dark:border-gray-700 text-blue-900 dark:text-blue-300 px-4 py-3 rounded md:order-3 md:col-span-2"
+      >
+        <div class="flex flex-col gap-3">
+          <p class="font-medium">
+            {{ $t('NO_ROUTES_FOUND') }}
+          </p>
+          <button
+            type="button"
+            class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-md border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500
+              border-blue-700 dark:border-blue-400 text-blue-800 dark:text-blue-200 bg-white/90 dark:bg-gray-800 hover:bg-blue-50 dark:hover:bg-gray-700 disabled:opacity-60 disabled:cursor-not-allowed"
+            :disabled="!canSearch || isSearching"
+            data-testid="transit-retry-search"
+            @click="retrySearchWithAdjustedTime"
+          >
+            {{ retrySearchLabel }}
+          </button>
+        </div>
+      </div>
+
+      <!-- スマホでは検索結果の後、タブレット・PCでは主枠と横並び -->
+      <div
+        v-if="transitLeadPrimaryResolved"
+        class="order-3 min-w-0 md:order-2"
+        data-testid="transit-lead-secondary-wrap"
+      >
+        <ClientOnly>
+          <AdSlot
+            :key="transitResultsLeadSecondaryAdSlotId"
+            service-id="oki-ferry-transit"
+            :slot-id="transitResultsLeadSecondaryAdSlotId"
+            :island-id="adIslandId"
+            :exclude-ad-id="transitLeadPrimaryAdId || undefined"
+            class="min-w-0 w-full"
+          />
+        </ClientOnly>
+      </div>
+
+      <!-- 画像広告: 乗換案内の検索結果とテキスト／バナー副枠の後ろだけに表示 -->
+      <div
+        v-if="filteredResults.length > 0"
+        class="order-4 min-w-0 md:col-span-2"
+        data-testid="transit-results-image-wrap"
+      >
+        <ClientOnly>
+          <AdSlot
+            :key="transitResultsImageAdSlotId"
+            service-id="oki-ferry-transit"
+            :slot-id="transitResultsImageAdSlotId"
+            :island-id="adIslandId"
+            class="mx-auto w-full max-w-[640px]"
+          />
+        </ClientOnly>
       </div>
     </div>
 
@@ -467,6 +556,15 @@ v-else-if="hasSearched && !isSearching"
                   <small v-if="formatSegmentMeta(segment)" class="text-gray-500 dark:text-gray-300 block mt-1">
                     {{ formatSegmentMeta(segment) }}
                   </small>
+                  <a
+                    v-if="getJalFareUrl(segment)"
+                    :href="getJalFareUrl(segment) || undefined"
+                    class="inline-flex mt-1 text-xs text-app-primary dark:text-white underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/60"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {{ $t('CHECK_AIRFARE') }}
+                  </a>
                 </div>
                 <div class="md:col-span-2 text-right dark:text-gray-300">
                   <strong>{{ formatTime(segment.arrivalTime) }}</strong><br>
@@ -482,12 +580,10 @@ v-else-if="hasSearched && !isSearching"
               <div class="mt-2">
                 <small class="text-gray-500 dark:text-gray-300">
                   {{ $t('FARE') }}: 
-                  <span v-if="segment.fare > 0">
-                    <span v-if="withCar">{{ $t('VEHICLE_FARE_WITH_DRIVER') }}: </span>
-                    ¥{{ segment.fare.toLocaleString() }}
+                  <span v-if="withCar && segment.fare > 0">{{ $t('VEHICLE_FARE_WITH_DRIVER') }}: </span>
+                  <span :class="isSegmentFareUncertain(segment) ? 'text-yellow-700 dark:text-yellow-300' : 'text-gray-500'">
+                    {{ formatSegmentFare(segment, selectedRoute, index) }}
                   </span>
-                  <span v-else-if="normalizeTransportMode(segment.mode) === 'WALK'" class="text-gray-500">-</span>
-                  <span v-else class="text-gray-500">{{ $t('FARE_UNAVAILABLE') }}</span>
                 </small>
               </div>
             </div>
@@ -495,6 +591,12 @@ v-else-if="hasSearched && !isSearching"
         </div>
 
         <div class="mt-3 p-3 bg-gray-100 dark:bg-gray-700 rounded">
+          <p v-if="hasOkiHospitalTransfer(selectedRoute.segments)" class="mb-2 text-sm text-app-muted">
+            {{ $t('OKI_BUS_TRANSFER_TICKET_NOTE') }}
+          </p>
+          <p v-if="hasOkiZeroWait(selectedRoute)" class="mb-2 text-sm text-yellow-700 dark:text-yellow-300">
+            {{ $t('OKI_BUS_TRANSFER_ZERO_WAIT') }}
+          </p>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
             <div class="dark:text-gray-300">
               <strong>{{ $t('TOTAL_DURATION') }}:</strong>
@@ -502,12 +604,10 @@ v-else-if="hasSearched && !isSearching"
             </div>
             <div class="text-right dark:text-gray-300">
               <strong>{{ $t('TOTAL_FARE') }}:</strong>
-              <span v-if="selectedRoute.totalFare > 0">
-                <span v-if="withCar">{{ $t('VEHICLE_FARE_WITH_DRIVER') }}: </span>
-                ¥{{ selectedRoute.totalFare.toLocaleString() }}
+              <span v-if="withCar && selectedRoute.totalFare > 0">{{ $t('VEHICLE_FARE_WITH_DRIVER') }}: </span>
+              <span :class="isRouteFareUncertain(selectedRoute) ? 'text-yellow-700 dark:text-yellow-300' : 'text-gray-500'">
+                {{ formatRouteFare(selectedRoute) }}
               </span>
-              <span v-else-if="isWalkOnlyRoute(selectedRoute)" class="text-gray-500">-</span>
-              <span v-else class="text-gray-500">{{ $t('FARE_UNAVAILABLE') }}</span>
             </div>
           </div>
         </div>
@@ -554,6 +654,8 @@ import PrimaryButton from '@/components/common/PrimaryButton.vue'
 import Badge from '@/components/common/Badge.vue'
 import ToggleSwitch from '@/components/common/ToggleSwitch.vue'
 import LocationTypeIcon from '@/components/common/LocationTypeIcon.vue'
+import AdSlot from '@/components/ads/AdSlot.vue'
+import { getFerryAdSlotId, resolveAdIslandId } from '@/utils/adIsland'
 import type { LocationType, TransportMode, TransitRoute, TransitSegment } from '@/types'
 import { createLogger } from '~/utils/logger'
 import { getPortMapZoom } from '@/utils/portMapZoom'
@@ -569,6 +671,13 @@ import {
   getBusStopTownLabelKey,
   getLocationTypeForCode
 } from '@/utils/gtfsBusTimetable'
+import {
+  getRouteFareSortRank,
+  resolveSegmentFareStatus,
+  summarizeTransitRouteFare
+} from '@/utils/transitFare'
+import { hasOkiTransferFare, isOkiHospitalTransfer, isOkiTransferFareSegment } from '@/utils/okiBusTransfer'
+import { SHIP_DETAILS, type ShipId } from '@/data/ships'
 
 // Stores
 const ferryStore = process.client ? useFerryStore() : null
@@ -588,6 +697,24 @@ const withCar = ref(false)
 const vehicleLengthMeters = ref(DEFAULT_VEHICLE_LENGTH_METERS)
 const vehicleLengthSelectId = 'transit-vehicle-length-select'
 const vehicleLengthOptions = VEHICLE_LENGTH_OPTIONS
+const transitLeadPrimaryAdId = ref<string | null>(null)
+const transitLeadPrimaryResolved = ref(false)
+const adIslandId = computed(() => resolveAdIslandId([departure.value, arrival.value]))
+const transitResultsLeadAdSlotId = computed(() => getFerryAdSlotId('transit-results-lead', adIslandId.value))
+const transitResultsLeadSecondaryAdSlotId = computed(() =>
+  getFerryAdSlotId('transit-results-lead-secondary', adIslandId.value)
+)
+const transitResultsImageAdSlotId = computed(() => getFerryAdSlotId('transit-results-image', adIslandId.value))
+
+const handleTransitLeadPrimaryResolved = (adId: string | null): void => {
+  transitLeadPrimaryAdId.value = adId
+  transitLeadPrimaryResolved.value = true
+}
+
+watch(adIslandId, () => {
+  transitLeadPrimaryAdId.value = null
+  transitLeadPrimaryResolved.value = false
+})
 
 // Watch for changes in departure/arrival and update ferryStore
 watch(departure, (newVal) => {
@@ -716,9 +843,15 @@ const formatSegmentMeta = (segment: TransitSegment) => {
     flightNumber ? `${t('SEGMENT.FLIGHT')}: ${flightNumber}` : '',
     segment.platform ? `${t('SEGMENT.PLATFORM')}: ${segment.platform}` : '',
     segment.terminal ? `${t('SEGMENT.TERMINAL')}: ${segment.terminal}` : '',
-    segment.gate ? `${t('SEGMENT.GATE')}: ${segment.gate}` : ''
+    segment.gate ? `${t('SEGMENT.GATE')}: ${segment.gate}` : '',
+    segment.ship === 'OKI_AIRPORT_BUS' ? t('OKI_AIRPORT_BUS_DEPARTURE_NOTE') : ''
   ].filter(Boolean)
   return parts.join(' / ')
+}
+
+const getJalFareUrl = (segment: TransitSegment): string | null => {
+  if (!segment.ship.startsWith('JAL_')) return null
+  return SHIP_DETAILS[segment.ship as ShipId]?.fareUrl ?? null
 }
 
 const formatVehicleLengthOptionLabel = (length: number) => {
@@ -771,18 +904,21 @@ const compareByRecommended = (a: TransitRoute, b: TransitRoute): number => {
     return transferDiff
   }
 
+  const fareRankDiff = getRouteFareSortRank(a) - getRouteFareSortRank(b)
+  if (fareRankDiff !== 0) return fareRankDiff
   return a.totalFare - b.totalFare
 }
 
 const cloneRouteForState = (route: TransitRoute): TransitRoute => {
-  const segments = Array.isArray(route.segments)
-    ? route.segments.map(segment => markRaw({
+  const normalizedRoute = summarizeTransitRouteFare(route)
+  const segments = Array.isArray(normalizedRoute.segments)
+    ? normalizedRoute.segments.map(segment => markRaw({
       ...segment
     }))
     : []
 
   return markRaw({
-    ...route,
+    ...normalizedRoute,
     segments
   })
 }
@@ -865,6 +1001,63 @@ const isWalkOnlyRoute = (route: TransitRoute): boolean => {
     route.segments.every(segment => normalizeTransportMode(segment.mode) === 'WALK')
 }
 
+const formatCurrency = (fare: number): string => `¥${fare.toLocaleString()}`
+
+const isOkiTransferAt = (route: TransitRoute, index: number): boolean => {
+  const first = route.segments[index]
+  const second = route.segments[index + 1]
+  return !!first && !!second && isOkiHospitalTransfer(first, second)
+}
+
+const hasOkiHospitalTransfer = (segments: TransitSegment[]): boolean =>
+  segments.some((segment, index) => !!segments[index + 1] && isOkiHospitalTransfer(segment, segments[index + 1]!))
+
+const isOkiZeroWaitAt = (route: TransitRoute, index: number): boolean =>
+  isOkiTransferAt(route, index) && route.segments[index]!.arrivalTime.getTime() === route.segments[index + 1]!.departureTime.getTime()
+
+const hasOkiZeroWait = (route: TransitRoute): boolean =>
+  route.segments.some((_, index) => isOkiZeroWaitAt(route, index))
+
+const formatSegmentFare = (segment: TransitSegment, route: TransitRoute, index: number): string => {
+  if (isOkiTransferFareSegment(route.segments, index)) return String(t('OKI_BUS_TRANSFER_INCLUDED'))
+  const status = resolveSegmentFareStatus(segment)
+  if (status === 'VARIABLE') return String(t('AIR_FARE_SEPARATE_VARIABLE'))
+  if (status === 'UNAVAILABLE') return String(t('FARE_UNAVAILABLE'))
+  if (status === 'FREE') return String(t('FARE_FREE'))
+  if (status === 'WALK') return '-'
+  return formatCurrency(segment.fare)
+}
+
+const formatRouteFare = (route: TransitRoute): string => {
+  const normalized = summarizeTransitRouteFare(route)
+  const formatKnownFare = (fare: number) => hasOkiTransferFare(normalized.segments)
+    ? String(t('FARE_UP_TO', { fare: formatCurrency(fare) }))
+    : formatCurrency(fare)
+  if (normalized.fareStatus === 'VARIABLE') {
+    return normalized.knownFareTotal
+      ? String(t('KNOWN_FARE_PLUS_VARIABLE', { fare: formatKnownFare(normalized.knownFareTotal) }))
+      : String(t('AIR_FARE_SEPARATE_VARIABLE'))
+  }
+  if (normalized.fareStatus === 'UNAVAILABLE') {
+    return normalized.knownFareTotal
+      ? String(t('KNOWN_FARE_PLUS_UNAVAILABLE', { fare: formatKnownFare(normalized.knownFareTotal) }))
+      : String(t('FARE_UNAVAILABLE'))
+  }
+  if (normalized.fareStatus === 'FREE') return String(t('FARE_FREE'))
+  if (normalized.fareStatus === 'WALK') return '-'
+  return formatKnownFare(normalized.totalFare)
+}
+
+const isSegmentFareUncertain = (segment: TransitSegment): boolean => {
+  const status = resolveSegmentFareStatus(segment)
+  return status === 'VARIABLE' || status === 'UNAVAILABLE'
+}
+
+const isRouteFareUncertain = (route: TransitRoute): boolean => {
+  const status = summarizeTransitRouteFare(route).fareStatus
+  return status === 'VARIABLE' || status === 'UNAVAILABLE' || hasOkiTransferFare(route.segments)
+}
+
 const filteredResults = computed(() => searchResults.value)
 
 const sortedResults = computed(() => {
@@ -892,6 +1085,10 @@ const sortedResults = computed(() => {
     if (diff !== 0) {
       return diff
     }
+    const fareRankDiff = getRouteFareSortRank(a) - getRouteFareSortRank(b)
+    if (fareRankDiff !== 0) {
+      return fareRankDiff
+    }
     const fareDiff = a.totalFare - b.totalFare
     if (fareDiff !== 0) {
       return fareDiff
@@ -900,6 +1097,10 @@ const sortedResults = computed(() => {
   }
 
   const compareByFare = (a: TransitRoute, b: TransitRoute): number => {
+    const rankDiff = getRouteFareSortRank(a) - getRouteFareSortRank(b)
+    if (rankDiff !== 0) {
+      return rankDiff
+    }
     const diff = a.totalFare - b.totalFare
     if (diff !== 0) {
       return diff
@@ -912,6 +1113,10 @@ const sortedResults = computed(() => {
     const diff = a.transferCount - b.transferCount
     if (diff !== 0) {
       return diff
+    }
+    const fareRankDiff = getRouteFareSortRank(a) - getRouteFareSortRank(b)
+    if (fareRankDiff !== 0) {
+      return fareRankDiff
     }
     // 同じ乗り換え回数の場合は時系列順（出発時刻順）
     return compareByDepartureTime(a, b)

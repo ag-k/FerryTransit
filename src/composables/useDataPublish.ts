@@ -379,7 +379,8 @@ export const useDataPublish = () => {
     }
 
     const parseTimestamp = (value: string): number => {
-      const date = new Date(value)
+      // 日付のみの適用開始日は、運賃の利用側と同じく日本時間の午前0時に切り替える。
+      const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00+09:00` : value)
       return Number.isNaN(date.getTime()) ? 0 : date.getTime()
     }
 
@@ -534,12 +535,6 @@ export const useDataPublish = () => {
       )
     }
 
-    // 有効な版だけをフィルタリング
-    const activeVersions = versionPayloads.filter(version => {
-      const activeId = activeVersionIds[version.vesselType]
-      return activeId === version.id
-    })
-
     // 内航船料金を取得
     let innerIslandFare: { adult: number | null; child: number | null } | null = null
     let innerIslandVehicleFare: Record<string, number> | null = null
@@ -556,7 +551,8 @@ export const useDataPublish = () => {
 
     const result: Record<string, unknown> = {
       fares: activeFares,
-      versions: activeVersions,
+      // 乗船日に応じて料金を選べるよう、過去・将来の版も公開する。
+      versions: versionPayloads,
       activeVersionIds,
       discounts: discounts
         .filter((discount: any) => discount.active)

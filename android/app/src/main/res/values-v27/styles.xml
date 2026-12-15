@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="navigation_bar_surface">#F8FAFC</color>
+
+    <style name="AppTheme.NoActionBar" parent="AppTheme.NoActionBarBase">
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <style name="AppTheme.NoActionBarLaunch" parent="AppTheme.NoActionBarLaunchBase">
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

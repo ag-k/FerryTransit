@@ -109,4 +109,16 @@ test.describe('運賃表', () => {
     // 割引情報の見出しが存在しないこと
     await expect(page.getByRole('heading', { level: 3, name: /割引情報|Discounts/ })).toHaveCount(0)
   })
+
+  for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
+    test(`休止中の割引を案内する（画面幅 ${viewport.width}px）`, async ({ page }) => {
+      await page.setViewportSize(viewport)
+      await page.goto('/fare')
+
+      const panel = page.locator('#fare-tabpanel-okiKisen')
+      await expect(panel.getByText(/島民往復券の復路割引.*航送車両の復路割引.*隠岐フリー.*休止/)).toBeVisible()
+      await expect(panel.getByText(/復路運賃を1割引/)).toHaveCount(0)
+      await expect(panel.locator('a[href="https://www.oki-kisen.co.jp/emergency/802"]')).toBeVisible()
+    })
+  }
 })

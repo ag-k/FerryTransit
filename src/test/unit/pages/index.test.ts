@@ -150,6 +150,11 @@ const mountIndexPage = () =>
         StatusAlerts: {
           template: '<div data-test="status-alerts">StatusAlerts</div>',
         },
+        AdSlot: {
+          name: "AdSlot",
+          template: '<div data-test="page-ad-slot" :data-slot-id="slotId" />',
+          props: ["serviceId", "slotId", "islandId", "excludeAdId"],
+        },
         Icon: {
           template: '<span data-test="mode-filter-icon" :data-name="name" aria-hidden="true" />',
           props: ["name"],
@@ -177,6 +182,28 @@ describe("IndexPage (時刻表ページ)", () => {
     process,
     "client"
   );
+
+  it("画像広告枠を時刻表の後ろに配置する", async () => {
+    const wrapper = mountIndexPage();
+    await flushPromises();
+
+    const imageSlot = wrapper.find('[data-slot-id="oki-ferry-transit-timetable-image"]');
+    expect(imageSlot.exists()).toBe(true);
+    expect(imageSlot.classes()).toContain("ad-slot-image");
+  });
+
+  it("時刻表の広告枠を目的地に応じて本土と島で切り替える", async () => {
+    mockUseFerryData.departure.value = "KURI";
+    mockUseFerryData.arrival.value = "HONDO_SHICHIRUI";
+    const wrapper = mountIndexPage();
+    await flushPromises();
+    expect(wrapper.find('[data-slot-id="oki-ferry-transit-mainland"]').exists()).toBe(true);
+
+    mockUseFerryData.departure.value = "HONDO_SHICHIRUI";
+    mockUseFerryData.arrival.value = "KURI";
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('[data-slot-id="oki-ferry-transit-chiburijima"]').exists()).toBe(true);
+  });
 
   beforeEach(() => {
     setActivePinia(createPinia());
@@ -739,11 +766,13 @@ describe("IndexPage (時刻表ページ)", () => {
       const tabs = wrapper.findAll('[role="tab"]');
 
       await tabs[1]!.trigger("click");
+      expect(wrapper.text()).toContain("OKI_AIRPORT_BUS_DEPARTURE_NOTE");
       await wrapper.find('[data-test="transport-details-link"]').trigger("click");
       expect(wrapper.find('[data-test="ship-modal"]').attributes("data-ship-id")).toBe("OKI_AIRPORT_BUS");
 
       await wrapper.findComponent({ name: "CommonShipModal" }).vm.$emit("update:visible", false);
       await tabs[2]!.trigger("click");
+      expect(wrapper.text()).not.toContain("OKI_AIRPORT_BUS_DEPARTURE_NOTE");
       await wrapper.find('[data-test="transport-details-link"]').trigger("click");
       expect(wrapper.find('[data-test="ship-modal"]').attributes("data-ship-id")).toBe("JAL_OKI_ITAMI");
     });
@@ -823,7 +852,7 @@ describe("IndexPage (時刻表ページ)", () => {
       expect(tabs[1]).toBeTruthy();
       await tabs[1]!.trigger("click");
 
-      expect(form().props("allowedLocationType")).toBe("ALL");
+      expect(form().props("allowedLocationType")).toBe("STOP");
 
       expect(tabs[2]).toBeTruthy();
       await tabs[2]!.trigger("click");
@@ -856,7 +885,7 @@ describe("IndexPage (時刻表ページ)", () => {
       expect(tabs[1]!.attributes("aria-selected")).toBe("true");
     });
 
-    it("空港と港を結ぶ空港連絡バスの発着地とバスタブを保持する", async () => {
+    it("バス選択時は既存の空港・港をクリアして停留所だけを選択対象にする", async () => {
       mockGtfsBusTimetable.getLocationTypeForCode.mockImplementation((value?: string) => {
         if (typeof value === "string" && value.startsWith("AIRPORT_")) return "AIRPORT";
         if (typeof value === "string" && value.startsWith("BUS_")) return "STOP";
@@ -884,11 +913,9 @@ describe("IndexPage (時刻表ページ)", () => {
 
       const tabs = wrapper.findAll('[role="tab"]');
       expect(tabs[1]!.attributes("aria-selected")).toBe("true");
-      expect(wrapper.findComponent({ name: "TimetableForm" }).props("allowedLocationType")).toBe("ALL");
-      expect(mockFerryStore.setDeparture).not.toHaveBeenCalledWith("");
-      expect(mockFerryStore.setArrival).not.toHaveBeenCalledWith("");
-      expect(wrapper.text()).toContain("隠岐空港連絡バス");
-      expect(wrapper.text()).toContain("14:50");
+      expect(wrapper.findComponent({ name: "TimetableForm" }).props("allowedLocationType")).toBe("STOP");
+      expect(mockFerryStore.setDeparture).toHaveBeenCalledWith("");
+      expect(mockFerryStore.setArrival).toHaveBeenCalledWith("");
     });
   });
 

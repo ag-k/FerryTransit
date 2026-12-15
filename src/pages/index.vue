@@ -58,7 +58,7 @@
           <div class="w-full md:w-1/3">
             <!-- 乗換案内（/transit）と同じ DatePicker 表示に統一（時刻なし） -->
             <DatePicker
-              :model-value="selectedDate" :min-date="today" margin="none" size="compact"
+              :model-value="selectedDate" :min-date="today" :aria-label="$t('DATE')" margin="none" size="compact"
               @update:model-value="handleDateChange" />
           </div>
           <!-- 地図表示ボタン（地図が非表示の時だけ表示、右端に配置） -->
@@ -80,6 +80,7 @@
             <div class="flex">
               <input
                 type="date"
+                :aria-label="$t('DATE')"
                 class="flex-1 px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-l-md bg-gray-100 dark:bg-slate-700 dark:text-gray-200"
                 disabled>
               <button
@@ -121,27 +122,54 @@
       </div>
     </ClientOnly>
 
-    <!-- 地図表示 -->
-    <ClientOnly>
-      <TimetableMap
-        :selected-port="selectedMapPort"
-        :selected-route="selectedMapRoute"
-        :transport-mode="selectedMapTransportMode"
-        :bus-stops="mapBusStops"
-        :show-port-details="true"
-        height="300px"
-        @port-click="handleMapPortClick"
-        @location-click="handleMapLocationClick"
-        @location-set-departure="handleMapLocationSetDeparture"
-        @location-set-arrival="handleMapLocationSetArrival"
-        @port-set-departure="handleMapPortSetDeparture"
-        @port-set-arrival="handleMapPortSetArrival"
-        @route-select="handleMapRouteSelect"
-      />
-    </ClientOnly>
+    <div class="ad-timetable-layout">
+      <!-- 1枠目: スマホでは時刻表の上、タブレット/PCでは左 -->
+      <ClientOnly>
+        <AdSlot
+          :key="primaryAdSlotId"
+          service-id="oki-ferry-transit"
+          :slot-id="primaryAdSlotId"
+          :island-id="adIslandId"
+          class="ad-slot-primary"
+          @resolved="handlePrimaryAdResolved"
+        />
+      </ClientOnly>
 
-    <!-- 時刻表 -->
-    <Card class="overflow-hidden" padding="none">
+      <!-- 2枠目: スマホでは時刻表の下、タブレット/PCでは右 -->
+      <ClientOnly>
+        <AdSlot
+          v-if="primaryAdResolved"
+          :key="secondaryAdSlotId"
+          service-id="oki-ferry-transit"
+          :slot-id="secondaryAdSlotId"
+          :island-id="adIslandId"
+          :exclude-ad-id="primaryAdId || undefined"
+          class="ad-slot-secondary"
+        />
+      </ClientOnly>
+
+      <!-- 地図表示 -->
+      <ClientOnly>
+        <TimetableMap
+          class="timetable-map-area"
+          :selected-port="selectedMapPort"
+          :selected-route="selectedMapRoute"
+          :transport-mode="selectedMapTransportMode"
+          :bus-stops="mapBusStops"
+          :show-port-details="true"
+          height="300px"
+          @port-click="handleMapPortClick"
+          @location-click="handleMapLocationClick"
+          @location-set-departure="handleMapLocationSetDeparture"
+          @location-set-arrival="handleMapLocationSetArrival"
+          @port-set-departure="handleMapPortSetDeparture"
+          @port-set-arrival="handleMapPortSetArrival"
+          @route-select="handleMapRouteSelect"
+        />
+      </ClientOnly>
+
+      <!-- 時刻表 -->
+      <Card class="timetable-card-area overflow-hidden" padding="none">
       <div
         class="bg-gradient-to-r from-app-primary to-app-primary-2 text-white px-4 py-3 flex items-center justify-between border-b border-white/10">
         <div class="flex flex-col min-w-0">
@@ -169,6 +197,9 @@
       </div>
       <ClientOnly>
         <div class="p-0">
+          <Alert
+            v-if="statusError" :visible="true" type="warning" :dismissible="false" class="mx-4 my-3"
+            data-test="timetable-status-warning" :message="$t(statusError)" />
           <div v-if="isLoading" class="text-center py-6">
             <div class="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-blue-700"></div>
             <span class="sr-only">Loading...</span>
@@ -346,7 +377,19 @@
           {{ $t('SEARCH_WITH_TRANSFER') }}
         </PrimaryButton>
       </div>
-    </Card>
+      </Card>
+
+      <!-- 画像広告: 時刻表の後ろだけに表示 -->
+      <ClientOnly>
+        <AdSlot
+          :key="timetableImageAdSlotId"
+          service-id="oki-ferry-transit"
+          :slot-id="timetableImageAdSlotId"
+          :island-id="adIslandId"
+          class="ad-slot-image"
+        />
+      </ClientOnly>
+    </div>
 
     <!-- モーダル -->
     <ClientOnly>
@@ -368,6 +411,8 @@ import { useFareStore } from '@/stores/fare'
 import { useHistoryStore } from '@/stores/history'
 import { useSettingsStore } from '@/stores/settings'
 import { useFerryData } from '@/composables/useFerryData'
+import AdSlot from '@/components/ads/AdSlot.vue'
+import { getFerryAdSlotId, resolveAdIslandId } from '@/utils/adIsland'
 import FavoriteButton from '@/components/favorites/FavoriteButton.vue'
 import PortBadges from '@/components/common/PortBadges.vue'
 import TimetableMap from '@/components/map/TimetableMap.vue'
@@ -410,6 +455,7 @@ const {
   arrival,
   isLoading,
   error,
+  statusError,
   hondoPorts,
   dozenPorts,
   dogoPorts,
@@ -433,6 +479,23 @@ const vehicleLengthMeters = ref(DEFAULT_VEHICLE_LENGTH_METERS)
 const vehicleLengthSelectId = 'timetable-vehicle-length-select'
 const vehicleLengthOptions = VEHICLE_LENGTH_OPTIONS
 const directBusTimetable = ref<Trip[]>([])
+const primaryAdId = ref<string | null>(null)
+const primaryAdResolved = ref(false)
+
+const adIslandId = computed(() => resolveAdIslandId([departure.value, arrival.value]))
+const primaryAdSlotId = computed(() => getFerryAdSlotId('primary', adIslandId.value))
+const secondaryAdSlotId = computed(() => getFerryAdSlotId('secondary', adIslandId.value))
+const timetableImageAdSlotId = computed(() => getFerryAdSlotId('timetable-image', adIslandId.value))
+
+watch(adIslandId, () => {
+  primaryAdId.value = null
+  primaryAdResolved.value = false
+})
+
+const handlePrimaryAdResolved = (adId: string | null): void => {
+  primaryAdId.value = adId
+  primaryAdResolved.value = true
+}
 let directBusTimetableRequestId = 0
 
 const {
@@ -514,11 +577,7 @@ const isRouteCompatibleWithMode = (mode: TransportModeFilterValue, locations: st
   const locationTypes = locations.map(locationId => getLocationTypeForCode(locationId))
   if (mode === 'FERRY') return locationTypes.every(type => type === 'PORT')
   if (mode === 'AIR') return locationTypes.every(type => type === 'AIRPORT')
-
-  // 島内バスに加え、空港連絡バスや港連絡バスは
-  // STOP / PORT / AIRPORT をまたぐ。同種別の港間・空港間は船・航空を優先する。
-  if (locations.length < 2) return true
-  return locationTypes.includes('STOP') || new Set(locationTypes).size > 1
+  return locationTypes.every(type => type === 'STOP')
 }
 
 watch(transportModeOptions, (options) => {
@@ -560,7 +619,7 @@ watch([preferredTransportModeForRoute, transportModeOptions], ([preferredMode, o
 }, { immediate: true })
 
 const selectedLocationType = computed<LocationType | 'ALL'>(() => {
-  if (selectedTransportMode.value === 'BUS') return 'ALL'
+  if (selectedTransportMode.value === 'BUS') return 'STOP'
   if (selectedTransportMode.value === 'AIR') return 'AIRPORT'
   return 'PORT'
 })
@@ -671,7 +730,8 @@ const formatTripMeta = (trip: Trip) => {
     flightNumber ? `${t('SEGMENT.FLIGHT')}: ${flightNumber}` : '',
     trip.platform ? `${t('SEGMENT.PLATFORM')}: ${trip.platform}` : '',
     trip.terminal ? `${t('SEGMENT.TERMINAL')}: ${trip.terminal}` : '',
-    trip.gate ? `${t('SEGMENT.GATE')}: ${trip.gate}` : ''
+    trip.gate ? `${t('SEGMENT.GATE')}: ${trip.gate}` : '',
+    trip.name === 'OKI_AIRPORT_BUS' ? t('OKI_AIRPORT_BUS_DEPARTURE_NOTE') : ''
   ].filter(Boolean)
   return parts.join(' / ')
 }
@@ -698,6 +758,7 @@ const getBusTransportName = (name: string) => {
   if (name === 'OKI_ICHIBATA_BUS') return '隠岐一畑交通'
   if (name === 'OKINOSHIMA_TOWN_BUS') return '隠岐の島町営バス'
   if (name === 'ICHIBATA_BUS_CONNECTION') return '一畑バス 隠岐汽船接続バス'
+  if (name === 'HATSUMI_BUS_CONNECTION') return 'はつみ交通 隠岐汽船連絡バス'
   if (name === 'OKI_AIRPORT_BUS') return '隠岐空港連絡バス'
   return translated
 }
@@ -791,8 +852,11 @@ watch(selectedTransportMode, (mode) => {
     return
   }
 
-  const allowedType = mode === 'AIR' ? 'AIRPORT' : 'PORT'
-  if (mode === 'BUS') return
+  const allowedType = mode === 'BUS'
+    ? 'STOP'
+    : mode === 'AIR'
+      ? 'AIRPORT'
+      : 'PORT'
   if (departure.value && getLocationTypeForCode(departure.value) !== allowedType) {
     ferryStore.setDeparture('')
   }
@@ -1186,3 +1250,65 @@ useHead({
   title: `${t('TIMETABLE')} - ${t('TITLE')}`
 })
 </script>
+
+<style scoped>
+.ad-timetable-layout {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "primary"
+    "map"
+    "timetable"
+    "secondary"
+    "image";
+}
+
+.ad-slot-primary {
+  grid-area: primary;
+  min-width: 0;
+  margin-bottom: 1rem;
+}
+
+.ad-slot-secondary {
+  grid-area: secondary;
+  min-width: 0;
+  margin-top: 1rem;
+}
+
+.timetable-map-area {
+  grid-area: map;
+  min-width: 0;
+}
+
+.timetable-card-area {
+  grid-area: timetable;
+  min-width: 0;
+}
+
+.ad-slot-image {
+  grid-area: image;
+  min-width: 0;
+  width: 100%;
+  max-width: 640px;
+  margin: 1rem auto 0;
+}
+
+@media (min-width: 768px) {
+  .ad-timetable-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "primary secondary"
+      "map map"
+      "timetable timetable"
+      "image image";
+    column-gap: 1rem;
+  }
+
+  .ad-slot-primary,
+  .ad-slot-secondary {
+    margin-top: 0;
+    margin-bottom: 1rem;
+  }
+}
+</style>

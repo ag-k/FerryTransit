@@ -1,11 +1,6 @@
 import type { TransitRoute, TransitSegment } from '@/types'
-// Compatibility with master's segments, which do not yet populate explicit fare status.
-const resolveSegmentFareStatus = (segment: TransitSegment) => {
-  if (segment.fareStatus) return segment.fareStatus
-  if (segment.mode === 'WALK' || segment.ship === 'WALK') return 'WALK'
-  if (['JAL_OKI_ITAMI', 'JAL_OKI_IZUMO'].includes(segment.ship) && !(segment.fare > 0)) return 'VARIABLE'
-  return segment.fare > 0 ? 'KNOWN' : 'UNAVAILABLE'
-}
+import { resolveSegmentFareStatus } from '@/utils/transitFare'
+import { hasOkiTransferFare } from '@/utils/okiBusTransfer'
 
 const getTransportCategory = (segment: TransitSegment): string => {
   const mode = segment.mode ?? 'FERRY'
@@ -20,6 +15,7 @@ const getCategories = (route: TransitRoute): string =>
   [...new Set(route.segments.map(getTransportCategory))].sort().join('|')
 
 const getComparableFare = (route: TransitRoute): number | null => {
+  if (hasOkiTransferFare(route.segments)) return null
   let total = 0
   for (const segment of route.segments) {
     const status = resolveSegmentFareStatus(segment)

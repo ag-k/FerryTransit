@@ -44,6 +44,10 @@ export interface StubOptions {
   shipStatusApi?: string
   initialDeparture?: string
   initialArrival?: string
+  language?: 'ja' | 'en'
+  initializeLocale?: boolean
+  statusUnavailable?: boolean
+  theme?: 'light' | 'dark' | 'system'
 }
 
 /**
@@ -73,15 +77,65 @@ export const selectPort = async (page: Page, label: string, portCode: string) =>
 }
 
 export const setupPublicPageStubs = async (page: Page, options: StubOptions = {}) => {
+  await page.route('https://apis.google.com/**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/javascript',
+      body: ''
+    })
+  })
+
+  const isWebKitInterruptedModuleImport = (message: string) => {
+    const normalizedMessage = message
+      .replace(/^Unhandled Promise Rejection: /, '')
+      .replace(/^TypeError: /, '')
+
+    return normalizedMessage === 'Importing a module script failed.' &&
+      page.context().browser()?.browserType().name() === 'webkit'
+  }
+
   // Surface client-side crashes in Playwright output (helps keep E2E stable)
   page.on('pageerror', (error) => {
+    // WebKit はコンテキスト終了時に Nuxt の遅延 import を中断すると、この汎用エラーを
+    // pageerror にも出す。実際の読込失敗は requestfailed で別途検出する。
+    if (isWebKitInterruptedModuleImport(error.message)) {
+      return
+    }
     // eslint-disable-next-line no-console
     console.error('[pageerror]', error)
   })
   page.on('console', (msg) => {
     if (msg.type() === 'error') {
+      // WebKit はコンテキスト終了時に Nuxt の遅延 import を中断すると、この汎用エラーだけを
+      // console へ出す。実際の読込失敗は pageerror / requestfailed で別途検出する。
+      if (isWebKitInterruptedModuleImport(msg.text())) {
+        return
+      }
       // eslint-disable-next-line no-console
-      console.error('[console.error]', msg.text())
+      console.error('[console.error]', msg.text(), { page: page.url(), location: msg.location() })
+    }
+  })
+  page.on('requestfailed', (request) => {
+    if (request.resourceType() === 'script') {
+      const pageUrl = page.url()
+      const failureText = request.failure()?.errorText
+      const isCancelledLocalImport = [
+        'cancelled',
+        'net::ERR_ABORTED',
+        'NS_BINDING_ABORTED'
+      ].includes(failureText ?? '') &&
+        pageUrl.startsWith('http') &&
+        new URL(request.url()).origin === new URL(pageUrl).origin
+      if (isCancelledLocalImport) {
+        return
+      }
+      if (failureText === 'cancelled') return
+      // eslint-disable-next-line no-console
+      console.error('[script.requestfailed]', {
+        page: page.url(),
+        url: request.url(),
+        failure: request.failure()
+      })
     }
   })
 
@@ -91,11 +145,11 @@ export const setupPublicPageStubs = async (page: Page, options: StubOptions = {}
     loadJsonFixture('api/ship-status.json'),
     loadJsonFixture('api/ship-status-kankou.json'),
     loadPublicData('data/holidays.json'),
-    ...['ama', 'chibu', 'ichibata_bus_connection', 'nishinoshima', 'okinoshima', 'stops']
+    ...['ama', 'chibu', 'hatsumi_bus_connection', 'ichibata_bus_connection', 'nishinoshima', 'okinoshima', 'stops']
       .map((name) => loadGtfsPublicData(`bus-search/${name}.json`))
   ])
   const busSearchData = Object.fromEntries(
-    ['ama', 'chibu', 'ichibata_bus_connection', 'nishinoshima', 'okinoshima', 'stops']
+    ['ama', 'chibu', 'hatsumi_bus_connection', 'ichibata_bus_connection', 'nishinoshima', 'okinoshima', 'stops']
       .map((name, index) => [`${name}.json`, busSearchFiles[index]])
   )
 
@@ -109,7 +163,11 @@ export const setupPublicPageStubs = async (page: Page, options: StubOptions = {}
       holidaysData,
       busData,
       initialDeparture,
-      initialArrival
+      initialArrival,
+      language,
+      initializeLocale,
+      statusUnavailable,
+      theme
     }) => {
       const originalFetch = window.fetch.bind(window)
       try {
@@ -140,14 +198,33 @@ export const setupPublicPageStubs = async (page: Page, options: StubOptions = {}
         const decodedUrl = decodeURIComponent(url)
         const busSearchName = decodedUrl.match(/data\/bus-search\/([^?&/]+\.json)/)?.[1]
 
+        if (decodedUrl.includes('api.iconify.design/')) {
+          return Promise.resolve(jsonResponse({
+            prefix: 'mdi',
+            lastModified: 0,
+            width: 24,
+            height: 24,
+            icons: {
+              airplane: { body: '<path d="M3 12h18v1H3z"/>' },
+              bus: { body: '<path d="M4 4h16v16H4z"/>' },
+              ferry: { body: '<path d="M3 12h18l-3 6H6z"/>' }
+            }
+          }))
+        }
         if (busSearchName) return Promise.resolve(jsonResponse(busData[busSearchName] ?? {}))
+        if (decodedUrl.includes('data/news.json')) return Promise.resolve(jsonResponse([]))
         if (decodedUrl.includes('fare-master.json')) return Promise.resolve(jsonResponse(fareData))
         if (decodedUrl.includes('holidays.json')) return Promise.resolve(jsonResponse(holidaysData))
         if (decodedUrl.includes('timetable.json') || decodedUrl.endsWith('/api/timetable')) {
           return Promise.resolve(jsonResponse(timetableData))
         }
         if (decodedUrl.endsWith('/status-kankou')) return Promise.resolve(jsonResponse(shipStatusKankouData))
-        if (decodedUrl.endsWith('/status')) return Promise.resolve(jsonResponse(shipStatusData))
+        if (decodedUrl.endsWith('/status')) {
+          return statusUnavailable
+            ? Promise.reject(new Error('Ship status unavailable'))
+            : Promise.resolve(jsonResponse(shipStatusData))
+        }
+        if (decodedUrl.includes('/trackAnalytics')) return Promise.resolve(jsonResponse({ data: { success: true } }))
         if (decodedUrl.includes('firebase.googleapis.com/v1alpha/projects/-/apps/')) {
           return Promise.resolve(jsonResponse({
             projectId: 'test',
@@ -169,15 +246,19 @@ export const setupPublicPageStubs = async (page: Page, options: StubOptions = {}
         return originalFetch(input, init)
       }
 
-      try {
-        Object.defineProperty(navigator, 'language', { value: 'ja-JP', configurable: true })
-        Object.defineProperty(navigator, 'languages', { value: ['ja-JP'], configurable: true })
-      } catch {
-        // ignore if readonly
+      if (initializeLocale) {
+        try {
+          const browserLanguage = language === 'en' ? 'en-US' : 'ja-JP'
+          Object.defineProperty(navigator, 'language', { value: browserLanguage, configurable: true })
+          Object.defineProperty(navigator, 'languages', { value: [browserLanguage], configurable: true })
+        } catch {
+          // ignore if readonly
+        }
+        document.cookie = `ferry-transit-locale=${language}; path=/`
+        window.localStorage.setItem('ferry-transit-locale', language)
+        window.localStorage.setItem('i18n_redirected', language)
       }
-      document.cookie = 'ferry-transit-locale=ja; path=/'
-      window.localStorage.setItem('ferry-transit-locale', 'ja')
-      window.localStorage.setItem('i18n_redirected', 'ja')
+      window.localStorage.setItem('theme', theme)
       window.localStorage.setItem('rawTimetable', JSON.stringify(timetableData))
       window.localStorage.setItem('rawTimetable_time', Date.now().toString())
       // 画面の初期選択（PortSelectorを操作せずに安定させる）
@@ -217,8 +298,8 @@ export const setupPublicPageStubs = async (page: Page, options: StubOptions = {}
         mapEnabled: false,
         mapShowRoutes: true,
         mapAutoCenter: true,
-        theme: 'system',
-        language: 'ja',
+        theme,
+        language,
         notifications: true,
         autoUpdate: true
       }))
@@ -233,7 +314,11 @@ export const setupPublicPageStubs = async (page: Page, options: StubOptions = {}
       holidaysData: holidays,
       busData: busSearchData,
       initialDeparture: options.initialDeparture,
-      initialArrival: options.initialArrival
+      initialArrival: options.initialArrival,
+      language: options.language ?? 'ja',
+      initializeLocale: options.initializeLocale ?? true,
+      statusUnavailable: options.statusUnavailable ?? false,
+      theme: options.theme ?? 'system'
     }
   )
 
@@ -331,6 +416,11 @@ export const setupPublicPageStubs = async (page: Page, options: StubOptions = {}
       json: busSearchData[name] ?? {},
       headers: { 'access-control-allow-origin': '*' }
     })
+  })
+
+  // 配信先はビルド環境によって変わるため、ホスト名に依存せず外部広告をスタブする。
+  await page.route(url => url.pathname === '/api/ads/deliver' || url.pathname === '/api/ads/click', async (route) => {
+    await route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' } })
   })
 
   const shipStatusApi = options.shipStatusApi ?? 'https://ship.nkk-oki.com/api'
