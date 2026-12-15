@@ -1,0 +1,124 @@
+{
+  "source": {
+    "id": "oki-kanko-2027",
+    "operator": "隠岐観光株式会社",
+    "download_page": "https://www.okikankou.com/inter-island-ferry/",
+    "retrieved_date": "2026-12-15",
+    "coverage_start": "2026/12/31",
+    "coverage_end": "2027/12/30",
+    "documents": {
+      "isokaze": {
+        "url": "https://www.okikankou.com/wp/wp-content/themes/okikanko/assets/pdf/isokaze2027.pdf",
+        "sha256": "01e9729c915a1236d4ab9ba8c397777f2a96b5834b2772c66593c3cee84eff7f"
+      },
+      "isokaze_suspension": {
+        "url": "https://www.okikankou.com/wp/wp-content/themes/okikanko/assets/pdf/isokaze_temp2027.pdf",
+        "sha256": "3df07bff67a6348321f4174cc5f5f7c154c7339a0dbce3f8e28e6bdd5b626465",
+        "note": "来居欠航時の臨時ダイヤ。通常時刻表には含めない。"
+      },
+      "douzen": {
+        "url": "https://www.okikankou.com/wp/wp-content/themes/okikanko/assets/pdf/douzen2027.pdf",
+        "sha256": "b41db62e181288cdd02a31991351de8558709e816b15cc0063175e841bae8d78"
+      }
+    }
+  },
+  "vessels": {
+    "ISOKAZE": {
+      "patterns": {
+        "new-year": {
+          "voyages": [
+            [["BEPPU", "8:00", "HISHIURA", "8:08"], ["HISHIURA", "8:10", "BEPPU", "8:18"], ["BEPPU", "8:20", "KURI", "8:39"], ["KURI", "8:41", "HISHIURA", "9:01"], ["HISHIURA", "9:03", "BEPPU", "9:11"]],
+            [["BEPPU", "12:00", "HISHIURA", "12:08"], ["HISHIURA", "12:10", "KURI", "12:30"], ["KURI", "12:35", "HISHIURA", "12:55"], ["HISHIURA", "12:57", "BEPPU", "13:05"]],
+            [["BEPPU", "13:15", "HISHIURA", "13:23"], ["HISHIURA", "13:25", "BEPPU", "13:33"], ["BEPPU", "13:45", "KURI", "14:03"], ["KURI", "15:00", "BEPPU", "15:19"]],
+            [["BEPPU", "17:15", "HISHIURA", "17:23"], ["HISHIURA", "17:25", "KURI", "17:45"], ["KURI", "17:47", "HISHIURA", "18:07"], ["HISHIURA", "18:09", "BEPPU", "18:17"]]
+          ]
+        },
+        "regular": {
+          "voyages": [
+            [["KURI", "7:17", "HISHIURA", "7:35"], ["HISHIURA", "7:37", "BEPPU", "7:44"], ["BEPPU", "7:46", "KURI", "8:03"]],
+            [["KURI", "8:05", "BEPPU", "8:22"], ["BEPPU", "8:25", "HISHIURA", "8:32"], ["HISHIURA", "8:34", "KURI", "8:52"]],
+            [["KURI", "8:58", "BEPPU", "9:15"], ["BEPPU", "9:17", "HISHIURA", "9:24"], ["HISHIURA", "9:26", "BEPPU", "9:33"], ["BEPPU", "10:02", "HISHIURA", "10:09"], ["HISHIURA", "10:11", "KURI", "10:29"]],
+            [["KURI", "10:31", "HISHIURA", "10:49"], ["HISHIURA", "10:51", "BEPPU", "10:58"], ["BEPPU", "11:51", "KURI", "12:08"]],
+            [["KURI", "12:10", "HISHIURA", "12:28"], ["HISHIURA", "12:30", "BEPPU", "12:37"], ["BEPPU", "12:40", "KURI", "12:57"]],
+            [["KURI", "13:00", "HISHIURA", "13:18"], ["HISHIURA", "13:21", "BEPPU", "13:28"], ["BEPPU", "13:30", "KURI", "13:47"]],
+            [["KURI", "13:50", "BEPPU", "14:07"], ["BEPPU", "14:10", "HISHIURA", "14:17"], ["HISHIURA", "14:25", "BEPPU", "14:32"], ["BEPPU", "14:50", "KURI", "15:07"]],
+            [["KURI", "15:13", "HISHIURA", "15:31"], ["HISHIURA", "15:40", "BEPPU", "15:47"], ["BEPPU", "16:10", "KURI", "16:27"]],
+            [["KURI", "16:29", "HISHIURA", "16:47"], ["HISHIURA", "16:49", "BEPPU", "16:56"], ["BEPPU", "17:20", "HISHIURA", "17:27"], ["HISHIURA", "17:29", "KURI", "17:47"]],
+            [["KURI", "17:49", "HISHIURA", "18:07"], ["HISHIURA", "18:09", "BEPPU", "18:16"], ["BEPPU", "18:48", "HISHIURA", "18:56"], ["HISHIURA", "18:58", "BEPPU", "19:06"], ["BEPPU", "19:08", "KURI", "19:28"]],
+            [["KURI", "19:30", "HISHIURA", "19:51"], ["HISHIURA", "19:53", "BEPPU", "20:01"], ["BEPPU", "20:07", "HISHIURA", "20:15"], ["HISHIURA", "20:17", "KURI", "20:38"]],
+            [["KURI", "20:40", "HISHIURA", "21:01"], ["HISHIURA", "21:03", "BEPPU", "21:11"], ["BEPPU", "21:13", "HISHIURA", "21:21"], ["HISHIURA", "21:23", "KURI", "21:44"]],
+            [["KURI", "21:46", "HISHIURA", "22:07"], ["HISHIURA", "22:09", "BEPPU", "22:17"]]
+          ]
+        },
+        "summer": {
+          "base": "regular",
+          "replace_voyages": {
+            "7": [["KURI", "13:50", "BEPPU", "14:07"], ["BEPPU", "14:10", "HISHIURA", "14:17"], ["HISHIURA", "14:19", "KURI", "14:37"]],
+            "8": [["KURI", "15:00", "BEPPU", "15:17"], ["BEPPU", "15:30", "HISHIURA", "15:37"], ["HISHIURA", "15:40", "BEPPU", "15:47"], ["BEPPU", "16:10", "KURI", "16:27"]]
+          }
+        },
+        "autumn": {
+          "base": "regular",
+          "replace_voyages": {
+            "9": [["KURI", "16:29", "HISHIURA", "16:47"], ["HISHIURA", "16:49", "BEPPU", "16:56"], ["BEPPU", "17:20", "HISHIURA", "17:27"], ["HISHIURA", "17:39", "KURI", "17:57"]],
+            "10": [["KURI", "17:59", "HISHIURA", "18:17"], ["HISHIURA", "18:19", "BEPPU", "18:26"], ["BEPPU", "18:48", "HISHIURA", "18:56"], ["HISHIURA", "18:58", "BEPPU", "19:06"], ["BEPPU", "19:08", "KURI", "19:28"]]
+          }
+        }
+      },
+      "schedules": [
+        {"id": "new-year", "pattern_id": "new-year", "first_trip_id": 200, "start_date": "2026/12/31", "end_date": "2027/01/03"},
+        {"id": "regular-early", "pattern_id": "regular", "first_trip_id": 40100, "start_date": "2027/01/04", "end_date": "2027/08/09"},
+        {"id": "summer", "pattern_id": "summer", "first_trip_id": 40200, "start_date": "2027/08/10", "end_date": "2027/08/16"},
+        {"id": "regular-august", "pattern_id": "regular", "first_trip_id": 40300, "start_date": "2027/08/17", "end_date": "2027/08/31"},
+        {"id": "autumn", "pattern_id": "autumn", "first_trip_id": 40400, "start_date": "2027/09/01", "end_date": "2027/10/31"},
+        {"id": "regular-late", "pattern_id": "regular", "first_trip_id": 40500, "start_date": "2027/11/01", "end_date": "2027/12/30"}
+      ]
+    },
+    "FERRY_DOZEN": {
+      "patterns": {
+        "new-year": {
+          "voyages": [
+            [["HISHIURA", "9:15", "BEPPU", "9:30"], ["BEPPU", "9:35", "HISHIURA", "9:47"]],
+            [["HISHIURA", "11:00", "BEPPU", "11:15"], ["BEPPU", "11:30", "HISHIURA", "11:42"]],
+            [["HISHIURA", "16:00", "BEPPU", "16:15"], ["BEPPU", "16:20", "HISHIURA", "16:32"]],
+            [["HISHIURA", "17:20", "BEPPU", "17:35"], ["BEPPU", "17:40", "HISHIURA", "17:52"]]
+          ]
+        },
+        "new-years-day": {
+          "voyages": [
+            [["HISHIURA", "15:30", "BEPPU", "15:45"], ["BEPPU", "15:50", "HISHIURA", "16:02"]],
+            [["HISHIURA", "17:20", "BEPPU", "17:35"], ["BEPPU", "17:40", "HISHIURA", "17:52"]]
+          ]
+        },
+        "regular": {
+          "voyages": [
+            [["HISHIURA", "7:30", "BEPPU", "7:45"], ["BEPPU", "7:50", "HISHIURA", "8:02"]],
+            [["HISHIURA", "8:20", "BEPPU", "8:35"], ["BEPPU", "8:40", "HISHIURA", "8:52"]],
+            [["HISHIURA", "9:00", "BEPPU", "9:15"], ["BEPPU", "9:20", "KURI", "9:51"], ["KURI", "9:57", "BEPPU", "10:35"], ["BEPPU", "10:42", "HISHIURA", "10:54"]],
+            [["HISHIURA", "12:15", "BEPPU", "12:30"], ["BEPPU", "12:35", "HISHIURA", "12:47"]],
+            [["HISHIURA", "12:55", "BEPPU", "13:10"], ["BEPPU", "13:15", "HISHIURA", "13:27"]],
+            [["HISHIURA", "14:00", "BEPPU", "14:15"], ["BEPPU", "14:20", "KURI", "14:51"], ["KURI", "14:57", "BEPPU", "15:35"], ["BEPPU", "15:42", "HISHIURA", "15:54"]],
+            [["HISHIURA", "16:20", "BEPPU", "16:35"], ["BEPPU", "16:40", "HISHIURA", "16:52"]],
+            [["HISHIURA", "17:20", "BEPPU", "17:35"], ["BEPPU", "17:40", "HISHIURA", "17:52"]]
+          ]
+        },
+        "summer": {
+          "base": "regular",
+          "replace_voyages": {
+            "5": [["HISHIURA", "12:55", "BEPPU", "13:10"], ["BEPPU", "13:20", "HISHIURA", "13:32"]],
+            "6": [["HISHIURA", "14:00", "BEPPU", "14:15"], ["BEPPU", "14:40", "HISHIURA", "14:52"]],
+            "7": [["HISHIURA", "15:00", "BEPPU", "15:15"], ["BEPPU", "15:20", "KURI", "15:51"], ["KURI", "15:57", "BEPPU", "16:35"], ["BEPPU", "16:42", "HISHIURA", "16:54"]]
+          }
+        }
+      },
+      "schedules": [
+        {"id": "new-years-eve", "pattern_id": "new-year", "first_trip_id": 41000, "start_date": "2026/12/31", "end_date": "2026/12/31"},
+        {"id": "new-years-day", "pattern_id": "new-years-day", "first_trip_id": 41100, "start_date": "2027/01/01", "end_date": "2027/01/01"},
+        {"id": "new-year", "pattern_id": "new-year", "first_trip_id": 41200, "start_date": "2027/01/02", "end_date": "2027/01/03"},
+        {"id": "regular-early", "pattern_id": "regular", "first_trip_id": 41300, "start_date": "2027/01/04", "end_date": "2027/08/09"},
+        {"id": "summer", "pattern_id": "summer", "first_trip_id": 41400, "start_date": "2027/08/10", "end_date": "2027/08/16"},
+        {"id": "regular-late", "pattern_id": "regular", "first_trip_id": 41500, "start_date": "2027/08/17", "end_date": "2027/12/30"}
+      ]
+    }
+  }
+}
