@@ -1,4 +1,4 @@
-export type AdIslandId = 'common' | 'nakanoshima' | 'nishinoshima' | 'chiburijima' | 'dogo'
+export type AdIslandId = 'common' | 'mainland' | 'nakanoshima' | 'nishinoshima' | 'chiburijima' | 'dogo'
 export type AdPlacement =
   | 'primary'
   | 'secondary'
@@ -7,7 +7,7 @@ export type AdPlacement =
   | 'transit-results-lead-secondary'
   | 'transit-results-image'
 
-const LOCATION_ISLANDS: Readonly<Record<string, Exclude<AdIslandId, 'common'>>> = {
+const LOCATION_ISLANDS: Readonly<Record<string, Exclude<AdIslandId, 'common' | 'mainland'>>> = {
   HISHIURA: 'nakanoshima',
   BEPPU: 'nishinoshima',
   KURI: 'chiburijima',
@@ -22,6 +22,20 @@ const BUS_STOP_PREFIX_ISLANDS = [
   ['BUS_OKINOSHIMA_', 'dogo']
 ] as const
 
+const MAINLAND_DESTINATIONS = new Set([
+  'HONDO',
+  'HONDO_SHICHIRUI',
+  'HONDO_SAKAIMINATO',
+  'AIRPORT_IZUMO',
+  'AIRPORT_ITAMI'
+])
+const MAINLAND_BUS_STOP_PREFIXES = ['BUS_ICHIBATA_CONNECTION_', 'BUS_HATSUMI_CONNECTION_'] as const
+
+const isMainlandDestination = (locationId?: string): boolean => Boolean(locationId && (
+  MAINLAND_DESTINATIONS.has(locationId)
+  || MAINLAND_BUS_STOP_PREFIXES.some(prefix => locationId.startsWith(prefix) && locationId.length > prefix.length)
+))
+
 export const getAdIslandForLocation = (locationId?: string): AdIslandId => {
   if (!locationId) return 'common'
   const direct = LOCATION_ISLANDS[locationId]
@@ -31,10 +45,12 @@ export const getAdIslandForLocation = (locationId?: string): AdIslandId => {
 }
 
 /**
- * 検索の到着地に対応する島を優先する。
- * 到着地が本土側なら出発地の島を使い、両方とも島に属さない場合は共通枠にする。
+ * 到着地が本土なら本土枠を使い、それ以外は従来どおり到着地の島を優先する。
+ * 到着地が不明な場合は出発地の島を使い、島が特定できない場合は共通枠にする。
  */
 export const resolveAdIslandId = (locationIds: readonly (string | undefined)[]): AdIslandId => {
+  const destination = locationIds.length >= 2 ? locationIds[locationIds.length - 1] : undefined
+  if (isMainlandDestination(destination)) return 'mainland'
   for (let index = locationIds.length - 1; index >= 0; index -= 1) {
     const island = getAdIslandForLocation(locationIds[index])
     if (island !== 'common') return island

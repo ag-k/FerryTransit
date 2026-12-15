@@ -1,5 +1,6 @@
 import type { TransitRoute, TransitSegment } from '@/types'
 import { resolveSegmentFareStatus } from '@/utils/transitFare'
+import { hasOkiTransferFare } from '@/utils/okiBusTransfer'
 
 const getTransportCategory = (segment: TransitSegment): string => {
   const mode = segment.mode ?? 'FERRY'
@@ -14,6 +15,7 @@ const getCategories = (route: TransitRoute): string =>
   [...new Set(route.segments.map(getTransportCategory))].sort().join('|')
 
 const getComparableFare = (route: TransitRoute): number | null => {
+  if (hasOkiTransferFare(route.segments)) return null
   let total = 0
   for (const segment of route.segments) {
     const status = resolveSegmentFareStatus(segment)

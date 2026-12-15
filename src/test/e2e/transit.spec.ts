@@ -33,6 +33,7 @@ test.describe('乗換案内', () => {
     await expect(firstResult).toContainText('15:00')
     await expect(firstResult.getByTestId('transit-route-fare')).toContainText('¥520 + 航空運賃（変動）')
     await expect(page.getByTestId('transit-segment-fare').filter({ hasText: '航空運賃は別途（変動）' }).first()).toBeVisible()
+    await expect(page.getByText('空港発は乗客がそろい次第出発します。表示時刻は目安です。').first()).toBeVisible()
 
     const jalFareLink = page.getByRole('link', { name: 'JALで運賃を確認' }).first()
     await expect(jalFareLink).toHaveAttribute('href', 'https://www.jal.co.jp/domestic/ja-jp/flights-from-oki')
@@ -107,6 +108,7 @@ test.describe('乗換案内', () => {
     const firstResult = page.getByTestId('transit-result-header').first()
     await expect(firstResult.getByTestId('transit-route-fare')).toContainText('¥520 + variable airfare')
     await expect(page.getByText('Airfare charged separately (variable)', { exact: true }).first()).toBeVisible()
+    await expect(page.getByText('From the airport, the bus departs when passengers are ready. Times shown are estimates.').first()).toBeVisible()
     await expect(page.getByRole('link', { name: 'Check fare on JAL' }).first()).toBeVisible()
     await expect(page.locator('html')).toHaveClass(/dark/)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
@@ -162,19 +164,37 @@ test.describe('乗換案内', () => {
   test('経路マップモーダルに経路概要が表示される', async ({ page }) => {
     await runTransitSearch(page)
 
-    await page.getByTitle('マップで表示').first().click()
+    const opener = page.getByTitle('マップで表示').first()
+    await opener.focus()
+    await opener.press('Enter')
 
-    await expect(page.getByRole('heading', { name: '経路マップ' })).toBeVisible()
+    const dialog = page.getByRole('dialog', { name: '経路マップ' })
+    await expect(dialog.getByRole('heading', { name: '経路マップ' })).toBeVisible()
     await expect(page.getByText('総所要時間')).toBeVisible()
     await expect(page.getByText('合計運賃')).toBeVisible()
+    await expect(dialog.getByRole('button', { name: '閉じる' })).toBeFocused()
+    await page.keyboard.press('Shift+Tab')
+    await expect.poll(() => dialog.evaluate(element => element.contains(document.activeElement))).toBe(true)
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(opener).toBeFocused()
   })
 
   test('港詳細モーダルに乗り場情報が表示される', async ({ page }) => {
     await runTransitSearch(page)
 
-    await page.locator('table').getByRole('link').first().click()
+    const opener = page.locator('table').getByRole('link').first()
+    await opener.focus()
+    await opener.press('Enter')
 
-    await expect(page.getByText('乗り場')).toBeVisible()
-    await expect(page.getByText(/隠岐汽船フェリー/)).toBeVisible()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog.getByText('乗り場')).toBeVisible()
+    await expect(dialog.getByText(/隠岐汽船フェリー/)).toBeVisible()
+    await expect(dialog.getByRole('button', { name: '閉じる' })).toBeFocused()
+    await page.keyboard.press('Shift+Tab')
+    await expect.poll(() => dialog.evaluate(element => element.contains(document.activeElement))).toBe(true)
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(opener).toBeFocused()
   })
 })

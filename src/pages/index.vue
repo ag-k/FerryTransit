@@ -58,7 +58,7 @@
           <div class="w-full md:w-1/3">
             <!-- 乗換案内（/transit）と同じ DatePicker 表示に統一（時刻なし） -->
             <DatePicker
-              :model-value="selectedDate" :min-date="today" margin="none" size="compact"
+              :model-value="selectedDate" :min-date="today" :aria-label="$t('DATE')" margin="none" size="compact"
               @update:model-value="handleDateChange" />
           </div>
           <!-- 地図表示ボタン（地図が非表示の時だけ表示、右端に配置） -->
@@ -80,6 +80,7 @@
             <div class="flex">
               <input
                 type="date"
+                :aria-label="$t('DATE')"
                 class="flex-1 px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-l-md bg-gray-100 dark:bg-slate-700 dark:text-gray-200"
                 disabled>
               <button
@@ -196,6 +197,9 @@
       </div>
       <ClientOnly>
         <div class="p-0">
+          <Alert
+            v-if="statusError" :visible="true" type="warning" :dismissible="false" class="mx-4 my-3"
+            data-test="timetable-status-warning" :message="$t(statusError)" />
           <div v-if="isLoading" class="text-center py-6">
             <div class="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-blue-700"></div>
             <span class="sr-only">Loading...</span>
@@ -451,6 +455,7 @@ const {
   arrival,
   isLoading,
   error,
+  statusError,
   hondoPorts,
   dozenPorts,
   dogoPorts,
@@ -725,7 +730,8 @@ const formatTripMeta = (trip: Trip) => {
     flightNumber ? `${t('SEGMENT.FLIGHT')}: ${flightNumber}` : '',
     trip.platform ? `${t('SEGMENT.PLATFORM')}: ${trip.platform}` : '',
     trip.terminal ? `${t('SEGMENT.TERMINAL')}: ${trip.terminal}` : '',
-    trip.gate ? `${t('SEGMENT.GATE')}: ${trip.gate}` : ''
+    trip.gate ? `${t('SEGMENT.GATE')}: ${trip.gate}` : '',
+    trip.name === 'OKI_AIRPORT_BUS' ? t('OKI_AIRPORT_BUS_DEPARTURE_NOTE') : ''
   ].filter(Boolean)
   return parts.join(' / ')
 }

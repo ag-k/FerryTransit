@@ -1,6 +1,6 @@
 <template>
   <Teleport to="body">
-    <Transition name="modal">
+    <Transition name="modal" @after-leave="finishModalClose">
       <div 
         v-if="visible" 
         class="fixed inset-0 z-40 flex items-end sm:items-center justify-center sm:p-4 overflow-y-auto"
@@ -10,7 +10,8 @@
         <div class="absolute inset-0 bg-black bg-opacity-50" @click="handleClose"></div>
         
         <!-- Modal Content -->
-        <div class="relative z-50 bg-app-surface text-app-fg border border-app-border/70 rounded-t-2xl sm:rounded-lg shadow-xl w-full max-h-[90vh] sm:max-h-[90vh] sm:h-auto h-full" 
+        <FocusTrap as="div" :features="focusTrapFeatures" role="dialog" aria-modal="true" :aria-label="headerTitle" tabindex="-1" @keydown="trapModalTab"
+             class="relative z-50 bg-app-surface text-app-fg border border-app-border/70 rounded-t-2xl sm:rounded-lg shadow-xl w-full max-h-[90vh] sm:max-h-[90vh] sm:h-auto h-full"
              :class="type === 'port' ? 'max-w-5xl' : 'max-w-4xl'" 
              @click.stop>
           <!-- Header -->
@@ -291,7 +292,7 @@
           <div v-if="$slots.footer" class="p-4 border-t border-app-border">
             <slot name="footer"></slot>
           </div>
-        </div>
+        </FocusTrap>
       </div>
     </Transition>
   </Teleport>
@@ -304,6 +305,8 @@ import { PORTS_DATA } from '~/data/ports'
 import { SHIP_DETAILS } from '~/data/ships'
 import { BOARDING_FOCUS_ZOOM, getPortMapZoom } from '@/utils/portMapZoom'
 import { getLocationTypeForCode } from '@/utils/gtfsBusTimetable'
+import { FocusTrap } from '@headlessui/vue'
+import { useModalFocus } from '@/composables/useModalFocus'
 
 interface Props {
   visible: boolean
@@ -322,6 +325,7 @@ const props = withDefaults(defineProps<Props>(), {
   closeOnBackdrop: true,
   showRouteSetActions: false
 })
+const { isTopModal, focusTrapFeatures, finishModalClose, trapModalTab } = useModalFocus(() => props.visible)
 
 const nuxtApp = useNuxtApp()
 const { t } = useI18n()
@@ -635,7 +639,7 @@ const handleImageError = (event: Event) => {
 // Handle ESC key
 onMounted(() => {
   const handleEsc = (event: KeyboardEvent) => {
-    if (event.key === 'Escape' && props.visible) {
+    if (event.key === 'Escape' && props.visible && isTopModal.value) {
       handleClose()
     }
   }

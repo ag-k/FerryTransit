@@ -45,6 +45,8 @@ export interface StubOptions {
   initialDeparture?: string
   initialArrival?: string
   language?: 'ja' | 'en'
+  initializeLocale?: boolean
+  statusUnavailable?: boolean
   theme?: 'light' | 'dark' | 'system'
 }
 
@@ -163,6 +165,8 @@ export const setupPublicPageStubs = async (page: Page, options: StubOptions = {}
       initialDeparture,
       initialArrival,
       language,
+      initializeLocale,
+      statusUnavailable,
       theme
     }) => {
       const originalFetch = window.fetch.bind(window)
@@ -215,7 +219,11 @@ export const setupPublicPageStubs = async (page: Page, options: StubOptions = {}
           return Promise.resolve(jsonResponse(timetableData))
         }
         if (decodedUrl.endsWith('/status-kankou')) return Promise.resolve(jsonResponse(shipStatusKankouData))
-        if (decodedUrl.endsWith('/status')) return Promise.resolve(jsonResponse(shipStatusData))
+        if (decodedUrl.endsWith('/status')) {
+          return statusUnavailable
+            ? Promise.reject(new Error('Ship status unavailable'))
+            : Promise.resolve(jsonResponse(shipStatusData))
+        }
         if (decodedUrl.includes('/trackAnalytics')) return Promise.resolve(jsonResponse({ data: { success: true } }))
         if (decodedUrl.includes('firebase.googleapis.com/v1alpha/projects/-/apps/')) {
           return Promise.resolve(jsonResponse({
@@ -238,16 +246,18 @@ export const setupPublicPageStubs = async (page: Page, options: StubOptions = {}
         return originalFetch(input, init)
       }
 
-      try {
-        const browserLanguage = language === 'en' ? 'en-US' : 'ja-JP'
-        Object.defineProperty(navigator, 'language', { value: browserLanguage, configurable: true })
-        Object.defineProperty(navigator, 'languages', { value: [browserLanguage], configurable: true })
-      } catch {
-        // ignore if readonly
+      if (initializeLocale) {
+        try {
+          const browserLanguage = language === 'en' ? 'en-US' : 'ja-JP'
+          Object.defineProperty(navigator, 'language', { value: browserLanguage, configurable: true })
+          Object.defineProperty(navigator, 'languages', { value: [browserLanguage], configurable: true })
+        } catch {
+          // ignore if readonly
+        }
+        document.cookie = `ferry-transit-locale=${language}; path=/`
+        window.localStorage.setItem('ferry-transit-locale', language)
+        window.localStorage.setItem('i18n_redirected', language)
       }
-      document.cookie = `ferry-transit-locale=${language}; path=/`
-      window.localStorage.setItem('ferry-transit-locale', language)
-      window.localStorage.setItem('i18n_redirected', language)
       window.localStorage.setItem('theme', theme)
       window.localStorage.setItem('rawTimetable', JSON.stringify(timetableData))
       window.localStorage.setItem('rawTimetable_time', Date.now().toString())
@@ -306,6 +316,8 @@ export const setupPublicPageStubs = async (page: Page, options: StubOptions = {}
       initialDeparture: options.initialDeparture,
       initialArrival: options.initialArrival,
       language: options.language ?? 'ja',
+      initializeLocale: options.initializeLocale ?? true,
+      statusUnavailable: options.statusUnavailable ?? false,
       theme: options.theme ?? 'system'
     }
   )
@@ -404,6 +416,11 @@ export const setupPublicPageStubs = async (page: Page, options: StubOptions = {}
       json: busSearchData[name] ?? {},
       headers: { 'access-control-allow-origin': '*' }
     })
+  })
+
+  // 配信先はビルド環境によって変わるため、ホスト名に依存せず外部広告をスタブする。
+  await page.route(url => url.pathname === '/api/ads/deliver' || url.pathname === '/api/ads/click', async (route) => {
+    await route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' } })
   })
 
   const shipStatusApi = options.shipStatusApi ?? 'https://ship.nkk-oki.com/api'

@@ -163,7 +163,7 @@ v-for="option in sortOptions" :key="option.value" type="button" role="tab"
         </div>
       </div>
       <!-- Route Panels -->
-      <div v-for="(route, index) in displayedResults" :key="index" class="mb-4">
+      <div v-for="(route, index) in displayedResults" :key="index" class="mb-4" data-testid="transit-result-card">
         <Card class="overflow-hidden" padding="none">
           <div
             class="bg-app-surface text-app-fg px-4 py-2 flex items-center justify-between border-b border-app-border/70"
@@ -384,7 +384,7 @@ href="#" class="inline-flex items-center gap-1.5 text-app-primary dark:text-whit
                       :class="isSegmentFareUncertain(segment) ? 'text-yellow-700 dark:text-yellow-300' : 'text-app-muted'"
                       data-testid="transit-segment-fare"
                     >
-                      {{ formatSegmentFare(segment) }}
+                      {{ formatSegmentFare(segment, route, segIndex) }}
                     </span>
                   </td>
                   </tr>
@@ -409,6 +409,12 @@ href="#" class="text-app-primary dark:text-white group inline-flex items-center 
                           ({{ $t('TRANSFER') }}) {{ formatTransferWaitTime(segment.arrivalTime, getNextDepartureTime(route, segIndex)) }}
                         </span>
                       </div>
+                      <p v-if="isOkiTransferAt(route, segIndex)" class="mt-1 text-xs text-app-muted" data-testid="oki-transfer-ticket-note">
+                        {{ $t('OKI_BUS_TRANSFER_TICKET_NOTE') }}
+                      </p>
+                      <p v-if="isOkiZeroWaitAt(route, segIndex)" class="mt-1 text-xs text-yellow-700 dark:text-yellow-300" data-testid="oki-transfer-zero-wait-note">
+                        {{ $t('OKI_BUS_TRANSFER_ZERO_WAIT') }}
+                      </p>
                     </td>
                     <td class="py-2"></td>
                   </tr>
@@ -576,7 +582,7 @@ href="#" class="text-app-primary dark:text-white group inline-flex items-center 
                   {{ $t('FARE') }}: 
                   <span v-if="withCar && segment.fare > 0">{{ $t('VEHICLE_FARE_WITH_DRIVER') }}: </span>
                   <span :class="isSegmentFareUncertain(segment) ? 'text-yellow-700 dark:text-yellow-300' : 'text-gray-500'">
-                    {{ formatSegmentFare(segment) }}
+                    {{ formatSegmentFare(segment, selectedRoute, index) }}
                   </span>
                 </small>
               </div>
@@ -585,6 +591,12 @@ href="#" class="text-app-primary dark:text-white group inline-flex items-center 
         </div>
 
         <div class="mt-3 p-3 bg-gray-100 dark:bg-gray-700 rounded">
+          <p v-if="hasOkiHospitalTransfer(selectedRoute.segments)" class="mb-2 text-sm text-app-muted">
+            {{ $t('OKI_BUS_TRANSFER_TICKET_NOTE') }}
+          </p>
+          <p v-if="hasOkiZeroWait(selectedRoute)" class="mb-2 text-sm text-yellow-700 dark:text-yellow-300">
+            {{ $t('OKI_BUS_TRANSFER_ZERO_WAIT') }}
+          </p>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
             <div class="dark:text-gray-300">
               <strong>{{ $t('TOTAL_DURATION') }}:</strong>
@@ -664,6 +676,7 @@ import {
   resolveSegmentFareStatus,
   summarizeTransitRouteFare
 } from '@/utils/transitFare'
+import { hasOkiTransferFare, isOkiHospitalTransfer, isOkiTransferFareSegment } from '@/utils/okiBusTransfer'
 import { SHIP_DETAILS, type ShipId } from '@/data/ships'
 
 // Stores
@@ -830,7 +843,8 @@ const formatSegmentMeta = (segment: TransitSegment) => {
     flightNumber ? `${t('SEGMENT.FLIGHT')}: ${flightNumber}` : '',
     segment.platform ? `${t('SEGMENT.PLATFORM')}: ${segment.platform}` : '',
     segment.terminal ? `${t('SEGMENT.TERMINAL')}: ${segment.terminal}` : '',
-    segment.gate ? `${t('SEGMENT.GATE')}: ${segment.gate}` : ''
+    segment.gate ? `${t('SEGMENT.GATE')}: ${segment.gate}` : '',
+    segment.ship === 'OKI_AIRPORT_BUS' ? t('OKI_AIRPORT_BUS_DEPARTURE_NOTE') : ''
   ].filter(Boolean)
   return parts.join(' / ')
 }
@@ -989,7 +1003,23 @@ const isWalkOnlyRoute = (route: TransitRoute): boolean => {
 
 const formatCurrency = (fare: number): string => `¥${fare.toLocaleString()}`
 
-const formatSegmentFare = (segment: TransitSegment): string => {
+const isOkiTransferAt = (route: TransitRoute, index: number): boolean => {
+  const first = route.segments[index]
+  const second = route.segments[index + 1]
+  return !!first && !!second && isOkiHospitalTransfer(first, second)
+}
+
+const hasOkiHospitalTransfer = (segments: TransitSegment[]): boolean =>
+  segments.some((segment, index) => !!segments[index + 1] && isOkiHospitalTransfer(segment, segments[index + 1]!))
+
+const isOkiZeroWaitAt = (route: TransitRoute, index: number): boolean =>
+  isOkiTransferAt(route, index) && route.segments[index]!.arrivalTime.getTime() === route.segments[index + 1]!.departureTime.getTime()
+
+const hasOkiZeroWait = (route: TransitRoute): boolean =>
+  route.segments.some((_, index) => isOkiZeroWaitAt(route, index))
+
+const formatSegmentFare = (segment: TransitSegment, route: TransitRoute, index: number): string => {
+  if (isOkiTransferFareSegment(route.segments, index)) return String(t('OKI_BUS_TRANSFER_INCLUDED'))
   const status = resolveSegmentFareStatus(segment)
   if (status === 'VARIABLE') return String(t('AIR_FARE_SEPARATE_VARIABLE'))
   if (status === 'UNAVAILABLE') return String(t('FARE_UNAVAILABLE'))
@@ -1000,19 +1030,22 @@ const formatSegmentFare = (segment: TransitSegment): string => {
 
 const formatRouteFare = (route: TransitRoute): string => {
   const normalized = summarizeTransitRouteFare(route)
+  const formatKnownFare = (fare: number) => hasOkiTransferFare(normalized.segments)
+    ? String(t('FARE_UP_TO', { fare: formatCurrency(fare) }))
+    : formatCurrency(fare)
   if (normalized.fareStatus === 'VARIABLE') {
     return normalized.knownFareTotal
-      ? String(t('KNOWN_FARE_PLUS_VARIABLE', { fare: formatCurrency(normalized.knownFareTotal) }))
+      ? String(t('KNOWN_FARE_PLUS_VARIABLE', { fare: formatKnownFare(normalized.knownFareTotal) }))
       : String(t('AIR_FARE_SEPARATE_VARIABLE'))
   }
   if (normalized.fareStatus === 'UNAVAILABLE') {
     return normalized.knownFareTotal
-      ? String(t('KNOWN_FARE_PLUS_UNAVAILABLE', { fare: formatCurrency(normalized.knownFareTotal) }))
+      ? String(t('KNOWN_FARE_PLUS_UNAVAILABLE', { fare: formatKnownFare(normalized.knownFareTotal) }))
       : String(t('FARE_UNAVAILABLE'))
   }
   if (normalized.fareStatus === 'FREE') return String(t('FARE_FREE'))
   if (normalized.fareStatus === 'WALK') return '-'
-  return formatCurrency(normalized.totalFare)
+  return formatKnownFare(normalized.totalFare)
 }
 
 const isSegmentFareUncertain = (segment: TransitSegment): boolean => {
@@ -1022,7 +1055,7 @@ const isSegmentFareUncertain = (segment: TransitSegment): boolean => {
 
 const isRouteFareUncertain = (route: TransitRoute): boolean => {
   const status = summarizeTransitRouteFare(route).fareStatus
-  return status === 'VARIABLE' || status === 'UNAVAILABLE'
+  return status === 'VARIABLE' || status === 'UNAVAILABLE' || hasOkiTransferFare(route.segments)
 }
 
 const filteredResults = computed(() => searchResults.value)

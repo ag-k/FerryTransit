@@ -129,6 +129,16 @@ describe('AdSlot', () => {
     expect(requestUrl.searchParams.get('excludeAdId')).toBe('primary-ad')
   })
 
+  it('本土枠のIDと対象を配信APIに送る', async () => {
+    const fetchMock = vi.fn((_input: RequestInfo | URL) => Promise.resolve(new Response(null, { status: 204 })))
+    vi.stubGlobal('fetch', fetchMock)
+    mountAdSlot({ slotId: 'oki-ferry-transit-mainland', islandId: 'mainland' })
+    await flushPromises()
+    const requestUrl = new URL(String(fetchMock.mock.calls[0]?.[0]))
+    expect(requestUrl.searchParams.get('slotId')).toBe('oki-ferry-transit-mainland')
+    expect(requestUrl.searchParams.get('islandId')).toBe('mainland')
+  })
+
   it.each([
     ['top-left', ['left-2', 'top-2']],
     ['top-right', ['right-2', 'top-2']],

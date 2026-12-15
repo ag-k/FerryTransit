@@ -7,6 +7,7 @@
       leave-active-class="transition duration-150 ease-in"
       leave-from-class="opacity-100"
       leave-to-class="opacity-0"
+      @after-leave="finishModalClose"
     >
       <div
         v-if="isOpen"
@@ -19,7 +20,9 @@
         ></div>
         
         <!-- Dialog -->
-        <div
+        <FocusTrap
+          as="div" :features="focusTrapFeatures" role="dialog" aria-modal="true" :aria-label="title"
+          tabindex="-1" @keydown="trapModalTab"
           class="relative bg-app-surface text-app-fg border border-app-border/70 rounded-lg shadow-xl max-w-md w-full p-6 transform transition-all duration-200"
           :class="isOpen ? 'scale-100' : 'scale-95'"
         >
@@ -53,13 +56,15 @@
               {{ confirmText }}
             </button>
           </div>
-        </div>
+        </FocusTrap>
       </div>
     </Transition>
   </Teleport>
 </template>
 
 <script setup lang="ts">
+import { FocusTrap } from '@headlessui/vue'
+import { useModalFocus } from '@/composables/useModalFocus'
 interface Props {
   isOpen: boolean
   title: string
@@ -74,6 +79,7 @@ const props = withDefaults(defineProps<Props>(), {
   cancelText: 'キャンセル',
   confirmType: 'primary'
 })
+const { isTopModal, focusTrapFeatures, finishModalClose, trapModalTab } = useModalFocus(() => props.isOpen)
 
 const emit = defineEmits<{
   confirm: []
@@ -91,7 +97,7 @@ const cancel = () => {
 // ESCキーでダイアログを閉じる
 onMounted(() => {
   const handleEscape = (e: KeyboardEvent) => {
-    if (e.key === 'Escape' && props.isOpen) {
+    if (e.key === 'Escape' && props.isOpen && isTopModal.value) {
       cancel()
     }
   }

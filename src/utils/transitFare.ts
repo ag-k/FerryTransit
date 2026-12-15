@@ -1,4 +1,5 @@
 import type { FareStatus, TransitRoute, TransitSegment } from '@/types'
+import { hasOkiTransferFare, isOkiTransferFarePair } from '@/utils/okiBusTransfer'
 
 const JAL_SHIPS = new Set(['JAL_OKI_ITAMI', 'JAL_OKI_IZUMO'])
 
@@ -18,10 +19,17 @@ export const summarizeTransitRouteFare = (
     fareStatus: resolveSegmentFareStatus(segment)
   }))
   const statuses = segments.map(segment => segment.fareStatus!)
-  const knownFareTotal = segments.reduce(
-    (sum, segment) => sum + (Number.isFinite(segment.fare) && segment.fare > 0 ? segment.fare : 0),
-    0
-  )
+  let knownFareTotal = 0
+  for (let index = 0; index < segments.length; index++) {
+    const segment = segments[index]!
+    const next = segments[index + 1]
+    if (next && isOkiTransferFarePair(segment, next)) {
+      knownFareTotal += Math.min(500, segment.fare + next.fare)
+      index++
+    } else if (Number.isFinite(segment.fare) && segment.fare > 0) {
+      knownFareTotal += segment.fare
+    }
+  }
 
   let fareStatus: FareStatus
   if (statuses.includes('VARIABLE')) {
@@ -49,6 +57,7 @@ export const summarizeTransitRouteFare = (
 }
 
 export const getRouteFareSortRank = (route: TransitRoute): number => {
+  if (hasOkiTransferFare(route.segments)) return 1
   const status = route.fareStatus ?? summarizeTransitRouteFare(route).fareStatus
   if (status === 'KNOWN' || status === 'FREE' || status === 'WALK') return 0
   if (status === 'VARIABLE') return 1
