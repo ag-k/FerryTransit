@@ -794,7 +794,7 @@ import FormModal from '~/components/admin/FormModal.vue'
 import ToggleSwitch from '~/components/common/ToggleSwitch.vue'
 import { createLogger } from '~/utils/logger'
 import { roundUpToTen } from '~/utils/currency'
-import currentOkiKisenFares from '~/data/okiKisenFares20260601.json'
+import currentOkiKisenFares from '~/data/okiKisenFares20261101.json'
 import PrimaryButton from '@/components/common/PrimaryButton.vue'
 import SecondaryButton from '@/components/common/SecondaryButton.vue'
 import {

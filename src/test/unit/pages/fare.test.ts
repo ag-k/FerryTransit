@@ -3,6 +3,8 @@ import { mount } from '@vue/test-utils'
 import { setActivePinia, createPinia } from 'pinia'
 import Fare from '@/pages/fare.vue'
 import type { FareMaster } from '@/types/fare'
+import japanese from '../../../../i18n/locales/ja.json'
+import english from '../../../../i18n/locales/en.json'
 
 // Mock auto-imported composables
 const mockFormatCurrency = vi.fn((amount: number) => `¥${amount.toLocaleString()}`)
@@ -214,6 +216,63 @@ describe('fare.vue', () => {
     })
 
     expect(wrapper.find('h2').text()).toBe('FARE_TABLE')
+  })
+
+  it.each([
+    [japanese, /島民往復券.*航送車両.*隠岐フリー.*休止/, /復路運賃を1割引/],
+    [english, /island resident.*vehicle fare.*Oki Free.*suspended/, /10% discount on the return trip/]
+  ])('休止中の割引を案内し、旧案内を表示しない', (messages, expected, obsolete) => {
+    const translations = messages as unknown as Record<string, string>
+    const wrapper = mount(Fare, {
+      global: {
+        mocks: { $t: (key: string) => translations[key] ?? key },
+        stubs: { NuxtLink: true }
+      }
+    })
+
+    const panel = wrapper.get('#fare-tabpanel-okiKisen')
+    expect(panel.text()).toMatch(expected)
+    expect(panel.text()).not.toMatch(obsolete)
+    expect(panel.find('a[href="https://www.oki-kisen.co.jp/emergency/802"]').exists()).toBe(true)
+  })
+
+  it.each([
+    [japanese, '※1歳未満は無料', '1歳以上小学校就学前の小児は大人1名につき1名無料', '小人は1歳以上小学校就学前'],
+    [english, '* Infants under 1 year old ride free', 'Pre-school children: 1 free per adult', 'Children: ages 1 to pre-school']
+  ])('内航船の幼児無料条件を示し、小人の年齢を誤って限定しない', (messages, infantFree, preschoolRule, obsolete) => {
+    const translations = messages as unknown as Record<string, string>
+    const wrapper = mount(Fare, {
+      global: {
+        mocks: { $t: (key: string) => translations[key] ?? key },
+        stubs: { NuxtLink: true }
+      }
+    })
+    const panel = wrapper.get('#fare-tabpanel-naikoSen')
+    expect(panel.text()).toContain(infantFree)
+    expect(panel.text()).toContain(preschoolRule)
+    expect(panel.text()).not.toContain(obsolete)
+    expect(panel.find('a[href="https://www.okikankou.com/fee_detail/"]').exists()).toBe(true)
+  })
+
+  it.each([
+    [japanese, '小学生は小人運賃', '6歳以下の未就学児', '座席を1人で使用する場合は小人運賃', '6歳以上12歳未満'],
+    [english, 'Elementary school children pay the child fare', 'preschool child aged 6 or younger', 'seat alone pays the child fare', 'Children are 6-11 years old']
+  ])('隠岐汽船の小人・幼児運賃と高速船の座席条件を案内する', (messages, child, infant, seat, obsolete) => {
+    const translations = messages as unknown as Record<string, string>
+    const wrapper = mount(Fare, {
+      global: {
+        mocks: { $t: (key: string) => translations[key] ?? key },
+        stubs: { NuxtLink: true }
+      }
+    })
+    for (const id of ['okiKisen', 'rainbowJet']) {
+      const panel = wrapper.get(`#fare-tabpanel-${id}`)
+      expect(panel.text()).toContain(child)
+      expect(panel.text()).toContain(infant)
+      expect(panel.text()).not.toContain(obsolete)
+    }
+    expect(wrapper.get('#fare-tabpanel-rainbowJet').text()).toContain(seat)
+    expect(wrapper.get('#fare-tabpanel-okiKisen').text()).not.toContain(seat)
   })
 
   it('shows loading state', async () => {

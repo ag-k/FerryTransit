@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises'
+import { isDeepStrictEqual } from 'node:util'
 import admin from 'firebase-admin'
 import { categoryForFare, validatePublishedFerryFares } from './lib/published-fare-validation.mjs'
+import { reconcileOkiKisenFerry } from './lib/reconcile-oki-kisen-20261101.mjs'
 
 const execute = process.argv.includes('--execute')
 if (process.argv.slice(2).some(arg => arg !== '--execute')) throw new Error('Unknown argument')
@@ -29,7 +31,7 @@ const fares = old.fares.map(fare => {
 const validation = validatePublishedFerryFares(fares, source, '11月版')
 if (validation.errors.length) throw new Error(validation.errors.join('\n'))
 const version = { id: versionId, vesselType: 'ferry', name: source.name, description: '自動車航送運賃改定', effectiveFrom: source.effectiveFrom, fares }
-const candidate = { ...data, versions: [...data.versions, version] }
+const candidate = reconcileOkiKisenFerry({ ...data, versions: [...data.versions, version] }, source, versionId)
 console.log(`mode=${execute ? 'execute' : 'dry-run'} routes=${validation.routes} generation=${metadata.generation} fingerprint=${validation.fingerprint}`)
 if (!execute) process.exit(0)
 
@@ -53,5 +55,6 @@ const [[verifiedBody], verifiedVersion, verifiedFares] = await Promise.all([file
 const verified = JSON.parse(verifiedBody.toString('utf8'))
 const published = verified.versions.find(v => v.id === versionId)
 const result = validatePublishedFerryFares(published?.fares, source, '公開済み11月版')
-if (!verifiedVersion.exists || verifiedFares.size !== 20 || result.errors.length || result.fingerprint !== validation.fingerprint) throw new Error(`事後検証失敗: Firestore=${verifiedFares.size}; ${result.errors.join('; ')}`)
+const reconciled = reconcileOkiKisenFerry(verified, source, versionId)
+if (!verifiedVersion.exists || verifiedFares.size !== 20 || result.errors.length || result.fingerprint !== validation.fingerprint || !isDeepStrictEqual(verified, reconciled)) throw new Error(`事後検証失敗: Firestore=${verifiedFares.size}; ${result.errors.join('; ')}`)
 console.log(`verified=ok firestore=${verifiedFares.size} backup=gs://${bucketName}/${backupName}`)

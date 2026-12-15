@@ -136,6 +136,12 @@
           <p class="text-sm text-gray-600 dark:text-gray-400 mt-2 sm:mt-1">
             {{ $t('FERRY_OKI') }}, {{ $t('FERRY_SHIRASHIMA') }}, {{ $t('FERRY_KUNIGA') }}
           </p>
+          <div class="mt-3 text-sm text-gray-700 dark:text-gray-300">
+            <p>{{ $t('OKI_KISEN_DISCOUNTS_SUSPENDED') }}</p>
+            <a
+              href="https://www.oki-kisen.co.jp/emergency/802" target="_blank" rel="noopener noreferrer"
+              class="inline-flex min-h-12 items-center text-app-primary underline dark:text-blue-400">{{ $t('FARE_DETAILS') }}</a>
+          </div>
         </div>
 
         <h4
@@ -412,7 +418,6 @@
                 <li>{{ $t('VEHICLE_NOTE_CATERPILLAR_VEHICLES') }}</li>
                 <li>{{ $t('VEHICLE_NOTE_SPECIAL_LOADING') }}</li>
                 <li>{{ $t('VEHICLE_NOTE_SPECIAL_FEES') }}</li>
-                <li>{{ $t('VEHICLE_NOTE_ROUND_TRIP_DISCOUNT') }}</li>
                 <li>{{ $t('VEHICLE_NOTE_LIMITATIONS') }}</li>
                 <li>{{ $t('VEHICLE_NOTE_SPECIAL_VEHICLES') }}</li>
                 <li>{{ $t('VEHICLE_NOTE_LOADING_PROCEDURE') }}</li>
@@ -535,7 +540,6 @@
           </table>
         </div>
         <div class="mt-2 text-sm text-gray-600 dark:text-gray-400">
-          <p>{{ $t('INNER_ISLAND_CHILD_AGE_NOTE') }}</p>
           <p>{{ $t('INNER_ISLAND_INFANT_FREE_NOTE') }}</p>
           <p>{{ $t('INNER_ISLAND_INFANT_PAID_NOTE') }}</p>
           <p>{{ $t('DISABILITY_FARE_APPLIES_TO_PERSON_AND_CAREGIVER') }}</p>
@@ -701,6 +705,7 @@
         <div class="mt-2 text-sm text-gray-600 dark:text-gray-400">
           <p>{{ $t('CHILD_AGE_NOTE') }}</p>
           <p>{{ $t('INFANT_AGE_NOTE') }}</p>
+          <p>{{ $t('RAINBOW_JET_INFANT_SEAT_NOTE') }}</p>
           <p>{{ $t('RAINBOW_JET_ALL_SEATS_RESERVATION') }}</p>
           <p>{{ $t('INTERMEDIATE_STOP_INVALIDATES_TICKET') }}</p>
           <p class="text-red-600 dark:text-red-400">{{ $t('RAINBOW_JET_NO_VEHICLE') }}</p>
