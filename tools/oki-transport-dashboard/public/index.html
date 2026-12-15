@@ -69,9 +69,15 @@
             <div>
               <p class="eyeline">APP DELIVERY COVERAGE</p>
               <h3 id="coverageTitle">時刻表カバレッジ</h3>
-              <p>本番アプリへ配信中の時刻表を、事業者・交通機関ごとに1日単位で点検します</p>
             </div>
             <div class="coverage-actions">
+              <label class="coverage-year-field" for="coverageMode">
+                <span>表示対象</span>
+                <select id="coverageMode" aria-label="時刻表カバレッジの表示対象">
+                  <option value="production">本番配信中</option>
+                  <option value="local">ローカル生成物（未公開）</option>
+                </select>
+              </label>
               <label class="coverage-year-field" for="coverageYear">
                 <span>対象年</span>
                 <select id="coverageYear" aria-label="時刻表カバレッジの対象年"></select>

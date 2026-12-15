@@ -97,6 +97,16 @@ const SERVICE_GROUPS = {
 export async function loadPublishedTimetableCoverage(options = {}) {
   const now = options.now instanceof Date ? options.now : new Date()
   const year = normalizeYear(options.year, now.getFullYear())
+  if (options.mode === 'local') {
+    const loaded = await loadLocalTimetable(options.localPath || LOCAL_TIMETABLE_PATH)
+    const busLoaded = await loadLocalBusFeeds(options.localBusSearchDir || LOCAL_BUS_SEARCH_DIR)
+    loaded.source.kind = 'local-preview'
+    loaded.source.label = 'ローカル生成物（未公開プレビュー）'
+    loaded.source.warning = '本番配信中のデータではありません。'
+    loaded.source.busFeedCount = busLoaded.feeds.length
+    loaded.source.busTripCount = busLoaded.feeds.reduce((total, feed) => total + (feed.trips?.length || 0), 0)
+    return { ...buildTimetableCoverage(loaded.trips, { year, now, busFeeds: busLoaded.feeds }), source: loaded.source }
+  }
   let loaded
 
   try {

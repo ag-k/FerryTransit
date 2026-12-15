@@ -146,6 +146,9 @@ async function collectPage(source, page, previousIndex, options = {}) {
     const htmlDocument = response.isText ? normalizeHtmlPageDocument(text, page, response, title, updatedText) : null
     const documents = htmlDocument ? [htmlDocument, ...linkDocuments] : linkDocuments
     const changeStatus = getPageChangeStatus(source.id, page.url, pageHash, previousIndex)
+    const previousPage = previousIndex.pages.get(`${source.id}:${page.url}`)
+    const contentText = response.ok && response.isText ? extractComparableText(text) : null
+    const contentDiff = comparePageText(previousPage?.contentText, contentText)
 
     return {
       sourceId: source.id,
@@ -164,6 +167,9 @@ async function collectPage(source, page, previousIndex, options = {}) {
       hash: pageHash,
       shortHash: pageHash.slice(0, 12),
       changeStatus,
+      contentHtml: response.ok && response.isText ? text : previousPage?.contentHtml ?? null,
+      contentText: contentText ?? previousPage?.contentText ?? null,
+      contentDiff,
       updatedText,
       keywordHits: countKeywords(text, source.expectedKeywords),
       documents,
@@ -175,6 +181,7 @@ async function collectPage(source, page, previousIndex, options = {}) {
           : null
     }
   } catch (error) {
+    const previousPage = previousIndex.pages.get(`${source.id}:${page.url}`)
     return {
       sourceId: source.id,
       sourceName: source.name,
@@ -192,6 +199,9 @@ async function collectPage(source, page, previousIndex, options = {}) {
       hash: null,
       shortHash: null,
       changeStatus: 'unknown',
+      contentHtml: previousPage?.contentHtml ?? null,
+      contentText: previousPage?.contentText ?? null,
+      contentDiff: { status: 'unavailable', added: [], removed: [] },
       updatedText: null,
       keywordHits: {},
       documents: [],
@@ -765,6 +775,36 @@ function stripTags(html) {
   return html.replace(/<script[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
     .replace(/<[^>]+>/g, ' ')
+}
+
+export function extractComparableText(html) {
+  return String(html || '')
+    .replace(/<(script|style|noscript|svg)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, ' ')
+    .replace(/<\/?(?:p|div|section|article|main|header|footer|nav|li|tr|td|th|h[1-6]|br|table|ul|ol)\b[^>]*>/gi, '\n')
+    .split('\n')
+    .map(line => cleanText(stripTags(line)))
+    .filter(Boolean)
+    .join('\n')
+}
+
+export function comparePageText(previous, current) {
+  if (current == null) return { status: 'unavailable', added: [], removed: [] }
+  if (previous == null) return { status: 'baseline', added: [], removed: [] }
+  const oldLines = previous ? previous.split('\n') : []
+  const newLines = current ? current.split('\n') : []
+  const difference = (left, right) => {
+    const counts = new Map()
+    for (const line of right) counts.set(line, (counts.get(line) || 0) + 1)
+    return left.filter(line => {
+      const count = counts.get(line) || 0
+      if (!count) return true
+      counts.set(line, count - 1)
+      return false
+    })
+  }
+  const added = difference(newLines, oldLines)
+  const removed = difference(oldLines, newLines)
+  return { status: previous === current ? 'unchanged' : 'changed', added, removed, reordered: previous !== current && !added.length && !removed.length }
 }
 
 function cleanText(text) {

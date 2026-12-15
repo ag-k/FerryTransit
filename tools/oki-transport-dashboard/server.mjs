@@ -55,7 +55,8 @@ const server = http.createServer(async (request, response) => {
     }
     if (url.pathname === '/api/timetable-coverage') {
       return sendJson(response, await loadPublishedTimetableCoverage({
-        year: url.searchParams.get('year') || undefined
+        year: url.searchParams.get('year') || undefined,
+        mode: url.searchParams.get('mode') === 'local' ? 'local' : 'production'
       }))
     }
     if (url.pathname === '/api/change-history') {

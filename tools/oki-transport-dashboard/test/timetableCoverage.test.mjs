@@ -161,6 +161,32 @@ test('本番Storageを取得できない場合はローカル生成物へフォ�
   }
 })
 
+test('ローカルプレビューはネットワークを使わず未公開データを明示する', async () => {
+  const result = await loadPublishedTimetableCoverage({
+    year: 2027,
+    mode: 'local',
+    fetchImpl: async () => { throw new Error('unexpected network request') }
+  })
+  assert.equal(result.source.kind, 'local-preview')
+  assert.match(result.source.label, /未公開/)
+  for (const [name, firstDays, availableDays] of [
+    ['隠岐一畑交通 路線バス', '1111', 365],
+    ['隠岐の島町営バス', '0001', 362]
+  ]) {
+    const row = result.rows.find(item => item.serviceName === name)
+    assert.ok(row, name)
+    assert.equal(row.coverage.slice(0, 4), firstDays)
+    assert.equal(row.availableDays, availableDays)
+  }
+  for (const name of ['内航船いそかぜ', '内航船フェリーどうぜん']) {
+    const row = result.rows.find(item => item.serviceName === name)
+    assert.ok(row, name)
+    assert.equal(row.coverage.slice(0, 4), '1111')
+    assert.equal(row.availableDays, 364)
+    assert.equal(row.coverage.at(-1), '0')
+  }
+})
+
 function timetableTrip(overrides = {}) {
   return {
     trip_id: 'trip-1',

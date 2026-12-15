@@ -58,6 +58,7 @@ const elements = {
   noticeStatus: document.querySelector('#noticeStatus'),
   coverageBody: document.querySelector('#coverageBody'),
   coverageYear: document.querySelector('#coverageYear'),
+  coverageMode: document.querySelector('#coverageMode'),
   coverageTodayBtn: document.querySelector('#coverageTodayBtn'),
   coverageReloadBtn: document.querySelector('#coverageReloadBtn'),
   lastFetched: document.querySelector('#lastFetched'),
@@ -96,6 +97,7 @@ elements.coverageYear.addEventListener('change', () => {
   state.coverageYear = Number(elements.coverageYear.value)
   loadTimetableCoverage()
 })
+elements.coverageMode.addEventListener('change', () => loadTimetableCoverage())
 elements.coverageTodayBtn.addEventListener('click', () => scrollCoverageToToday({ smooth: true }))
 elements.coverageReloadBtn.addEventListener('click', loadTimetableCoverage)
 elements.mainTabs.forEach((button) => {
@@ -197,7 +199,7 @@ async function loadGtfs() {
 async function loadTimetableCoverage() {
   setCoverageBusy(true)
   try {
-    const coverage = await fetchJson(`/api/timetable-coverage?year=${encodeURIComponent(state.coverageYear)}`)
+    const coverage = await fetchJson(`/api/timetable-coverage?year=${encodeURIComponent(state.coverageYear)}&mode=${encodeURIComponent(elements.coverageMode.value)}`)
     state.coverage = coverage
     state.coverageYear = coverage.year
     renderTimetableCoverage()
@@ -666,8 +668,22 @@ function renderNotices(notices) {
         <span>${escapeHtml(notice.dateText || '日付未検出')}</span>
         <span>${escapeHtml(changeLabel(notice.changeStatus))}</span>
       </div>
+      ${renderPageTextDiff(page.contentDiff)}
     </div>
   `).join('')
+}
+
+function renderPageTextDiff(diff) {
+  if (!diff) return '<div class="item-meta">本文差分: 比較元なし</div>'
+  if (diff.status === 'baseline') return '<div class="item-meta">本文差分: 初回収集</div>'
+  if (diff.status === 'unavailable') return '<div class="item-meta">本文差分: 取得できませんでした</div>'
+  if (diff.status === 'unchanged') return '<div class="item-meta">本文差分: 変更なし</div>'
+  const lines = [
+    ...diff.removed.map(line => `- ${line}`),
+    ...diff.added.map(line => `+ ${line}`)
+  ]
+  if (diff.reordered) lines.push('本文の順序が変更されました。')
+  return `<details><summary>本文差分（追加 ${diff.added.length} / 削除 ${diff.removed.length}）</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">${escapeHtml(lines.join('\n'))}</pre></details>`
 }
 
 function renderPages(pages) {
