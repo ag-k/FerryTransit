@@ -3,6 +3,7 @@
   "scripts": {
     "build": "tsc",
     "build:watch": "tsc --watch",
+    "test:dependencies": "node --test test/dependency-compatibility.test.cjs",
     "serve": "npm run build && firebase emulators:start --only functions",
     "shell": "npm run build && firebase functions:shell",
     "start": "npm run shell",
@@ -34,11 +35,16 @@
     "body-parser": "^1.20.9",
     "lodash": "4.18.1",
     "qs": "6.16.1",
+    "glob": "^14.0.7",
     "fast-xml-parser": "^5.10.1",
     "http-proxy-agent": "^9.0.0",
     "protobufjs": "^7.6.5",
     "js-yaml": "4.3.2",
-    "minimatch": {
+    "minimatch@<7": {
+      "brace-expansion": "5.0.12"
+    },
+    "minimatch@>=7": {
+      ".": "^11.0.8",
       "brace-expansion": "5.0.12"
     },
     "retry-request": "^8.0.2",
