@@ -18,7 +18,7 @@ const FEED_START = '20260608'
 const FEED_END = '20261231'
 const FEED_VERSION = 'hatsumi_20260608-20261231'
 const HATSUMI_SOURCE = getTransportSourceOperation('oki-kouiki-bus')
-const SOURCE_URL = HATSUMI_SOURCE.sourceUrl
+const SOURCE_URL = 'https://hatsumi-koutsu.co.jp/wp-content/uploads/2026/06/7133035432d40c6d6bb59ad6e25b4aed.pdf'
 const SOURCE_PAGE_URL = HATSUMI_SOURCE.officialUrl
 
 const AGENCY_ID = 'agency_hatsumi_bus'

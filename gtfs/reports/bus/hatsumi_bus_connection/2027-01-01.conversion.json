@@ -1,0 +1,28 @@
+{
+  "convertedAt": "2026-12-19T04:01:51.839Z",
+  "sourceUrl": "https://okikouiki.jp/wp/wp-content/uploads/2026/12/2027timetable_1-12.pdf",
+  "sourcePageUrl": "https://okikouiki.jp/oki-route/bus/",
+  "outputDir": "gtfs/raw/bus/hatsumi_bus_connection/2027-01-01",
+  "currentUpdated": true,
+  "feedStartDate": "20260608",
+  "feedEndDate": "20271231",
+  "feedVersion": "hatsumi_20260608-20271231",
+  "routeId": "route_hatsumi_bus_connection_shichirui_sakaiminato",
+  "agencyId": "agency_hatsumi_bus",
+  "counts": {
+    "agencies": 1,
+    "routes": 1,
+    "stops": 2,
+    "services": 20,
+    "calendarDates": 0,
+    "trips": 102,
+    "stopTimes": 204
+  },
+  "notes": [
+    "2026年時刻表を保持し、隠岐広域連合の2027年公式年間PDFを追加",
+    "2027年1月1日から12月31日まで、祝祭期・メンテナンス・8月16日単日を区別",
+    "隠岐汽船欠航時は接続バスも運休するが、静的GTFSではリアルタイム運休として表現しない",
+    "接続する船舶時刻はjp_trip_descに保持し、stop_timesはバス停発着時刻のみを出力",
+    "運賃は大人片道500円をfare_attributesとbus-searchに保持"
+  ]
+}

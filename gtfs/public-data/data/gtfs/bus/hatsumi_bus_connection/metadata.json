@@ -1,15 +1,16 @@
 {
   "id": "hatsumi_bus_connection",
   "mode": "bus",
-  "generatedAt": "2026-08-06T16:00:10.801Z",
-  "convertedAt": "2026-08-06T15:58:59.552Z",
+  "generatedAt": "2026-12-19T04:01:51.940Z",
+  "convertedAt": "2026-12-19T04:01:51.839Z",
   "source": {
     "sourceId": "oki-kouiki-bus",
-    "updatedAt": "2026-06-08",
+    "updatedAt": "2027-01-01",
     "officialPageUpdatedAt": null,
     "legacyEndDate": null,
     "urls": [
-      "https://okikouiki.jp/wp/wp-content/uploads/2026/06/2026timetable_6-12.pdf"
+      "https://okikouiki.jp/wp/wp-content/uploads/2026/06/2026timetable_6-12.pdf",
+      "https://okikouiki.jp/wp/wp-content/uploads/2026/12/2027timetable_1-12.pdf"
     ],
     "documents": [
       {
@@ -18,6 +19,13 @@
         "sourceDate": "2026-06-08",
         "url": "https://okikouiki.jp/wp/wp-content/uploads/2026/06/2026timetable_6-12.pdf",
         "sha256": "0d3b12427fc832c666adce5131debabd3d18c61075b7deae024c7be7dce57c9d"
+      },
+      {
+        "id": "hatsumi-connection-20270101",
+        "title": "令和9年1月1日から12月31日までの時刻表",
+        "sourceDate": "2027-01-01",
+        "url": "https://okikouiki.jp/wp/wp-content/uploads/2026/12/2027timetable_1-12.pdf",
+        "sha256": "d32b307aa647a11ce19c9c8903bb2ac9eb128347240fb615b44d753467f3220f"
       }
     ]
   },
@@ -26,16 +34,16 @@
     "publisherUrl": "https://okikouiki.jp/oki-route/bus/",
     "lang": "ja",
     "startDate": "20260608",
-    "endDate": "20261231",
-    "version": "hatsumi_20260608-20261231"
+    "endDate": "20271231",
+    "version": "hatsumi_20260608-20271231"
   },
   "counts": {
     "agencies": 1,
     "routes": 1,
     "stops": 2,
-    "trips": 31,
-    "stopTimes": 62,
-    "calendarServices": 6,
+    "trips": 102,
+    "stopTimes": 204,
+    "calendarServices": 20,
     "calendarDates": 0
   }
 }

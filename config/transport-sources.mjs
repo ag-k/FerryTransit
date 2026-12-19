@@ -25,8 +25,8 @@ export const TRANSPORT_SOURCE_OPERATIONS = Object.freeze({
   }),
   'oki-kouiki-bus': Object.freeze({
     id: 'oki-kouiki-bus', sourceType: 'gtfs', officialUrl: 'https://okikouiki.jp/oki-route/bus/',
-    sourceUrl: 'https://hatsumi-koutsu.co.jp/wp-content/uploads/2026/06/7133035432d40c6d6bb59ad6e25b4aed.pdf',
-    feedId: 'hatsumi_bus_connection', conversionTask: 'npm run gtfs:convert:hatsumi:2026', conversionArgs: ['--current']
+    sourceUrl: 'https://okikouiki.jp/wp/wp-content/uploads/2026/12/2027timetable_1-12.pdf',
+    feedId: 'hatsumi_bus_connection', conversionTask: 'npm run gtfs:convert:hatsumi:2027', conversionArgs: ['--current']
   }),
   'jal-oki-flights': Object.freeze({
     id: 'jal-oki-flights', sourceType: 'timetable', officialUrl: 'https://www.jal.co.jp/jp/ja/dom/route/time/',

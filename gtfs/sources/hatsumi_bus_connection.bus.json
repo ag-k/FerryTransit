@@ -4,11 +4,11 @@
   "name": "はつみ交通・隠岐汽船連絡バス",
   "agencyName": "はつみ交通株式会社",
   "sourceId": "oki-kouiki-bus",
-  "sourceUrl": "https://hatsumi-koutsu.co.jp/wp-content/uploads/2026/06/7133035432d40c6d6bb59ad6e25b4aed.pdf",
+  "sourceUrl": "https://okikouiki.jp/wp/wp-content/uploads/2026/12/2027timetable_1-12.pdf",
   "sourcePageUrl": "https://okikouiki.jp/oki-route/bus/",
   "license": "未確認",
   "updatePolicy": "はつみ交通および隠岐広域連合の公式時刻表を確認し、更新があれば raw に適用開始日付きで保存して current に反映する",
-  "currentRawDate": "2026-06-08",
+  "currentRawDate": "2027-01-01",
   "currentPath": "gtfs/current/bus/hatsumi_bus_connection",
   "sourceDocuments": [
     {
@@ -18,6 +18,14 @@
       "url": "https://okikouiki.jp/wp/wp-content/uploads/2026/06/2026timetable_6-12.pdf",
       "file": "gtfs/pdf/bus/hatsumi_bus_connection/2026timetable_6-12.pdf",
       "sha256": "0d3b12427fc832c666adce5131debabd3d18c61075b7deae024c7be7dce57c9d"
+    },
+    {
+      "id": "hatsumi-connection-20270101",
+      "title": "令和9年1月1日から12月31日までの時刻表",
+      "sourceDate": "2027-01-01",
+      "url": "https://okikouiki.jp/wp/wp-content/uploads/2026/12/2027timetable_1-12.pdf",
+      "file": "gtfs/pdf/bus/hatsumi_bus_connection/2027timetable_1-12.pdf",
+      "sha256": "d32b307aa647a11ce19c9c8903bb2ac9eb128347240fb615b44d753467f3220f"
     }
   ],
   "routeId": "route_hatsumi_bus_connection_shichirui_sakaiminato",
@@ -27,6 +35,7 @@
     "2026年6月8日から12月31日までの公式PDF原本を gtfs/pdf/bus/hatsumi_bus_connection に保管し、scripts/gtfs/convert-hatsumi-bus-connection-2026.mjs でGTFS化",
     "七類港-境港駅間の隠岐汽船連絡バスのみを収録し、接続するフェリー・高速船は jp_trip_desc に保持",
     "大人片道運賃500円を fare_attributes と bus-search に保持",
-    "隠岐汽船欠航時は接続バスも運休する注記あり。静的GTFSではリアルタイム欠航連動を表現しない"
+    "隠岐汽船欠航時は接続バスも運休する注記あり。静的GTFSではリアルタイム欠航連動を表現しない",
+    "2027年分は隠岐広域連合の年間PDFを転記し、2026年分を保持。"
   ]
 }

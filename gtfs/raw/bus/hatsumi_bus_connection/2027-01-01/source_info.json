@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "sourceId": "oki-kouiki-bus",
+  "sourceUpdatedAt": "2027-01-01",
+  "convertedAt": "2026-12-19T04:01:51.839Z",
+  "feedVersion": "hatsumi_20260608-20271231",
+  "documents": [
+    {
+      "id": "hatsumi-connection-20260608",
+      "title": "令和8年6月8日から12月31日までの時刻表",
+      "sourceDate": "2026-06-08",
+      "url": "https://okikouiki.jp/wp/wp-content/uploads/2026/06/2026timetable_6-12.pdf",
+      "file": "gtfs/pdf/bus/hatsumi_bus_connection/2026timetable_6-12.pdf",
+      "sha256": "0d3b12427fc832c666adce5131debabd3d18c61075b7deae024c7be7dce57c9d"
+    },
+    {
+      "id": "hatsumi-connection-20270101",
+      "title": "令和9年1月1日から12月31日までの時刻表",
+      "sourceDate": "2027-01-01",
+      "url": "https://okikouiki.jp/wp/wp-content/uploads/2026/12/2027timetable_1-12.pdf",
+      "file": "gtfs/pdf/bus/hatsumi_bus_connection/2027timetable_1-12.pdf",
+      "sha256": "d32b307aa647a11ce19c9c8903bb2ac9eb128347240fb615b44d753467f3220f"
+    }
+  ]
+}
