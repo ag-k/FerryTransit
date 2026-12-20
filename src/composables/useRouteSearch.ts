@@ -24,6 +24,8 @@ import {
   isTripActiveOnDate,
   loadBusTransferCandidateTripsForRoute,
   loadBusTripsForRoute,
+  toHatsumiBusConnectionStopCode,
+  toIchibataBusConnectionStopCode,
 } from "@/utils/gtfsBusTimetable";
 import { summarizeTransitRouteFare } from "@/utils/transitFare";
 import { isOkiBusTransfer, isOkiHospitalTransfer } from "@/utils/okiBusTransfer";
@@ -32,6 +34,32 @@ import { isTransferRouteDominated } from "@/utils/transitRouteDominance";
 const WALK_TRANSFER_MINUTES = 3;
 const WALK_SEGMENT_SHIP = "WALK";
 const MAX_INTERMODAL_SEGMENTS = 5;
+
+// Named mainland ferry-connection stops only. Hatsumi's Sakaiminato station
+// stop is not at the ferry quay and must keep the normal walking allowance.
+const TIMED_MAINLAND_BUS_STOPS = new Map([
+  [toHatsumiBusConnectionStopCode("shichirui_port"), "HATSUMI_BUS_CONNECTION"],
+  [toIchibataBusConnectionStopCode("shichirui_port"), "ICHIBATA_BUS_CONNECTION"],
+  [toIchibataBusConnectionStopCode("sakaiminato_port"), "ICHIBATA_BUS_CONNECTION"],
+]);
+
+const getTimedConnectionArrival = (
+  walk: TransitSegment | undefined,
+  ferry: TransitSegment | undefined,
+  bus: Trip
+): Date | undefined => {
+  if (
+    !walk || walk.mode !== "WALK" || !ferry ||
+    (ferry.mode ?? "FERRY") !== "FERRY" || ferry.status === 2 ||
+    (!isOkiKisenVehicleFerry(ferry.ship) && ferry.ship !== "RAINBOWJET") ||
+    walk.departure !== ferry.arrival || walk.arrival !== bus.departure ||
+    getBusStopConnectedPortId(bus.departure) !== ferry.arrival ||
+    bus.mode !== "BUS" || TIMED_MAINLAND_BUS_STOPS.get(bus.departure) !== bus.name
+  ) {
+    return undefined;
+  }
+  return ferry.arrivalTime;
+};
 
 export const useRouteSearch = () => {
   const ferryStore = process.client ? useFerryStore() : null;
@@ -639,7 +667,8 @@ export const useRouteSearch = () => {
 
     const getBusSegments = async (
       node: string,
-      currentTime: Date
+      currentTime: Date,
+      incoming: TransitSegment[]
     ): Promise<TransitSegment[]> => {
       if (!isBusStopCode(node)) return [];
 
@@ -652,9 +681,12 @@ export const useRouteSearch = () => {
       for (const target of targets) {
         const trips = await getBusTrips(node, target);
         for (const trip of trips) {
+          const earliestBoarding = getTimedConnectionArrival(
+            incoming.at(-1), incoming.at(-2), trip
+          ) ?? currentTime;
           const segment = await createScheduledSegment(
             trip,
-            currentTime,
+            earliestBoarding,
             applyLiveStatus,
             vehicleLengthMeters
           );
@@ -849,7 +881,7 @@ export const useRouteSearch = () => {
 
         const candidates = [
           ...getWalkSegments(state.node, state.time),
-          ...(await getBusSegments(state.node, state.time)),
+          ...(await getBusSegments(state.node, state.time, state.segments)),
           ...(await getFerrySegments(state.node, state.time)),
         ];
 
@@ -861,10 +893,17 @@ export const useRouteSearch = () => {
 
           const nextVisited = new Set(state.visited);
           nextVisited.add(segment.arrival);
+          const last = state.segments.at(-1);
+          // The timed connection can board before the default walking edge ends.
+          // Only getBusSegments can return a departure earlier than state.time.
+          const previous = segment.mode === "BUS" && last?.mode === "WALK" &&
+            segment.departureTime < state.time
+            ? [...state.segments.slice(0, -1), { ...last, arrivalTime: segment.departureTime }]
+            : state.segments;
           const nextState = {
             node: segment.arrival,
             time: segment.arrivalTime,
-            segments: [...state.segments, segment],
+            segments: [...previous, segment],
             visited: nextVisited,
           };
           if (await pushRouteIfComplete(nextState)) continue;

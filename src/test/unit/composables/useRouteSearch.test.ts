@@ -1376,6 +1376,109 @@ describe("useRouteSearch", () => {
       expect(intermodalRoute?.totalFare).toBe(4720);
     });
 
+    describe("scheduled Oki Kisen arrival-to-bus connections", () => {
+      const hubs = {
+        hatsumi: {
+          id: "hatsumi_bus_connection", operator: "HATSUMI_BUS", name: "HATSUMI_BUS_CONNECTION",
+          stop: "BUS_HATSUMI_CONNECTION_shichirui_port", destination: "BUS_HATSUMI_CONNECTION_sakaiminato_station",
+          port: "HONDO_SHICHIRUI", fare: 500,
+        },
+        ichibata: {
+          id: "ichibata_bus_connection", operator: "ICHIBATA_BUS", name: "ICHIBATA_BUS_CONNECTION",
+          stop: "BUS_ICHIBATA_CONNECTION_sakaiminato_port", destination: "BUS_ICHIBATA_CONNECTION_matsue_station",
+          port: "HONDO_SAKAIMINATO", fare: 1200,
+        },
+        local: {
+          id: "ama", operator: "AMA_TOWN", name: "AMA_TOWN_BUS",
+          stop: "BUS_AMA_126_01", destination: "BUS_AMA_test",
+          port: "HISHIURA", fare: 200,
+        },
+      } as const;
+
+      const searchConnection = async ({
+        hub = "hatsumi", ship = "RAINBOWJET", ferryArrival = "10:03", busDeparture = "10:05", busArrival = "10:15", arrivalMode = false, reverse = false, status = 0,
+      }: {
+        hub?: keyof typeof hubs;
+        ship?: string;
+        ferryArrival?: string;
+        busDeparture?: string;
+        busArrival?: string;
+        arrivalMode?: boolean;
+        reverse?: boolean;
+        status?: number;
+      }) => {
+        clearBusSearchFeedCacheForTests();
+        const config = hubs[hub];
+        const from = reverse ? config.destination : config.stop;
+        const to = reverse ? config.stop : config.destination;
+        const store = useFerryStore();
+        store.timetableData = [createTestFerryTrip({
+          tripId: 99001, name: ship, status,
+          startDate: "2027-07-12", endDate: "2027-07-12",
+          departure: reverse ? config.port : "SAIGO", departureTime: reverse ? "10:17" : "09:00",
+          arrival: reverse ? "SAIGO" : config.port, arrivalTime: reverse ? "11:25" : ferryArrival,
+        })];
+        const feed = {
+          version: 1, feedId: config.id, generatedAt: "2027-07-12T00:00:00.000Z",
+          operatorId: config.operator, townLabelKey: "MAINLAND", tripName: config.name, fare: config.fare,
+          routes: { connection: { shortName: "連絡バス", longName: "連絡バス" } },
+          stops: [[from, "乗り場", 35.5, 133.2], [to, "行き先", 35.6, 133.1]],
+          services: { daily: { startDate: "2027-07-12", endDate: "2027-07-12",
+            activeDays: [0, 1, 2, 3, 4, 5, 6], addedDates: [], removedDates: [] } },
+          trips: [{ tripId: "TIMED_BUS", routeId: "connection", serviceId: "daily", headsign: "行き先",
+            stops: [[from, busDeparture, busDeparture], [to, busArrival, busArrival]] }],
+          departuresByStop: { [from]: [[0, 0]] },
+        };
+        vi.stubGlobal("fetch", vi.fn((url: string) => Promise.resolve(
+          url === storageDataUrl(`data/bus-search/${config.id}.json`)
+            ? { ok: true, status: 200, json: async () => feed }
+            : { ok: false, status: 404 }
+        )));
+        const routes = await useRouteSearch().searchRoutes(
+          reverse ? from : "SAIGO", reverse ? "SAIGO" : to, new Date(2027, 6, 12),
+          arrivalMode ? busArrival : "08:00", arrivalMode
+        );
+        return routes.find((route) => route.segments.map(segment => segment.mode).join(">") ===
+          (reverse ? "BUS>WALK>FERRY" : "FERRY>WALK>BUS"));
+      };
+
+      it.each([
+        { hub: "hatsumi", ship: "RAINBOWJET", busDeparture: "10:05", arrivalMode: false, minutes: 2 },
+        { hub: "hatsumi", ship: "RAINBOWJET", busDeparture: "10:05", arrivalMode: true, minutes: 2 },
+        { hub: "hatsumi", ship: "RAINBOWJET", ferryArrival: "15:12", busDeparture: "15:14", busArrival: "15:29", arrivalMode: false, minutes: 2 },
+        { hub: "hatsumi", ship: "FERRY_OKI", busDeparture: "10:04", arrivalMode: false, minutes: 1 },
+        { hub: "ichibata", ship: "FERRY_SHIRASHIMA", busDeparture: "10:03", arrivalMode: false, minutes: 0 },
+      ] as const)("allows $minutes minute only for a timed mainland bus ($hub, $ship)", async (scenario) => {
+        const route = await searchConnection(scenario);
+        expect(route).toBeDefined();
+        const [ferry, walk, bus] = route!.segments;
+        expect(walk!.departureTime).toEqual(ferry!.arrivalTime);
+        expect(walk!.arrivalTime).toEqual(bus!.departureTime);
+        expect((walk!.arrivalTime.getTime() - walk!.departureTime.getTime()) / 60_000).toBe(scenario.minutes);
+      });
+
+      it("does not allow departure before the ship arrives", async () => {
+        expect(await searchConnection({ busDeparture: "10:02" })).toBeUndefined();
+      });
+
+      it("keeps three minutes when transferring to the ferry, not from it", async () => {
+        expect(await searchConnection({ reverse: true })).toBeUndefined();
+      });
+
+      it("does not shorten a regular island bus transfer", async () => {
+        expect(await searchConnection({ hub: "local", ship: "FERRY_OKI" })).toBeUndefined();
+        expect(await searchConnection({ hub: "local", ship: "FERRY_OKI", busDeparture: "10:06" })).toBeDefined();
+      });
+
+      it("does not shorten a connection from an operator other than Oki Kisen", async () => {
+        expect(await searchConnection({ ship: "FERRY_DOZEN" })).toBeUndefined();
+      });
+
+      it("does not add a short connection from a cancelled ferry", async () => {
+        expect(await searchConnection({ status: 2 })).toBeUndefined();
+      });
+    });
+
     it("should keep through Rainbow Jet legs as one ferry segment in intermodal routes", async () => {
       const store = useFerryStore();
       store.timetableData = [

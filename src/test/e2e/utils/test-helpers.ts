@@ -48,6 +48,8 @@ export interface StubOptions {
   initializeLocale?: boolean
   statusUnavailable?: boolean
   theme?: 'light' | 'dark' | 'system'
+  timetableOverride?: readonly Record<string, unknown>[]
+  busSearchOverrides?: Record<string, unknown>
 }
 
 /**
@@ -307,12 +309,12 @@ export const setupPublicPageStubs = async (page: Page, options: StubOptions = {}
       window.localStorage.setItem('ferry_news_cache_time', Date.now().toString())
     },
     {
-      timetableData: timetable,
+      timetableData: options.timetableOverride ?? timetable,
       fareData: fareMaster,
       shipStatusData: shipStatus,
       shipStatusKankouData: shipStatusKankou,
       holidaysData: holidays,
-      busData: busSearchData,
+      busData: { ...busSearchData, ...options.busSearchOverrides },
       initialDeparture: options.initialDeparture,
       initialArrival: options.initialArrival,
       language: options.language ?? 'ja',
