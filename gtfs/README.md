@@ -94,8 +94,8 @@ npm run transport:promote -- --from dev --target prod \
 - 種別: `bus`
   - ID: `hatsumi_bus_connection`
   - 事業者: はつみ交通株式会社
-  - 元データ日付: `2026-06-08`
-  - GTFS フィード期間: `2026-06-08` から `2026-12-31`
+  - 元データ適用開始日: `2026-06-08`、`2027-01-01`
+  - GTFS フィード期間: `2026-06-08` から `2027-12-31`
 
 ## R8 PDF からの変換
 
@@ -147,15 +147,15 @@ npm run gtfs:build -- bus ichibata_bus_connection
 
 ## はつみ交通・隠岐汽船連絡バス PDF からの変換
 
-はつみ交通および隠岐広域連合が公開する2026年6月8日版「隠岐汽船連絡バス（七類・境港線）」時刻表からGTFSを生成します。
+隠岐広域連合が公開する2026年6月8日版と2027年版「隠岐汽船連絡バス（七類・境港線）」時刻表からGTFSを生成します。
 
 ```bash
-npm run gtfs:convert:hatsumi:2026 -- --current
+npm run gtfs:convert:hatsumi:2027 -- --current
 npm run gtfs:validate -- bus hatsumi_bus_connection
 npm run gtfs:build -- bus hatsumi_bus_connection
 ```
 
-変換処理は2026年6月8日から12月31日までの6期間について、七類港-境港駅間15分の固定時刻を `trips.txt` / `stop_times.txt` に転記します。大人片道運賃500円を保持し、接続するフェリー・高速船は `jp_trip_desc` に記録します。隠岐汽船欠航時の運休は静的GTFSではリアルタイム反映しません。
+2026年分の原本を保持し、2027年の通常期・大型連休・高速船整備・お盆など14期間の固定時刻を追加します。大人片道運賃500円を保持し、接続するフェリー・高速船は `jp_trip_desc` に記録します。隠岐汽船欠航時の運休は静的GTFSではリアルタイム反映しません。旧版のみを再生成するコマンドは `gtfs:convert:hatsumi:2026` です。
 
 ## 隠岐空港連絡バスの生成
 

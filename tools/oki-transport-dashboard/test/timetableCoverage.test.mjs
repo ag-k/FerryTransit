@@ -171,7 +171,8 @@ test('ローカルプレビューはネットワークを使わず未公開デ�
   assert.match(result.source.label, /未公開/)
   for (const [name, firstDays, availableDays] of [
     ['隠岐一畑交通 路線バス', '1111', 365],
-    ['隠岐の島町営バス', '0001', 362]
+    ['隠岐の島町営バス', '0001', 362],
+    ['はつみ交通・隠岐汽船連絡バス', '1111', 365]
   ]) {
     const row = result.rows.find(item => item.serviceName === name)
     assert.ok(row, name)

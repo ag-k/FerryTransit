@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "checkedAt": "2026-12-20T01:16:54.188Z",
+  "mode": "bus",
+  "id": "hatsumi_bus_connection",
+  "gtfsDir": "/Users/ag/works/FerryTransit/gtfs/current/bus/hatsumi_bus_connection",
+  "summary": {
+    "agencyCount": 1,
+    "routeCount": 1,
+    "stopCount": 2,
+    "tripCount": 102,
+    "stopTimeCount": 204,
+    "serviceCount": 20,
+    "feedStartDate": "20260608",
+    "feedEndDate": "20271231",
+    "feedVersion": "hatsumi_20260608-20271231"
+  },
+  "issues": [],
+  "warnings": []
+}

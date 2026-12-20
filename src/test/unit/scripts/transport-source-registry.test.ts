@@ -24,7 +24,7 @@ describe('transport source registry', () => {
     expect(registry.feedById.hatsumi_bus_connection).toMatchObject({
       id: 'hatsumi_bus_connection',
       sourceId: 'oki-kouiki-bus',
-      conversionTask: 'npm run gtfs:convert:hatsumi:2026',
+      conversionTask: 'npm run gtfs:convert:hatsumi:2027',
       currentPath: 'gtfs/current/bus/hatsumi_bus_connection'
     })
   })
