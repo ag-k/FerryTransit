@@ -80,7 +80,7 @@ npm run transport:promote -- --from dev --target prod \
   - ID: `chibu`
   - 事業者: 知夫村
   - 元データ日付: `2023-02-01`
-  - GTFS フィード期間: `2026-01-01` から `2026-12-31`
+  - GTFS フィード期間: `2026-01-01` から `2028-03-31`（2027年以降は現行時刻表の暫定延長）
 - 種別: `bus`
   - ID: `okinoshima`
   - 事業者: 隠岐一畑交通 / 隠岐の島町
@@ -120,6 +120,16 @@ npm run gtfs:build -- bus nishinoshima
 ```
 
 変換処理は PDF の主要時刻表欄を `trips.txt` / `stop_times.txt` に転記し、PDF 注記の `★`、`※`、`◎`、`●`、期間便を `calendar.txt` / `calendar_dates.txt` に反映します。
+
+## 知夫村営バス時刻表画像からの変換
+
+```bash
+npm run gtfs:convert:chibu:2023 -- --current
+npm run gtfs:validate -- bus chibu
+npm run gtfs:build -- bus chibu
+```
+
+2027年1月から2028年3月までは、2023年2月1日からの時刻表を暫定的に延長しており、公式の令和9年度ダイヤではありません。土日・祝日に加え、お盆の8月13日から16日と年末年始の12月29日から1月3日を暫定運休とし、2028年の春分日は国立天文台の予測に基づく3月20日を暫定運休とします。正式な運休日・改定時刻表が公表されたら見直してください。
 
 ## 隠岐の島町内バス PDF からの変換
 

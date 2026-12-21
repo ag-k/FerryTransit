@@ -12,13 +12,13 @@ const { unparse: unparseCsv } = Papa
 
 const ROOT = process.cwd()
 const SOURCE_IMAGE = join(ROOT, 'gtfs', 'pdf', 'bus', 'chibu', '20230201_chibu_bus_timetable.jpg')
-const RAW_DIR = join(ROOT, 'gtfs', 'raw', 'bus', 'chibu', '2023-02-01')
+const RAW_DIR = join(ROOT, 'gtfs', 'raw', 'bus', 'chibu', '2023-02-01-assumed-fy2027')
 const CURRENT_DIR = join(ROOT, 'gtfs', 'current', 'bus', 'chibu')
 const REPORT_DIR = join(ROOT, 'gtfs', 'reports', 'bus', 'chibu')
 
 const FEED_START = '20260101'
-const FEED_END = '20261231'
-const FEED_VERSION = '20230201_20260101-20261231'
+const FEED_END = '20280331'
+const FEED_VERSION = '20230201_20260101-20280331_assumed'
 const SOURCE_URL = loadTransportSourceRegistry(ROOT).feedById.chibu.sourceUrl
 
 const ROUTES = [
@@ -139,6 +139,15 @@ const HOLIDAYS_AND_SUSPENSIONS_2026 = [
   '20261230',
   '20261231'
 ]
+// 2028年の春分日、お盆・年末年始の運休日は暫定値。
+const HOLIDAYS_AND_SUSPENSIONS_2027_2028 = [
+  '20270101', '20270102', '20270103', '20270111', '20270211', '20270223',
+  '20270321', '20270322', '20270429', '20270503', '20270504', '20270505',
+  '20270719', '20270811', '20270813', '20270814', '20270815', '20270816',
+  '20270920', '20270923', '20271011', '20271103', '20271123',
+  '20271229', '20271230', '20271231', '20280101', '20280102', '20280103',
+  '20280110', '20280211', '20280223', '20280320'
+]
 
 function stop(id, name, desc, lat, lon) {
   return {
@@ -183,7 +192,7 @@ function calendarRows() {
 }
 
 function calendarDateRows() {
-  return HOLIDAYS_AND_SUSPENSIONS_2026.map(date => ({
+  return [...HOLIDAYS_AND_SUSPENSIONS_2026, ...HOLIDAYS_AND_SUSPENSIONS_2027_2028].map(date => ({
     service_id: WEEKDAY_SERVICE_ID,
     date,
     exception_type: '2'
@@ -357,12 +366,14 @@ function main() {
     notes: [
       '公式ページ掲載の時刻表画像を原本として、時刻が明記された停留所のみ stop_times に転記',
       '土・日・祝日・お盆期間・年末年始は運休として calendar/calendar_dates に反映',
+      '2027年1月から2028年3月は現行時刻表の暫定延長であり、公式ダイヤとして確認したものではない',
+      'お盆の8月13日から16日、年末年始の12月29日から1月3日、2028年3月20日の春分日は暫定的に運休として扱う',
       '1便の★印古海は予約制注記を jp_trip_desc に保持',
       '2便・3便の☆印送迎注記を jp_trip_desc に保持',
       '5便および各便の降車専用のみの停留所は時刻未記載のため stop_times には含めていない'
     ]
   }
-  writeFileSync(join(REPORT_DIR, '2023-02-01.image-conversion.json'), `${JSON.stringify(report, null, 2)}\n`, 'utf-8')
+  writeFileSync(join(REPORT_DIR, '2023-02-01-assumed-fy2027.image-conversion.json'), `${JSON.stringify(report, null, 2)}\n`, 'utf-8')
 
   console.log(`知夫村営バス時刻表画像から GTFS を生成しました: ${args.outputDir}`)
   if (args.updateCurrent) {

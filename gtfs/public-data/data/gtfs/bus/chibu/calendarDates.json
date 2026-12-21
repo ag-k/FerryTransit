@@ -108,5 +108,170 @@
     "service_id": "weekday_except_holidays",
     "date": "20261231",
     "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20270101",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20270102",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20270103",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20270111",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20270211",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20270223",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20270321",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20270322",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20270429",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20270503",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20270504",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20270505",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20270719",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20270811",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20270813",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20270814",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20270815",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20270816",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20270920",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20270923",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20271011",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20271103",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20271123",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20271229",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20271230",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20271231",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20280101",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20280102",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20280103",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20280110",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20280211",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20280223",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "weekday_except_holidays",
+    "date": "20280320",
+    "exception_type": "2"
   }
 ]

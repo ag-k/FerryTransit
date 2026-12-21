@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "checkedAt": "2026-12-21T02:56:01.970Z",
+  "mode": "bus",
+  "id": "chibu",
+  "gtfsDir": "/Users/ag/works/FerryTransit/gtfs/current/bus/chibu",
+  "summary": {
+    "agencyCount": 1,
+    "routeCount": 1,
+    "stopCount": 12,
+    "tripCount": 4,
+    "stopTimeCount": 29,
+    "serviceCount": 1,
+    "feedStartDate": "20260101",
+    "feedEndDate": "20280331",
+    "feedVersion": "20230201_20260101-20280331_assumed"
+  },
+  "issues": [],
+  "warnings": []
+}

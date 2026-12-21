@@ -1,8 +1,8 @@
 {
   "id": "chibu",
   "mode": "bus",
-  "generatedAt": "2026-08-06T16:00:10.799Z",
-  "convertedAt": "2026-08-06T15:59:46.859Z",
+  "generatedAt": "2026-12-21T02:56:04.902Z",
+  "convertedAt": "2026-12-21T02:55:59.645Z",
   "source": {
     "sourceId": "chibu-village",
     "updatedAt": "2023-02-01",
@@ -26,8 +26,8 @@
     "publisherUrl": "https://chibu.jp/access.html",
     "lang": "ja",
     "startDate": "20260101",
-    "endDate": "20261231",
-    "version": "20230201_20260101-20261231"
+    "endDate": "20280331",
+    "version": "20230201_20260101-20280331_assumed"
   },
   "counts": {
     "agencies": 1,
@@ -36,6 +36,6 @@
     "trips": 4,
     "stopTimes": 29,
     "calendarServices": 1,
-    "calendarDates": 22
+    "calendarDates": 55
   }
 }

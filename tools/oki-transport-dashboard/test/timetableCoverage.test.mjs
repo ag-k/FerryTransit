@@ -188,6 +188,22 @@ test('ローカルプレビューはネットワークを使わず未公開デ�
   }
 })
 
+test('知夫村営バスの暫定延長をカバレッジのローカルプレビューに反映する', async () => {
+  for (const [year, cases] of [
+    [2027, [['2027-04-01', '1'], ['2027-05-04', '0'], ['2027-08-16', '0']]],
+    [2028, [['2028-01-04', '1'], ['2028-03-20', '0'], ['2028-03-31', '1'], ['2028-04-03', '0']]]
+  ]) {
+    const result = await loadPublishedTimetableCoverage({ year, mode: 'local' })
+    const row = result.rows.find(item => item.serviceName === '知夫村営バス')
+    assert.ok(row)
+    for (const [date, expected] of cases) {
+      const index = result.dates.findIndex(item => item.ymd === date)
+      assert.notEqual(index, -1, date)
+      assert.equal(row.coverage[index], expected, date)
+    }
+  }
+})
+
 function timetableTrip(overrides = {}) {
   return {
     trip_id: 'trip-1',

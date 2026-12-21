@@ -22,7 +22,9 @@
   ],
   "notes": [
     "令和5年2月1日からの時刻表画像は gtfs/pdf/bus/chibu/20230201_chibu_bus_timetable.jpg に保管",
-    "scripts/gtfs/convert-chibu-2023-image.mjs で raw/bus/chibu/2023-02-01 と current/bus/chibu を生成",
+    "scripts/gtfs/convert-chibu-2023-image.mjs で raw/bus/chibu/2023-02-01-assumed-fy2027 と current/bus/chibu を生成",
+    "2027年1月から2028年3月は現行時刻表を暫定延長したものであり、公式ダイヤとして確認したものではない",
+    "お盆の8月13日から16日、年末年始の12月29日から1月3日、2028年3月20日の春分日は暫定的に運休として扱う",
     "原本上で時刻未記載の降車専用停留所は stops.txt には登録し、stop_times.txt には含めない"
   ]
 }
