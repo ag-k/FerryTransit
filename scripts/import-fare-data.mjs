@@ -6,7 +6,8 @@
 
 import { readFileSync } from 'fs'
 import { join } from 'path'
-import admin from 'firebase-admin'
+import { initializeApp } from 'firebase-admin/app'
+import { getFirestore } from 'firebase-admin/firestore'
 import { configureAdminEmulatorEnv } from './emulator-config.mjs'
 
 const projectRoot = process.cwd()
@@ -17,11 +18,11 @@ try {
   // Initialize Firebase Admin SDK for emulator
   const { hosts } = configureAdminEmulatorEnv({ projectRoot })
 
-  admin.initializeApp({
+  initializeApp({
     projectId: 'oki-ferryguide'
   })
 
-  const db = admin.firestore()
+  const db = getFirestore()
   console.log(`🔥 Connected to Firestore emulator with Admin SDK (${hosts.firestore})`)
 
   // Read fare data

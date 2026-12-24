@@ -4,7 +4,9 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { setMaxListeners } from 'node:events'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import admin from 'firebase-admin'
+import { applicationDefault, cert, initializeApp } from 'firebase-admin/app'
+import { FieldValue, getFirestore } from 'firebase-admin/firestore'
+import { getStorage } from 'firebase-admin/storage'
 import { activeFerryFares, categoryForFare, fareFingerprint, validatePublishedFerryFares } from './lib/published-fare-validation.mjs'
 
 // Firestoreの複数ドキュメント取得で内部PassThroughへリスナーが追加されるため、
@@ -59,16 +61,16 @@ if (candidateValidation.errors.length) throw new Error(candidateValidation.error
 console.log(`prod candidate: fares=20, routes=20, fingerprint=${candidateValidation.fingerprint}`)
 if (!checkBackend) { console.log('dry-run complete; prodは変更していません'); process.exit(0) }
 
-admin.initializeApp({
+initializeApp({
   credential: serviceAccount
-    ? admin.credential.cert(serviceAccount)
-    : admin.credential.applicationDefault(),
+    ? cert(serviceAccount)
+    : applicationDefault(),
   projectId: 'oki-ferryguide',
   storageBucket: PROD_BUCKET
 })
-const db = admin.firestore()
+const db = getFirestore()
 db.settings({ ignoreUndefinedProperties: true })
-const bucket = admin.storage().bucket()
+const bucket = getStorage().bucket()
 const publicFile = bucket.file(OBJECT)
 const activeFareQuery = db.collection('fares').where('versionId', '==', prod.activeVersionId)
 const [fareSnapshot, versionSnapshot, [publicMetadata], [authenticatedPublicBody]] = await Promise.all([
@@ -107,7 +109,7 @@ const batch = db.batch()
 for (const doc of currentDocs) batch.delete(doc.ref)
 for (const fare of candidateFares) batch.set(db.collection('fares').doc(recordId(fare)), {
   ...fare, versionId: prod.activeVersionId, categoryId: categoryForFare(fare),
-  publishedBy: 'code-managed-prod-fare-promotion', publishedAt: admin.firestore.FieldValue.serverTimestamp()
+  publishedBy: 'code-managed-prod-fare-promotion', publishedAt: FieldValue.serverTimestamp()
 })
 await batch.commit()
 try {

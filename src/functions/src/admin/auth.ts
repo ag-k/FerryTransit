@@ -1,6 +1,7 @@
 /* eslint-disable no-console */
 import { onCall, HttpsError } from 'firebase-functions/v2/https'
-import * as admin from 'firebase-admin'
+import { getAuth } from 'firebase-admin/auth'
+import { FieldValue, getFirestore } from 'firebase-admin/firestore'
 import { adminServiceAccountJson } from '../secrets'
 import { ensureAdminApp } from '../utils/adminApp'
 
@@ -17,7 +18,7 @@ export const setAdminClaim = onCall(
   }
 
   // スーパー管理者権限の確認
-  const callerToken = await admin.auth().getUser(request.auth.uid)
+  const callerToken = await getAuth().getUser(request.auth.uid)
   if (!callerToken.customClaims?.superAdmin) {
     throw new HttpsError('permission-denied', 'Super admin access required')
   }
@@ -30,27 +31,27 @@ export const setAdminClaim = onCall(
 
   try {
     // カスタムクレームの設定
-    await admin.auth().setCustomUserClaims(uid, {
+    await getAuth().setCustomUserClaims(uid, {
       admin: isAdmin || false,
       superAdmin: isSuperAdmin || false
     })
 
     // Firestoreにも記録
-    await admin.firestore().collection('users').doc(uid).set({
+    await getFirestore().collection('users').doc(uid).set({
       admin: isAdmin || false,
       superAdmin: isSuperAdmin || false,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
       updatedBy: request.auth.uid
     }, { merge: true })
 
     // 管理操作ログの記録
-    await admin.firestore().collection('adminLogs').add({
+    await getFirestore().collection('adminLogs').add({
       action: 'setAdminClaim',
       target: 'users',
       targetId: uid,
       adminId: request.auth.uid,
       adminEmail: callerToken.email,
-      timestamp: admin.firestore.FieldValue.serverTimestamp(),
+      timestamp: FieldValue.serverTimestamp(),
       details: { admin: isAdmin, superAdmin: isSuperAdmin }
     })
 
@@ -74,7 +75,7 @@ export const setUserDisabled = onCall(
   }
 
   // 管理者権限の確認
-  const callerToken = await admin.auth().getUser(request.auth.uid)
+  const callerToken = await getAuth().getUser(request.auth.uid)
   if (!callerToken.customClaims?.admin && !callerToken.customClaims?.superAdmin) {
     throw new HttpsError('permission-denied', 'Admin access required')
   }
@@ -87,23 +88,23 @@ export const setUserDisabled = onCall(
 
   try {
     // ユーザーの無効化/有効化
-    await admin.auth().updateUser(uid, { disabled })
+    await getAuth().updateUser(uid, { disabled })
 
     // Firestoreにも記録
-    await admin.firestore().collection('users').doc(uid).set({
+    await getFirestore().collection('users').doc(uid).set({
       disabled,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
       updatedBy: request.auth.uid
     }, { merge: true })
 
     // 管理操作ログの記録
-    await admin.firestore().collection('adminLogs').add({
+    await getFirestore().collection('adminLogs').add({
       action: disabled ? 'disableUser' : 'enableUser',
       target: 'users',
       targetId: uid,
       adminId: request.auth.uid,
       adminEmail: callerToken.email,
-      timestamp: admin.firestore.FieldValue.serverTimestamp(),
+      timestamp: FieldValue.serverTimestamp(),
       details: { disabled }
     })
 
@@ -127,7 +128,7 @@ export const deleteUser = onCall(
   }
 
   // スーパー管理者権限の確認
-  const callerToken = await admin.auth().getUser(request.auth.uid)
+  const callerToken = await getAuth().getUser(request.auth.uid)
   if (!callerToken.customClaims?.superAdmin) {
     throw new HttpsError('permission-denied', 'Super admin access required')
   }
@@ -140,22 +141,22 @@ export const deleteUser = onCall(
 
   try {
     // ユーザー情報を取得（ログ用）
-    const userRecord = await admin.auth().getUser(uid)
+    const userRecord = await getAuth().getUser(uid)
 
     // Firebase Authenticationからユーザーを削除
-    await admin.auth().deleteUser(uid)
+    await getAuth().deleteUser(uid)
 
     // Firestoreからユーザードキュメントを削除
-    await admin.firestore().collection('users').doc(uid).delete()
+    await getFirestore().collection('users').doc(uid).delete()
 
     // 管理操作ログの記録
-    await admin.firestore().collection('adminLogs').add({
+    await getFirestore().collection('adminLogs').add({
       action: 'deleteUser',
       target: 'users',
       targetId: uid,
       adminId: request.auth.uid,
       adminEmail: callerToken.email,
-      timestamp: admin.firestore.FieldValue.serverTimestamp(),
+      timestamp: FieldValue.serverTimestamp(),
       details: {
         deletedEmail: userRecord.email,
         deletedDisplayName: userRecord.displayName

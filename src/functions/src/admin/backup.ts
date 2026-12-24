@@ -1,7 +1,9 @@
 /* eslint-disable no-console */
 import { onCall, HttpsError } from 'firebase-functions/v2/https'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
-import * as admin from 'firebase-admin'
+import { getAuth } from 'firebase-admin/auth'
+import { FieldValue, getFirestore } from 'firebase-admin/firestore'
+import { getStorage } from 'firebase-admin/storage'
 import { adminServiceAccountJson } from '../secrets'
 import { ensureAdminApp } from '../utils/adminApp'
 
@@ -18,7 +20,7 @@ export const createBackup = onCall(
   }
 
   // 管理者権限の確認
-  const callerToken = await admin.auth().getUser(request.auth.uid)
+  const callerToken = await getAuth().getUser(request.auth.uid)
   if (!callerToken.customClaims?.admin && !callerToken.customClaims?.superAdmin) {
     throw new HttpsError('permission-denied', 'Admin access required')
   }
@@ -30,7 +32,7 @@ export const createBackup = onCall(
     
     // 各コレクションのデータを取得
     for (const collectionName of collections) {
-      const snapshot = await admin.firestore().collection(collectionName).get()
+      const snapshot = await getFirestore().collection(collectionName).get()
       backupData[collectionName] = snapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data()
@@ -41,7 +43,7 @@ export const createBackup = onCall(
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-')
     const fileName = `backup_${timestamp}.json`
     
-    const bucket = admin.storage().bucket()
+    const bucket = getStorage().bucket()
     const file = bucket.file(`backups/${fileName}`)
     
     await file.save(JSON.stringify(backupData, null, 2), {
@@ -56,24 +58,24 @@ export const createBackup = onCall(
     })
 
     // バックアップメタデータを保存
-    await admin.firestore().collection('backups').add({
+    await getFirestore().collection('backups').add({
       fileName,
       path: `backups/${fileName}`,
       size: Buffer.byteLength(JSON.stringify(backupData)),
       collections,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
       createdBy: request.auth.uid,
       createdByEmail: callerToken.email
     })
 
     // 管理操作ログの記録
-    await admin.firestore().collection('adminLogs').add({
+    await getFirestore().collection('adminLogs').add({
       action: 'createBackup',
       target: 'backup',
       targetId: fileName,
       adminId: request.auth.uid,
       adminEmail: callerToken.email,
-      timestamp: admin.firestore.FieldValue.serverTimestamp(),
+      timestamp: FieldValue.serverTimestamp(),
       details: { collections }
     })
 
@@ -107,12 +109,12 @@ export const cleanupOldBackups = onSchedule(
 
     try {
       // 古いバックアップを検索
-      const snapshot = await admin.firestore()
+      const snapshot = await getFirestore()
         .collection('backups')
         .where('createdAt', '<', thirtyDaysAgo)
         .get()
 
-      const bucket = admin.storage().bucket()
+      const bucket = getStorage().bucket()
       const deletePromises: Promise<any>[] = []
 
       for (const doc of snapshot.docs) {
@@ -134,9 +136,9 @@ export const cleanupOldBackups = onSchedule(
       
       // クリーンアップログを記録
       if (snapshot.size > 0) {
-        await admin.firestore().collection('systemLogs').add({
+        await getFirestore().collection('systemLogs').add({
           action: 'cleanupBackups',
-          timestamp: admin.firestore.FieldValue.serverTimestamp(),
+          timestamp: FieldValue.serverTimestamp(),
           details: {
             deletedCount: snapshot.size,
             olderThan: thirtyDaysAgo.toISOString()

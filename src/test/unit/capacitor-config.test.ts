@@ -50,8 +50,8 @@ describe('Capacitor build privacy configuration', () => {
   })
 })
 
-describe('Android release SDK configuration', () => {
-  it('targets Android 16 with a compatible Android Gradle plugin', () => {
+describe('Capacitor 8 native configuration', () => {
+  it('supports Android API 24 and targets Android 16', () => {
     const variables = readFileSync(
       resolve(process.cwd(), 'android/variables.gradle'),
       'utf8'
@@ -61,8 +61,19 @@ describe('Android release SDK configuration', () => {
       'utf8'
     )
 
+    expect(variables).toMatch(/minSdkVersion\s*=\s*24/)
     expect(variables).toMatch(/compileSdkVersion\s*=\s*36/)
     expect(variables).toMatch(/targetSdkVersion\s*=\s*36/)
-    expect(build).toContain("com.android.tools.build:gradle:8.9.1")
+    expect(build).toContain('com.android.tools.build:gradle:8.13.0')
+  })
+
+  it('registers the iOS scene delegate without loading a second bridge from Main.storyboard', () => {
+    const plist = readFileSync('ios/App/App/Base.lproj/Info.plist', 'utf8')
+    const project = readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')
+
+    expect(plist).toContain('<key>UIApplicationSceneManifest</key>')
+    expect(plist).toContain('$(PRODUCT_MODULE_NAME).SceneDelegate')
+    expect(plist).not.toMatch(/UIMainStoryboardFile|UISceneStoryboardFile/)
+    expect(project).toContain('SceneDelegate.swift in Sources')
   })
 })

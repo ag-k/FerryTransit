@@ -1,6 +1,6 @@
 /* eslint-disable no-console */
 import { onCall, HttpsError } from 'firebase-functions/v2/https'
-import * as admin from 'firebase-admin'
+import { FieldValue, getFirestore } from 'firebase-admin/firestore'
 import { adminServiceAccountJson } from './secrets'
 import { ensureAdminApp } from './utils/adminApp'
 
@@ -113,28 +113,28 @@ export const buildAggregateData = (
 ) => {
   const data: Record<string, unknown> = {
     [keyField]: keyValue,
-    updatedAt: admin.firestore.FieldValue.serverTimestamp()
+    updatedAt: FieldValue.serverTimestamp()
   }
 
   if (event.type === 'page_view') {
-    data.pvTotal = admin.firestore.FieldValue.increment(1)
+    data.pvTotal = FieldValue.increment(1)
     return data
   }
 
   const routeKey = `${event.depId}-${event.arrId}`
-  data.searchTotal = admin.firestore.FieldValue.increment(1)
+  data.searchTotal = FieldValue.increment(1)
   data.routeCounts = {
-    [routeKey]: admin.firestore.FieldValue.increment(1)
+    [routeKey]: FieldValue.increment(1)
   }
   data.departureCounts = {
-    [event.depId]: admin.firestore.FieldValue.increment(1)
+    [event.depId]: FieldValue.increment(1)
   }
   data.arrivalCounts = {
-    [event.arrId]: admin.firestore.FieldValue.increment(1)
+    [event.arrId]: FieldValue.increment(1)
   }
   if (keyField !== 'hourKey') {
     data.hourCounts = {
-      [hour]: admin.firestore.FieldValue.increment(1)
+      [hour]: FieldValue.increment(1)
     }
   }
 
@@ -153,7 +153,7 @@ export const trackAnalytics = onCall(
     const event = parseAnalyticsEvent(request.data, now)
     const eventDate = event.type === 'search' ? new Date(event.datetime) : now
     const keys = getAnalyticsDateKeys(eventDate)
-    const db = admin.firestore()
+    const db = getFirestore()
     const batch = db.batch()
 
     batch.set(

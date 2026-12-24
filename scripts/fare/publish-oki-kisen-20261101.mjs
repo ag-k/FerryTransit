@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises'
 import { isDeepStrictEqual } from 'node:util'
-import admin from 'firebase-admin'
+import { applicationDefault, initializeApp } from 'firebase-admin/app'
+import { FieldValue, getFirestore } from 'firebase-admin/firestore'
+import { getStorage } from 'firebase-admin/storage'
 import { categoryForFare, validatePublishedFerryFares } from './lib/published-fare-validation.mjs'
 import { reconcileOkiKisenFerry } from './lib/reconcile-oki-kisen-20261101.mjs'
 
@@ -10,9 +12,9 @@ const source = JSON.parse(await readFile(new URL('../../src/data/okiKisenFares20
 const bucketName = 'oki-ferryguide.firebasestorage.app'
 const versionId = 'oki-kisen-ferry-20261101'
 const sourceVersionId = '7WWM8cmN6oIaRdANefxf'
-admin.initializeApp({ credential: admin.credential.applicationDefault(), projectId: 'oki-ferryguide', storageBucket: bucketName })
-const db = admin.firestore()
-const bucket = admin.storage().bucket()
+initializeApp({ credential: applicationDefault(), projectId: 'oki-ferryguide', storageBucket: bucketName })
+const db = getFirestore()
+const bucket = getStorage().bucket()
 const file = bucket.file('data/fare-master.json')
 const [[body], [metadata], existing, oldVersion, existingFares] = await Promise.all([
   file.download(), file.getMetadata(), db.collection('fareVersions').doc(versionId).get(),
@@ -39,8 +41,8 @@ const backupName = `data/backups/fare-master-before-20261101-${Date.now()}.json`
 await bucket.file(backupName).save(body, { metadata: { contentType: 'application/json', cacheControl: 'private, no-store' }, preconditionOpts: { ifGenerationMatch: 0 } })
 const refs = fares.map(fare => db.collection('fares').doc(`fare-${versionId}-${fare.route}`))
 const batch = db.batch()
-batch.create(db.collection('fareVersions').doc(versionId), { vesselType: 'ferry', name: source.name, description: version.description, effectiveFrom: source.effectiveFrom, sourceUrl: source.sourceUrl, createdAt: admin.firestore.FieldValue.serverTimestamp(), updatedAt: admin.firestore.FieldValue.serverTimestamp() })
-fares.forEach((fare, index) => batch.create(refs[index], { ...fare, categoryId: categoryForFare(fare), versionId, publishedBy: 'code-managed-fare-20261101', publishedAt: admin.firestore.FieldValue.serverTimestamp() }))
+batch.create(db.collection('fareVersions').doc(versionId), { vesselType: 'ferry', name: source.name, description: version.description, effectiveFrom: source.effectiveFrom, sourceUrl: source.sourceUrl, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() })
+fares.forEach((fare, index) => batch.create(refs[index], { ...fare, categoryId: categoryForFare(fare), versionId, publishedBy: 'code-managed-fare-20261101', publishedAt: FieldValue.serverTimestamp() }))
 await batch.commit()
 try {
   await file.save(`${JSON.stringify(candidate, null, 2)}\n`, { metadata: { contentType: 'application/json', cacheControl: 'public, max-age=3600', metadata: { publishedBy: 'code-managed-fare-20261101', sourceUrl: source.sourceUrl, sourceFingerprint: validation.fingerprint } }, preconditionOpts: { ifGenerationMatch: Number(metadata.generation) } })

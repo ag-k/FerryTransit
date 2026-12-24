@@ -1,15 +1,17 @@
 import { createRequire } from 'node:module'
+import { applicationDefault, initializeApp } from 'firebase-admin/app'
+import { getFirestore } from 'firebase-admin/firestore'
+import { getStorage } from 'firebase-admin/storage'
 
 export const createFareClients = async ({ projectId, bucketName, useGcloudAuth = false }) => {
   if (!useGcloudAuth) {
-    const admin = (await import('firebase-admin')).default
-    admin.initializeApp({ credential: admin.credential.applicationDefault(), projectId, storageBucket: bucketName })
-    return { bucket: admin.storage().bucket(), db: admin.firestore() }
+    const app = initializeApp({ credential: applicationDefault(), projectId, storageBucket: bucketName })
+    return { bucket: getStorage(app).bucket(), db: getFirestore(app) }
   }
 
   const { execFileSync } = await import('node:child_process')
   const token = execFileSync('gcloud', ['auth', 'print-access-token'], { encoding: 'utf8' }).trim()
-  const fromAdmin = createRequire(import.meta.resolve('firebase-admin'))
+  const fromAdmin = createRequire(import.meta.resolve('firebase-admin/app'))
   const storageRequire = createRequire(fromAdmin.resolve('@google-cloud/storage'))
   const firestoreRequire = createRequire(fromAdmin.resolve('@google-cloud/firestore'))
   const { Storage } = fromAdmin('@google-cloud/storage')

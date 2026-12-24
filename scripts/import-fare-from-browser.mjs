@@ -16,7 +16,8 @@
 
 import { readFileSync } from 'fs'
 import { join } from 'path'
-import admin from 'firebase-admin'
+import { cert, initializeApp } from 'firebase-admin/app'
+import { FieldValue, getFirestore } from 'firebase-admin/firestore'
 import { configureAdminEmulatorEnv } from './emulator-config.mjs'
 
 const projectRoot = process.cwd()
@@ -61,7 +62,7 @@ try {
   // Firebase Admin SDKの初期化
   if (useEmulator) {
     const { hosts } = configureAdminEmulatorEnv({ projectRoot })
-    admin.initializeApp({
+    initializeApp({
       projectId: 'oki-ferryguide'
     })
     console.log(`🔥 エミュレータに接続します (${hosts.firestore})`)
@@ -69,20 +70,20 @@ try {
     const serviceAccountPath = process.env.GOOGLE_APPLICATION_CREDENTIALS
     if (serviceAccountPath) {
       const serviceAccount = JSON.parse(readFileSync(serviceAccountPath, 'utf8'))
-      admin.initializeApp({
-        credential: admin.credential.cert(serviceAccount),
+      initializeApp({
+        credential: cert(serviceAccount),
         projectId: 'oki-ferryguide'
       })
       console.log('🔥 本番環境に接続します')
     } else {
-      admin.initializeApp({
+      initializeApp({
         projectId: 'oki-ferryguide'
       })
       console.log('🔥 デフォルト認証情報で接続します')
     }
   }
 
-  const db = admin.firestore()
+  const db = getFirestore()
   db.settings({ ignoreUndefinedProperties: true })
 
   // JSONファイルを読み込む
@@ -227,8 +228,8 @@ try {
               fares: {
                 seatClass: {}
               },
-              createdAt: admin.firestore.FieldValue.serverTimestamp(),
-              updatedAt: admin.firestore.FieldValue.serverTimestamp()
+              createdAt: FieldValue.serverTimestamp(),
+              updatedAt: FieldValue.serverTimestamp()
             }
             fareRecords.push(existingRecord)
           }
@@ -340,8 +341,8 @@ try {
               fares: {
                 vehicle: {}
               },
-              createdAt: admin.firestore.FieldValue.serverTimestamp(),
-              updatedAt: admin.firestore.FieldValue.serverTimestamp()
+              createdAt: FieldValue.serverTimestamp(),
+              updatedAt: FieldValue.serverTimestamp()
             }
             fareRecords.push(existingRecord)
           }

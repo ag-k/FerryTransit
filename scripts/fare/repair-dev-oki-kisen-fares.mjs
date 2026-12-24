@@ -4,7 +4,9 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import admin from 'firebase-admin'
+import { applicationDefault, cert, initializeApp } from 'firebase-admin/app'
+import { getFirestore } from 'firebase-admin/firestore'
+import { getStorage } from 'firebase-admin/storage'
 import { GoogleAuth } from 'google-auth-library'
 
 const PROJECT_ID = 'oki-ferryguide-dev'
@@ -155,17 +157,17 @@ const toFirestoreValue = (value) => {
 const toFirestoreFields = data =>
   Object.fromEntries(Object.entries(data).map(([key, value]) => [key, toFirestoreValue(value)]))
 
-admin.initializeApp({
+initializeApp({
   credential: serviceAccount
-    ? admin.credential.cert(serviceAccount)
-    : admin.credential.applicationDefault(),
+    ? cert(serviceAccount)
+    : applicationDefault(),
   projectId: PROJECT_ID,
   storageBucket: STORAGE_BUCKET
 })
 
-const db = admin.firestore()
+const db = getFirestore()
 db.settings({ ignoreUndefinedProperties: true })
-const bucket = admin.storage().bucket()
+const bucket = getStorage().bucket()
 const publicFile = bucket.file(PUBLIC_OBJECT)
 
 const [fareSnapshot, versionSnapshot, publicDownload] = await Promise.all([

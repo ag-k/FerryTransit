@@ -13,7 +13,8 @@
 
 import { readFileSync, writeFileSync } from 'fs'
 import { join } from 'path'
-import admin from 'firebase-admin'
+import { cert, initializeApp } from 'firebase-admin/app'
+import { Timestamp, getFirestore } from 'firebase-admin/firestore'
 import { configureAdminEmulatorEnv } from './emulator-config.mjs'
 
 const projectRoot = process.cwd()
@@ -99,7 +100,7 @@ function normalizeData(data) {
     return data
   }
 
-  if (data instanceof admin.firestore.Timestamp) {
+  if (data instanceof Timestamp) {
     return data.toDate().toISOString()
   }
 
@@ -423,29 +424,28 @@ async function main() {
     }
 
     const serviceAccount = JSON.parse(readFileSync(serviceAccountPath, 'utf8'))
-    admin.initializeApp({
-      credential: admin.credential.cert(serviceAccount),
+    initializeApp({
+      credential: cert(serviceAccount),
       projectId: 'oki-ferryguide'
     })
-    prodDb = admin.firestore()
+    prodDb = getFirestore()
     console.log('✅ 本番環境に接続しました')
   } catch (error) {
     console.error('❌ 本番環境への接続に失敗しました:', error.message)
     process.exit(1)
   }
 
+  const productionData = await fetchAllCollections(prodDb, '本番')
+
   // エミュレータ環境の接続
   console.log('📡 エミュレータ環境に接続中...')
   let emulatorDb
   try {
-    // 本番の初期化をクリア
-    admin.apps.forEach(app => app.delete())
-
     configureAdminEmulatorEnv({ projectRoot })
-    admin.initializeApp({
+    const emulatorApp = initializeApp({
       projectId: 'oki-ferryguide'
-    })
-    emulatorDb = admin.firestore()
+    }, 'emulator')
+    emulatorDb = getFirestore(emulatorApp)
     console.log('✅ エミュレータ環境に接続しました')
   } catch (error) {
     console.error('❌ エミュレータ環境への接続に失敗しました:', error.message)
@@ -454,10 +454,7 @@ async function main() {
   }
 
   // データ取得
-  const [productionData, emulatorData] = await Promise.all([
-    fetchAllCollections(prodDb, '本番'),
-    fetchAllCollections(emulatorDb, 'エミュレータ')
-  ])
+  const emulatorData = await fetchAllCollections(emulatorDb, 'エミュレータ')
 
   // 比較
   const comparison = compareData(productionData, emulatorData)

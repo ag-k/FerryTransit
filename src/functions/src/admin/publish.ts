@@ -1,6 +1,8 @@
 /* eslint-disable no-console */
 import { onCall, HttpsError } from 'firebase-functions/v2/https'
-import * as admin from 'firebase-admin'
+import { getAuth } from 'firebase-admin/auth'
+import { FieldValue, getFirestore } from 'firebase-admin/firestore'
+import { getStorage } from 'firebase-admin/storage'
 import {
   ROUTE_METADATA,
   normalizeRouteId,
@@ -106,7 +108,7 @@ export const publishData = onCall(
   }
 
   // 管理者権限の確認
-  const callerToken = await admin.auth().getUser(request.auth.uid)
+  const callerToken = await getAuth().getUser(request.auth.uid)
   if (!callerToken.customClaims?.admin && !callerToken.customClaims?.superAdmin) {
     throw new HttpsError('permission-denied', 'Admin access required')
   }
@@ -143,7 +145,7 @@ export const publishData = onCall(
     }
 
     // Storageへアップロード
-    const bucket = admin.storage().bucket()
+    const bucket = getStorage().bucket()
     const file = bucket.file(`data/${fileName}`)
     
     await file.save(JSON.stringify(publishData, null, 2), {
@@ -163,9 +165,9 @@ export const publishData = onCall(
     const publicUrl = `https://storage.googleapis.com/${bucket.name}/data/${fileName}`
 
     // 公開履歴を保存
-    await admin.firestore().collection('publishHistory').add({
+    await getFirestore().collection('publishHistory').add({
       type: dataType,
-      publishedAt: admin.firestore.FieldValue.serverTimestamp(),
+      publishedAt: FieldValue.serverTimestamp(),
       publishedBy: request.auth.uid,
       publishedByEmail: callerToken.email,
       url: publicUrl,
@@ -174,13 +176,13 @@ export const publishData = onCall(
     })
 
     // 管理操作ログの記録
-    await admin.firestore().collection('adminLogs').add({
+    await getFirestore().collection('adminLogs').add({
       action: 'publish',
       target: dataType,
       targetId: fileName,
       adminId: request.auth.uid,
       adminEmail: callerToken.email,
-      timestamp: admin.firestore.FieldValue.serverTimestamp(),
+      timestamp: FieldValue.serverTimestamp(),
       details: { url: publicUrl }
     })
 
@@ -209,7 +211,7 @@ export const rollbackData = onCall(
   }
 
   // 管理者権限の確認
-  const callerToken = await admin.auth().getUser(request.auth.uid)
+  const callerToken = await getAuth().getUser(request.auth.uid)
   if (!callerToken.customClaims?.admin && !callerToken.customClaims?.superAdmin) {
     throw new HttpsError('permission-denied', 'Admin access required')
   }
@@ -222,7 +224,7 @@ export const rollbackData = onCall(
 
   try {
     // 履歴データを取得
-    const historyDoc = await admin.firestore()
+    const historyDoc = await getFirestore()
       .collection('publishHistory')
       .doc(historyId)
       .get()
@@ -241,7 +243,7 @@ export const rollbackData = onCall(
     }
     
     // バックアップからデータを復元
-    const bucket = admin.storage().bucket()
+    const bucket = getStorage().bucket()
     const backupFile = bucket.file(`backups/${history.type}_${historyId}.json`)
     
     const [exists] = await backupFile.exists()
@@ -273,13 +275,13 @@ export const rollbackData = onCall(
     await file.makePublic()
 
     // 管理操作ログの記録
-    await admin.firestore().collection('adminLogs').add({
+    await getFirestore().collection('adminLogs').add({
       action: 'rollback',
       target: history.type,
       targetId: historyId,
       adminId: request.auth.uid,
       adminEmail: callerToken.email,
-      timestamp: admin.firestore.FieldValue.serverTimestamp(),
+      timestamp: FieldValue.serverTimestamp(),
       details: {
         originalPublishedAt: history.publishedAt
       }
@@ -299,9 +301,9 @@ export const rollbackData = onCall(
 // ヘルパー関数
 async function prepareFareData() {
   const [faresSnapshot, versionsSnapshot, discountsSnapshot] = await Promise.all([
-    admin.firestore().collection('fares').get(),
-    admin.firestore().collection('fareVersions').get(),
-    admin.firestore().collection('discounts').where('active', '==', true).get()
+    getFirestore().collection('fares').get(),
+    getFirestore().collection('fareVersions').get(),
+    getFirestore().collection('discounts').where('active', '==', true).get()
   ])
 
   const parseTimestamp = (value: TimestampLike): number => {
@@ -485,7 +487,7 @@ async function prepareFareData() {
   let innerIslandVehicleFare: Record<string, number> | null = null
   
   try {
-    const innerIslandFareDoc = await admin.firestore()
+    const innerIslandFareDoc = await getFirestore()
       .collection('innerIslandFares')
       .doc('default')
       .get()
@@ -524,6 +526,6 @@ async function prepareFareData() {
 }
 
 async function prepareHolidayData() {
-  const snapshot = await admin.firestore().collection('holidays').get()
+  const snapshot = await getFirestore().collection('holidays').get()
   return snapshot.docs.map(doc => doc.data())
 }

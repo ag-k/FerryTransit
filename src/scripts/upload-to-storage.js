@@ -11,7 +11,8 @@
 
 import fs from 'node:fs'
 import path from 'node:path'
-import admin from 'firebase-admin'
+import { cert, initializeApp } from 'firebase-admin/app'
+import { getStorage } from 'firebase-admin/storage'
 
 // Firebase Admin SDK の初期化
 // サービスアカウントキーが必要な場合は、環境変数で指定
@@ -20,18 +21,18 @@ const storageBucketName = process.env.FIREBASE_STORAGE_BUCKET || 'oki-ferryguide
 if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
   const serviceAccountPath = path.resolve(process.env.GOOGLE_APPLICATION_CREDENTIALS)
   const serviceAccount = JSON.parse(fs.readFileSync(serviceAccountPath, 'utf8'))
-  admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount),
+  initializeApp({
+    credential: cert(serviceAccount),
     storageBucket: storageBucketName
   })
 } else {
   // デフォルトの認証情報を使用（Firebase エミュレータや GCP 環境で動作）
-  admin.initializeApp({
+  initializeApp({
     storageBucket: storageBucketName
   })
 }
 
-const bucket = admin.storage().bucket()
+const bucket = getStorage().bucket()
 
 // アップロードするファイルの設定
 const filesToUpload = [

@@ -74,7 +74,7 @@ import { useUIStore } from '@/stores/ui'
 const uiStore = useUIStore()
 
 const theme = computed(() => uiStore.theme)
-const isDark = computed(() => uiStore.isDark)
+const isDark = computed(() => uiStore.currentTheme === 'dark')
 const htmlHasDarkClass = ref(false)
 
 const checkHtmlClass = () => {
