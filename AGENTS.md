@@ -49,6 +49,18 @@ npm run build-prod
 - Functions を変更した場合は `npm --prefix src/functions ci` と `npm --prefix src/functions run build` も成功させ、Firebase Emulator で対象フローを確認する。
 - 警告を無条件に無視しない。新規警告、非推奨 API、404、ブラウザコンソールエラー、未処理 Promise rejection は原因を確認し、リリース可否を記録する。
 
+### Web本番の反映順序
+1. 対象差分だけをコミットし、作業ブランチを `origin` にプッシュする。既存の未コミット変更は含めない。
+2. 対象差分を `master` に取り込み、リモートの `origin/master` に反映されたことを確認する。ローカルの `master` だけでは完了としない。
+3. リモートの `master` 上のリリース SHA を固定し、その SHA から作った本番成果物で必須QAと承認を揃えてから Firebase Hosting に反映する。プッシュ・統合・SHA確認のいずれかが未完了なら、Web本番へは反映しない。検証済みの SHA から変わった場合は、必須QAをやり直す。
+4. 公開 URL で動作を確認し、リリース SHA と Hosting リリースIDを記録する。Webのみの依頼では、Functions・Storage・iOS/Android は変更しない。
+
+### ストア審査と一般公開（iOS / Android）
+
+- 隠岐航路案内の通常ストアリリースでは、審査提出と審査通過後の自動公開を1つの作業として扱う。提出前に、前項のQAとリリース承認、対象の版・ビルド番号、更新内容を確認する。
+- iOS は審査通過後に自動公開を選択する。Google Play は対象の製品版変更だけを審査へ送り、「管理対象の公開」がオフで審査通過後に自動公開されることを確認する。無関係な保留変更は送信せず、影響が不明な公開設定は変更しない。TestFlight・内部テストから自動で製品版へは昇格しない。
+- 審査中と公開済みを区別し、ストアで公開バージョンを確認してから公開完了を記録する。審査却下・公開停止条件・本人の個別指示がある場合は自動進行より優先する。
+
 ### Web版QA
 - `npm run build-prod` で生成した `.output/public` を Firebase Hosting Emulator またはプレビュー環境で配信し、その URL で確認する。SPA の直リンクと再読み込みが `firebase.json` の rewrite により成功することも確認する。
 - 対象ブラウザは少なくとも最新の Chrome、Safari、Firefox、Edge。モバイル Safari/Chrome、狭幅スマートフォン、タブレット、デスクトップ幅で横スクロール、重なり、文字切れがないことを確認する。
@@ -60,7 +72,7 @@ npm run build-prod
 ### iOS / Android アプリ版QA
 - `npm run cap:ios:build` / `npm run cap:android:build` は、本番 Web アセットの生成と各ネイティブプロジェクトへの `cap sync` までであり、ストア提出物の完成ではない。その後に Xcode の Release Archive と Android の `./android/gradlew -p android bundleRelease` を成功させる。
 - 最終判定は IDE の Debug 実行ではなく、同じ Release Archive/AAB を TestFlight と Google Play 内部テストへ配布し、そこからインストールした実機で行う。ストア署名、アプリ名、アイコン、バージョン、ビルド番号、プライバシー情報、スクリーンショット、リリースノートも確認する。
-- 端末は iOS/Android とも最新 OS を含め、可能ならサポート下限（iOS 15 / Android API 23）付近の OS、画面の小さい端末と大きい端末を含める。iPad/タブレットを配布対象にする場合はそのレイアウトも確認する。
+- 端末は iOS/Android とも最新 OS を含め、可能ならサポート下限（iOS 15 / Android API 24）付近の OS、画面の小さい端末と大きい端末を含める。iPad/タブレットを配布対象にする場合はそのレイアウトも確認する。
 - 共通の公開画面QAに加え、初回/再起動/バックグラウンド復帰、スプラッシュ、ステータスバー、セーフエリア、下部ナビゲーション、縦横回転、ソフトウェアキーボード、外部リンクを確認する。
 - Android は物理戻るボタン/ジェスチャーで、履歴がある場合は前画面へ、ルート画面では意図どおり終了することを確認する。iOS はスワイプバック、ステータスバー文字色、ノッチ/Dynamic Island 周辺を確認する。
 - iOS は `ferrytransit://` のコールド/ウォーム起動を確認し、Android も deep link を配布対象にする場合は対応する intent で確認する。両 OS で通信切断→復帰、キャッシュ利用、機内モード、日付変更を確認する。設定・お気に入り・履歴が再起動後も保持され、更新インストールでは保持、削除後の再インストールでは期待どおり初期化されることを確認する。
