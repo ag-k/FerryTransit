@@ -2,6 +2,7 @@
 import { onCall, HttpsError } from 'firebase-functions/v2/https'
 import { getAuth } from 'firebase-admin/auth'
 import { FieldValue, getFirestore } from 'firebase-admin/firestore'
+import { isDeepStrictEqual } from 'node:util'
 import { adminServiceAccountJson } from '../secrets'
 import { ensureAdminApp } from '../utils/adminApp'
 
@@ -19,41 +20,61 @@ export const setAdminClaim = onCall(
 
   // スーパー管理者権限の確認
   const callerToken = await getAuth().getUser(request.auth.uid)
-  if (!callerToken.customClaims?.superAdmin) {
+  if (callerToken.customClaims?.superAdmin !== true) {
     throw new HttpsError('permission-denied', 'Super admin access required')
   }
 
-  const { uid, admin: isAdmin, superAdmin: isSuperAdmin } = request.data
-
-  if (!uid) {
-    throw new HttpsError('invalid-argument', 'User ID is required')
+  const data = request.data
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    throw new HttpsError('invalid-argument', 'User ID and both permission flags are required')
+  }
+  const { uid, admin: isAdmin, superAdmin: isSuperAdmin } = data
+  if (typeof uid !== 'string' || !uid.trim() || uid.length > 128 ||
+      uid.includes('/') || uid === '.' || uid === '..' || /^__.*__$/.test(uid) ||
+      typeof isAdmin !== 'boolean' || typeof isSuperAdmin !== 'boolean') {
+    throw new HttpsError('invalid-argument', 'A valid user ID and both boolean permission flags are required')
   }
 
   try {
-    // カスタムクレームの設定
-    await getAuth().setCustomUserClaims(uid, {
-      admin: isAdmin || false,
-      superAdmin: isSuperAdmin || false
-    })
+    const auth = getAuth()
+    const previousClaims = (await auth.getUser(uid)).customClaims ?? null
+    const nextClaims = { ...previousClaims, admin: isAdmin, superAdmin: isSuperAdmin }
+    const db = getFirestore()
+    const batch = db.batch()
 
-    // Firestoreにも記録
-    await getFirestore().collection('users').doc(uid).set({
-      admin: isAdmin || false,
-      superAdmin: isSuperAdmin || false,
+    batch.set(db.collection('users').doc(uid), {
+      admin: isAdmin,
+      superAdmin: isSuperAdmin,
       updatedAt: FieldValue.serverTimestamp(),
       updatedBy: request.auth.uid
     }, { merge: true })
-
-    // 管理操作ログの記録
-    await getFirestore().collection('adminLogs').add({
+    batch.set(db.collection('adminLogs').doc(), {
       action: 'setAdminClaim',
       target: 'users',
       targetId: uid,
       adminId: request.auth.uid,
-      adminEmail: callerToken.email,
+      adminEmail: callerToken.email ?? null,
       timestamp: FieldValue.serverTimestamp(),
       details: { admin: isAdmin, superAdmin: isSuperAdmin }
     })
+
+    await auth.setCustomUserClaims(uid, nextClaims)
+    try {
+      await batch.commit()
+    } catch (error) {
+      // Check for a later permission change before attempting best-effort compensation.
+      try {
+        const currentClaims = (await auth.getUser(uid)).customClaims ?? null
+        if (isDeepStrictEqual(currentClaims, nextClaims)) {
+          await auth.setCustomUserClaims(uid, previousClaims)
+        } else {
+          console.error('Permission rollback skipped because claims changed:', uid)
+        }
+      } catch (rollbackError) {
+        console.error('Failed to roll back admin claim:', uid, rollbackError)
+      }
+      throw error
+    }
 
     return { success: true, uid }
   } catch (error) {
