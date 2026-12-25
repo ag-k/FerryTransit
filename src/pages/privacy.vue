@@ -96,7 +96,8 @@ const jaPolicy: PolicyContent = {
       bullets: [
         '本アプリの利用状況（閲覧ページ、検索条件（出発地・到着地・検索日時）などの統計情報）',
         '端末情報・通信情報（IPアドレス、ブラウザ/OS情報、Cookie等の識別子）',
-        '利用者が端末内に保存する情報（設定、お気に入り、検索履歴、時刻表/お知らせキャッシュ）'
+        '利用者が端末内に保存する情報（設定、お気に入り、検索履歴、時刻表/お知らせキャッシュ）',
+        '運航状況の通知を有効にした場合、通知の配信に使うアプリの識別子と購読先をFirebase Cloud Messagingが管理します。購読先はアプリの設定から変更できます。'
       ]
     },
     {
@@ -115,7 +116,7 @@ const jaPolicy: PolicyContent = {
         '本アプリでは、以下の外部サービスを利用しています。これらのサービス提供者が、各社のプライバシーポリシーに基づいて情報を取り扱う場合があります。'
       ],
       bullets: [
-        'Google Firebase（Firestore / Storage / Cloud Functions。モバイルアプリではFirebase Analyticsを使用しません）',
+        'Google Firebase（Firestore / Storage / Cloud Functions / Cloud Messaging。モバイルアプリではFirebase Analyticsを使用しません）',
         'Google Maps Platform',
         'OpenStreetMap（地図タイル）'
       ]
@@ -196,7 +197,8 @@ const enPolicy: PolicyContent = {
       bullets: [
         'App usage information (such as viewed pages and search conditions including departure port, destination port, and search date/time)',
         'Device and communication information (such as IP address, browser/OS information, and identifiers including cookies)',
-        'Information stored locally on your device (settings, favorites, search history, timetable/news cache)'
+        'Information stored locally on your device (settings, favorites, search history, timetable/news cache)',
+        'When you enable service status alerts, Firebase Cloud Messaging manages an app identifier and subscriptions to deliver them. You can change your subscriptions in the app settings.'
       ]
     },
     {
@@ -215,7 +217,7 @@ const enPolicy: PolicyContent = {
         'The App uses the following third-party services. These providers may process information in accordance with their own privacy policies.'
       ],
       bullets: [
-        'Google Firebase (Firestore / Storage / Cloud Functions; Firebase Analytics is not used in the mobile app)',
+        'Google Firebase (Firestore / Storage / Cloud Functions / Cloud Messaging; Firebase Analytics is not used in the mobile app)',
         'Google Maps Platform',
         'OpenStreetMap (map tiles)'
       ]

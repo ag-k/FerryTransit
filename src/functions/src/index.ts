@@ -1,6 +1,7 @@
 import { getTimetable } from "./timetable";
 import { ensureAdminApp } from "./utils/adminApp";
 export { trackAnalytics } from "./analytics";
+export { notifyServiceStatusChanges } from "./serviceStatus/notify";
 
 // Initialize Firebase Admin (lazy / Secret Manager対応)
 ensureAdminApp();

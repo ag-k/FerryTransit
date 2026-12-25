@@ -1,5 +1,6 @@
 import UIKit
 import Capacitor
+import UserNotifications
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
@@ -12,6 +13,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         self.window = window
         window.makeKeyAndVisible()
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: options)
+
+        if options.notificationResponse?.notification.request.content.userInfo["type"] as? String == "service-status",
+           let url = URL(string: "ferrytransit://app/status") {
+            let application = UIApplication.shared
+            _ = ApplicationDelegateProxy.shared.application(application, open: url, options: [:])
+            (application.delegate as? AppDelegate)?.navigateToDeepLinkIfNeeded(url)
+        }
     }
 
     func scene(_ scene: UIScene, openURLContexts contexts: Set<UIOpenURLContext>) {

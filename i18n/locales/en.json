@@ -484,6 +484,13 @@
     "clearConfirm": "Delete",
     "systemSettings": "System Settings",
     "notifications": "Notifications",
+    "serviceStatusPush": {
+      "title": "Service status notifications",
+      "description": "Get alerts about cancellations, service changes, and the return to normal service.",
+      "okiKisen": "Oki Kisen",
+      "permissionDenied": "Allow notifications for this app in your device settings to receive alerts.",
+      "syncFailed": "Notification settings could not sync. Check your connection and try again."
+    },
     "notificationSound": "Notification Sound",
     "notificationSoundDesc": "Play sound for notifications",
     "notificationVibration": "Vibration",

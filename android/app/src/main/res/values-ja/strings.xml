@@ -4,4 +4,5 @@
     <string name="title_activity_main">隠岐航路案内</string>
     <string name="package_name">com.naturebotlab.ferrytransit</string>
     <string name="custom_url_scheme">com.naturebotlab.ferrytransit</string>
+    <string name="service_status_channel_name">運航状況</string>
 </resources>

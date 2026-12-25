@@ -14,4 +14,10 @@ describe('mobile app privacy policy', () => {
     expect(source).toContain('最終改定日: 2026年7月22日')
     expect(source).toContain('Last Updated: July 22, 2026')
   })
+
+  it('discloses the use of Firebase Cloud Messaging for opt-in alerts in both languages', () => {
+    expect(source).toContain('運航状況の通知を有効にした場合')
+    expect(source).toContain('When you enable service status alerts')
+    expect(source.match(/Firebase Cloud Messaging/g)).toHaveLength(2)
+  })
 })

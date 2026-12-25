@@ -4,4 +4,6 @@
     <string name="title_activity_main">FerryTransit</string>
     <string name="package_name">com.naturebotlab.ferrytransit</string>
     <string name="custom_url_scheme">com.naturebotlab.ferrytransit</string>
+    <string name="service_status_channel_id" translatable="false">service-status</string>
+    <string name="service_status_channel_name">Service status</string>
 </resources>
