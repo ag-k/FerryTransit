@@ -348,7 +348,8 @@ const getStatusSeverity = (): 'danger' | 'warning' | 'info' | 'default' => {
 const getFerrySeverity = (state?: string | null): 'danger' | 'warning' | 'info' | 'default' => {
   if (!state) return 'default'
   const normalized = state.trim().toLowerCase()
-  if (normalized.includes('欠航') || normalized.includes('休航') || normalized.includes('cancel')) return 'danger'
+  if (normalized.includes('欠航') || normalized.includes('cancel')) return 'danger'
+  if (normalized.includes('休航') || normalized === 'suspended') return 'default'
   if (normalized.includes('条件') || normalized.includes('conditional') || normalized.includes('変更')) return 'warning'
   if (normalized.includes('定期') || normalized.includes('通常') || normalized.includes('平常') || normalized.includes('normal') || normalized.includes('operation')) return 'info'
   return 'warning'
@@ -384,6 +385,9 @@ const getOperationBadgeClass = (state?: string | null) => {
   }
   if (normalized.includes('欠航') || normalized.includes('cancel')) {
     return 'bg-red-50 text-red-700 ring-red-200 dark:bg-red-900/30 dark:text-red-200 dark:ring-red-800'
+  }
+  if (normalized.includes('休航') || normalized === 'suspended') {
+    return 'bg-slate-50 text-slate-700 ring-slate-200 dark:bg-slate-800/50 dark:text-slate-200 dark:ring-slate-700'
   }
   return 'bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-900/30 dark:text-amber-200 dark:ring-amber-800'
 }

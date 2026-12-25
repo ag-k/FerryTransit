@@ -213,7 +213,7 @@
   "定期運航": "in Operation",
   "欠航": "Canceled",
   "運航に変更あり": "Changed",
-  "休航": "Canceled",
+  "休航": "Suspended",
   "OFFLINE_TIMETABLE_ERROR": "Failed to get timetable. It may not be the latest information because the timetable data that was last acquired is displayed.",
   "LOAD_TIMETABLE_ERROR": "Failed to get timetable. Please check the network connection status.",
   "LOAD_STATUS_ERROR": "Unable to retrieve service status. The timetable may not reflect the latest operating conditions.",

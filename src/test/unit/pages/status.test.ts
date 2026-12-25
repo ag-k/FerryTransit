@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { ref } from 'vue'
 import StatusPage from '@/pages/status.vue'
+import english from '../../../../i18n/locales/en.json'
 
 const mockStore: any = {
   shipStatus: {},
@@ -22,7 +23,7 @@ const mockTranslations: Record<string, string> = {
   定期運航: 'in Operation',
   欠航: 'Canceled',
   運航に変更あり: 'Changed',
-  休航: 'Suspended'
+  休航: english['休航']
 }
 
 vi.mock('@/stores/ferry', () => ({
@@ -254,6 +255,38 @@ describe('StatusPage', () => {
     await flushPromises()
 
     expect(wrapper.find('a[href*="translate.google.com"]').exists()).toBe(false)
+  })
+
+  it.each([
+    ['ja', '休航', '休航'],
+    ['en', '休航', 'Suspended'],
+    ['en', 'Suspended', 'Suspended']
+  ])('レインボージェットの休航を欠航の色で表示しない (%s, %s)', async (locale, state, label) => {
+    mockLocale.value = locale
+    mockStore.shipStatus.ferry = { ferryState: '定期運航', fastFerryState: state }
+
+    const wrapper = mountStatusPage()
+    await flushPromises()
+
+    const header = wrapper.get('h3').element.parentElement
+    expect(header?.classList.contains('from-blue-700')).toBe(true)
+    expect(header?.parentElement?.classList.contains('border-blue-200/70')).toBe(true)
+    const badge = wrapper.findAll('span').find(span => span.text() === label)
+    expect(badge?.classes()).toContain('text-slate-700')
+  })
+
+  it.each([
+    ['欠航', '休航'],
+    ['定期運航', '1便目欠航']
+  ])('隠岐汽船の欠航時は枠と見出しを赤くする (%s, %s)', async (ferryState, fastFerryState) => {
+    mockStore.shipStatus.ferry = { ferryState, fastFerryState }
+
+    const wrapper = mountStatusPage()
+    await flushPromises()
+
+    const header = wrapper.get('h3').element.parentElement
+    expect(header?.classList.contains('from-red-600')).toBe(true)
+    expect(header?.parentElement?.classList.contains('border-red-200')).toBe(true)
   })
 
   it('英語ロケールではフェリーバッジの既知ステータスのみ翻訳し、未知ステータスは原文表示する', async () => {

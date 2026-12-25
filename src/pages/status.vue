@@ -594,7 +594,8 @@ const getFerrySeverity = (state?: string | null): number => {
   if (!state) return 0
   const normalized = state.trim().toLowerCase()
   if (!normalized) return 0
-  if (normalized.includes('欠航') || normalized.includes('休航') || normalized.includes('cancel')) return 3
+  if (normalized.includes('欠航') || normalized.includes('cancel')) return 3
+  if (normalized.includes('休航') || normalized === 'suspended') return 0
   if (normalized.includes('条件') || normalized.includes('conditional') || normalized.includes('変更')) return 2
   if (normalized.includes('定期') || normalized.includes('通常') || normalized.includes('平常') || normalized.includes('normal') || normalized.includes('operation')) return 1
   return 2
@@ -654,7 +655,10 @@ const getOperationBadgeClass = (state: string) => {
   if (['通常運航', '平常運航', '定期運航'].includes(normalized)) {
     return 'bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-200 dark:ring-emerald-800'
   }
-  if (normalized === '欠航' || normalized === '休航') {
+  if (normalized.includes('休航') || normalized.toLowerCase() === 'suspended') {
+    return 'bg-slate-50 text-slate-700 ring-slate-200 dark:bg-slate-800/50 dark:text-slate-200 dark:ring-slate-700'
+  }
+  if (normalized === '欠航') {
     return 'bg-red-50 text-red-700 ring-red-200 dark:bg-red-900/30 dark:text-red-200 dark:ring-red-800'
   }
   if (normalized === '条件付き運航' || normalized === '運航に変更あり') {
@@ -665,7 +669,7 @@ const getOperationBadgeClass = (state: string) => {
   if (normalized === 'Normal Operation' || normalized === 'Normal Service' || normalized === 'in Operation') {
     return 'bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-200 dark:ring-emerald-800'
   }
-  if (normalized === 'Cancelled' || normalized === 'Canceled' || normalized === 'Suspended') {
+  if (normalized === 'Cancelled' || normalized === 'Canceled') {
     return 'bg-red-50 text-red-700 ring-red-200 dark:bg-red-900/30 dark:text-red-200 dark:ring-red-800'
   }
   if (normalized === 'Conditional Operation' || normalized === 'Changed') {
