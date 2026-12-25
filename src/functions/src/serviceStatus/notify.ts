@@ -74,6 +74,7 @@ export const notifyServiceStatusChanges = onSchedule({
   schedule: 'every 5 minutes',
   timeZone: 'Asia/Tokyo',
   region: 'asia-northeast1',
+  serviceAccount: 'ferry-status-notify@',
   maxInstances: 1,
   concurrency: 1,
   timeoutSeconds: 60

@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { notifyServiceStatusChanges } from '../src/serviceStatus/notify'
 
-const { send, records } = vi.hoisted(() => ({
+const { send, records, scheduleOptions } = vi.hoisted(() => ({
   send: vi.fn(),
-  records: new Map<string, unknown>()
+  records: new Map<string, unknown>(),
+  scheduleOptions: vi.fn()
 }))
 
 vi.mock('firebase-admin/firestore', () => {
@@ -26,7 +27,10 @@ vi.mock('firebase-admin/firestore', () => {
 vi.mock('firebase-admin/messaging', () => ({ getMessaging: () => ({ send }) }))
 vi.mock('firebase-functions/params', () => ({ defineString: () => ({ value: () => 'https://status.example/api' }) }))
 vi.mock('firebase-functions/v2/scheduler', () => ({
-  onSchedule: (_options: unknown, run: unknown) => ({ run })
+  onSchedule: (options: unknown, run: unknown) => {
+    scheduleOptions(options)
+    return { run }
+  }
 }))
 vi.mock('firebase-functions/logger', () => ({ error: vi.fn() }))
 vi.mock('../src/utils/adminApp', () => ({ ensureAdminApp: vi.fn() }))
@@ -51,6 +55,13 @@ describe('運航状況の配信ジョブ', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
     vi.unstubAllEnvs()
+  })
+
+  it('通知専用サービスアカウントで実行する', () => {
+    expect(scheduleOptions).toHaveBeenCalledWith(expect.objectContaining({
+      serviceAccount: 'ferry-status-notify@',
+      schedule: 'every 5 minutes'
+    }))
   })
 
   it('変化のあったグループだけに日英で送信し、継続する通常運航では送信しない', async () => {
