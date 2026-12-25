@@ -10,6 +10,7 @@ import { getServiceStatusTopic, serviceStatusChannel, serviceStatusGroups, servi
 import type { ServiceStatusGroup, ServiceStatusLanguage } from './topics'
 
 const shipStatusApi = defineString('FERRY_SHIP_STATUS_API', { default: 'https://ship.nkk-oki.com/api' })
+const notifierAccount = defineString('FERRY_STATUS_NOTIFIER_SERVICE_ACCOUNT')
 const maxNotificationAgeMs = 30 * 60 * 1000
 
 interface PendingNotification {
@@ -74,7 +75,7 @@ export const notifyServiceStatusChanges = onSchedule({
   schedule: 'every 5 minutes',
   timeZone: 'Asia/Tokyo',
   region: 'asia-northeast1',
-  serviceAccount: 'ferry-status-notify@',
+  serviceAccount: notifierAccount,
   maxInstances: 1,
   concurrency: 1,
   timeoutSeconds: 60
