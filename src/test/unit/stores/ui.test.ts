@@ -31,6 +31,7 @@ describe('UI Store', () => {
       store.initializeTheme()
 
       expect(store.theme).toBe('dark')
+      expect(store.currentTheme).toBe('dark')
       expect(document.documentElement.classList.contains('dark')).toBe(true)
     })
 

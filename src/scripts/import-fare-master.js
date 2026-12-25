@@ -26,7 +26,8 @@
 
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import admin from 'firebase-admin'
+import { cert, getApp, initializeApp } from 'firebase-admin/app'
+import { FieldValue, getFirestore } from 'firebase-admin/firestore'
 
 const rawArgs = process.argv.slice(2)
 const hasFlag = (flag) => rawArgs.includes(flag)
@@ -60,20 +61,20 @@ const storageBucketName = process.env.FIREBASE_STORAGE_BUCKET || 'oki-ferryguide
 if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
   const credentialPath = path.resolve(process.env.GOOGLE_APPLICATION_CREDENTIALS)
   const serviceAccount = JSON.parse(await fs.readFile(credentialPath, 'utf8'))
-  admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount),
+  initializeApp({
+    credential: cert(serviceAccount),
     storageBucket: storageBucketName
   })
 } else {
-  admin.initializeApp({
+  initializeApp({
     storageBucket: storageBucketName
   })
 }
 
-admin.firestore().settings({ ignoreUndefinedProperties: true })
+getFirestore().settings({ ignoreUndefinedProperties: true })
 
-const db = admin.firestore()
-const timestamp = admin.firestore.FieldValue.serverTimestamp()
+const db = getFirestore()
+const timestamp = FieldValue.serverTimestamp()
 
 const FERRY_CATEGORY_DEFINITIONS = [
   {
@@ -354,7 +355,7 @@ const logSection = (title) => {
 const main = async () => {
   console.log('🚀 Firestore 初期データ投入ツール (fare-master.json)')
   console.log(`    実行モード: ${shouldExecute ? '書き込みモード' : 'ドライラン'}`)
-  console.log(`    プロジェクトID: ${admin.app().options.projectId || '(default)'}`)
+  console.log(`    プロジェクトID: ${getApp().options.projectId || '(default)'}`)
 
   const fareMaster = await loadFareMaster()
 

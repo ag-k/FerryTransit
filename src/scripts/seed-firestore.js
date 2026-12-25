@@ -1,9 +1,10 @@
 /* eslint-disable no-console */
-import admin from 'firebase-admin'
+import { initializeApp } from 'firebase-admin/app'
+import { FieldValue, Timestamp, getFirestore } from 'firebase-admin/firestore'
 
 // Initialize Firebase Admin
-admin.initializeApp()
-const db = admin.firestore()
+initializeApp()
+const db = getFirestore()
 
 // Seed data
 const seedData = async () => {
@@ -23,8 +24,8 @@ const seedData = async () => {
     for (const port of ports) {
       const ref = await db.collection('ports').add({
         ...port,
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp()
+        createdAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp()
       })
       portRefs[port.code] = ref.id
       console.log(`Added port: ${port.code}`)
@@ -44,8 +45,8 @@ const seedData = async () => {
       const ref = await db.collection('ships').add({
         ...ship,
         isActive: true,
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp()
+        createdAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp()
       })
       shipRefs[ship.code] = ref.id
       console.log(`Added ship: ${ship.code}`)
@@ -77,8 +78,8 @@ const seedData = async () => {
         durationMinutes: route.durationMinutes,
         distanceKm: route.distanceKm,
         isActive: true,
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp()
+        createdAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp()
       })
       routeRefs.push({ id: ref.id, ...route })
       console.log(`Added route: ${route.fromPort} -> ${route.toPort}`)
@@ -98,7 +99,7 @@ const seedData = async () => {
         routeId: routeRefs[timetable.route].id,
         departureTime: timetable.departure,
         arrivalTime: timetable.arrival,
-        validFrom: admin.firestore.Timestamp.fromDate(new Date('2025-01-01')),
+        validFrom: Timestamp.fromDate(new Date('2025-01-01')),
         validUntil: null,
         dayOfWeek: [0, 1, 2, 3, 4, 5, 6], // All days
         isSpecialSchedule: false,
@@ -106,8 +107,8 @@ const seedData = async () => {
         excludedDates: [],
         notesJa: '',
         notesEn: '',
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp()
+        createdAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp()
       })
       console.log(`Added timetable: ${routeRefs[timetable.route].fromPort} -> ${routeRefs[timetable.route].toPort} at ${timetable.departure}`)
     }
@@ -124,7 +125,7 @@ const seedData = async () => {
     for (const holiday of holidays) {
       await db.collection('holidays').add({
         ...holiday,
-        createdAt: admin.firestore.FieldValue.serverTimestamp()
+        createdAt: FieldValue.serverTimestamp()
       })
       console.log(`Added holiday: ${holiday.date}`)
     }

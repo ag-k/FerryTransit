@@ -66,7 +66,8 @@ vi.mock('~/composables/useAdminAuth', () => ({
 }))
 
 vi.mock('@googlemaps/js-api-loader', () => ({
-  Loader: class { async load() { /* noop for tests */ } }
+  setOptions: vi.fn(),
+  importLibrary: vi.fn()
 }))
 
 vi.mock('#app', () => ({

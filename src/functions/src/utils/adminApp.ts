@@ -1,25 +1,26 @@
 /* eslint-disable no-console */
-import * as admin from 'firebase-admin'
+import { cert, getApps, initializeApp } from 'firebase-admin/app'
+import { getFirestore } from 'firebase-admin/firestore'
 
 let initialized = false
 
 export const ensureAdminApp = () => {
-  if (initialized || admin.apps.length > 0) return
+  if (initialized || getApps().length > 0) return
 
   const rawSecret = process.env.ADMIN_SERVICE_ACCOUNT_JSON
 
   if (rawSecret) {
     try {
       const serviceAccount = JSON.parse(rawSecret)
-      admin.initializeApp({
-        credential: admin.credential.cert(serviceAccount)
+      initializeApp({
+        credential: cert(serviceAccount)
       })
     } catch (error) {
       console.error('Failed to initialize Firebase Admin from Secret Manager:', error)
       throw error
     }
   } else {
-    admin.initializeApp()
+    initializeApp()
   }
 
   if (process.env.FUNCTIONS_EMULATOR === 'true') {
@@ -27,7 +28,7 @@ export const ensureAdminApp = () => {
       const firestoreEmulatorHost = process.env.FIRESTORE_EMULATOR_HOST ||
         `127.0.0.1:${process.env.NUXT_PUBLIC_FIRESTORE_EMULATOR_PORT || '8751'}`
       process.env.FIRESTORE_EMULATOR_HOST = firestoreEmulatorHost
-      admin.firestore().settings({
+      getFirestore().settings({
         host: firestoreEmulatorHost,
         ssl: false
       })

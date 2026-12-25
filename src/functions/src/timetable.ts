@@ -1,6 +1,7 @@
 /* eslint-disable no-console */
 import { onRequest, onCall, HttpsError } from 'firebase-functions/v2/https'
-import * as admin from 'firebase-admin'
+import { getFirestore } from 'firebase-admin/firestore'
+import { getStorage } from 'firebase-admin/storage'
 import cors from 'cors'
 import { adminServiceAccountJson } from './secrets'
 import { ensureAdminApp } from './utils/adminApp'
@@ -27,7 +28,7 @@ export const getTimetableFromStorage = onRequest(
       try {
         ensureAdminApp()
         // Firebase Storage からファイルを取得
-        const bucket = admin.storage().bucket()
+        const bucket = getStorage().bucket()
         const file = bucket.file('data/timetable.json')
         
         // ファイルの存在確認
@@ -72,7 +73,7 @@ export const getTimetable = onCall(
     }
     
     try {
-      const db = admin.firestore()
+      const db = getFirestore()
       const queryDate = new Date(date)
       const dayOfWeek = queryDate.getDay()
       

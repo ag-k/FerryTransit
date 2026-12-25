@@ -337,13 +337,14 @@ import {
   TransitionChild,
   TransitionRoot,
 } from '@headlessui/vue'
-import { Loader } from '@googlemaps/js-api-loader'
+import { importLibrary } from '@googlemaps/js-api-loader'
 import { getAuth } from 'firebase/auth'
 import { PORTS_DATA, ROUTES_DATA } from '~/data/ports'
 import type { RouteData, RoutesDataFile, RoutesMetadata } from '~/types/route'
 import { uploadJSON, getJSONData, getStorageDownloadURL } from '~/composables/useDataPublish'
 import { useAdminAuth } from '~/composables/useAdminAuth'
 import { getGoogleMapsLocaleOptions } from '~/utils/googleMapsLocale'
+import { configureGoogleMapsLoader } from '~/utils/googleMapsLoader'
 import { createLogger } from '~/utils/logger'
 import DataTable from '~/components/admin/DataTable.vue'
 import Card from '@/components/common/Card.vue'
@@ -651,17 +652,9 @@ const initGoogleMaps = async () => {
   }
 
   try {
-    const { language, region } = getGoogleMapsLocaleOptions(locale.value)
-    const loader = new Loader({
-      apiKey,
-      version: 'weekly',
-      libraries: ['routes'],
-      language,
-      region
-    })
-
-    await loader.load()
-    directionsService.value = new google.maps.DirectionsService()
+    configureGoogleMapsLoader(apiKey, locale.value)
+    const { DirectionsService } = await importLibrary('routes')
+    directionsService.value = new DirectionsService()
     addLog('success', 'Google Maps APIを初期化しました')
   } catch (error) {
     addLog('error', `Google Maps API初期化エラー: ${error}`)

@@ -36,13 +36,13 @@
 
 <script setup lang="ts">
 import { ref, watch, onMounted } from 'vue'
-import { Loader } from '@googlemaps/js-api-loader'
+import { importLibrary } from '@googlemaps/js-api-loader'
 import type { RouteData } from '~/types/route'
 import Alert from '@/components/common/Alert.vue'
 import Card from '@/components/common/Card.vue'
 import PrimaryButton from '@/components/common/PrimaryButton.vue'
 import SecondaryButton from '@/components/common/SecondaryButton.vue'
-import { getGoogleMapsLocaleOptions } from '~/utils/googleMapsLocale'
+import { configureGoogleMapsLoader } from '~/utils/googleMapsLoader'
 
 definePageMeta({ layout: 'default' })
 
@@ -67,10 +67,13 @@ const initMap = async () => {
   }
   if (!mapEl.value) return
   try {
-    const { language, region } = getGoogleMapsLocaleOptions(locale.value)
-    const loader = new Loader({ apiKey, version: 'weekly', language, region })
-    await loader.load()
-    map.value = new google.maps.Map(mapEl.value, {
+    configureGoogleMapsLoader(apiKey, locale.value)
+    const [{ Map }] = await Promise.all([
+      importLibrary('maps'),
+      importLibrary('marker'),
+      importLibrary('core')
+    ])
+    map.value = new Map(mapEl.value, {
       center: { lat: 36.0, lng: 133.2 },
       zoom: 7,
       mapTypeId: 'terrain',
