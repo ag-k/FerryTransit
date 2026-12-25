@@ -355,6 +355,7 @@ const { locale } = useI18n()
 
 definePageMeta({
   layout: 'admin',
+  middleware: 'admin'
 })
 
 const { $toast } = useNuxtApp()
