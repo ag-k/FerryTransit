@@ -84,7 +84,7 @@ describe('Admin Routes Page - 現在の航路詳細表示', () => {
     vi.stubGlobal('useNuxtApp', () => ({ $toast: mockToast }))
   })
 
-  it('現在の航路一覧が表示される', async () => {
+  it('管理者認証を要求し、現在の航路一覧を表示する', async () => {
     const wrapper = mount(RoutesAdminPage, {
       global: {
         stubs: {
@@ -93,6 +93,8 @@ describe('Admin Routes Page - 現在の航路詳細表示', () => {
         }
       }
     })
+
+    expect(definePageMeta).toHaveBeenCalledWith({ layout: 'admin', middleware: 'admin' })
 
     // onMounted の非同期ロードを待機
     await nextTick()
