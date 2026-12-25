@@ -200,6 +200,9 @@ export default defineNuxtConfig({
       googleMapsApiKey: process.env.NUXT_PUBLIC_GOOGLE_MAPS_API_KEY || "",
       features: {
         calendar: parseBooleanEnv(process.env.NUXT_PUBLIC_FEATURE_CALENDAR),
+        serviceStatusPush: isCapacitorBuild &&
+          Boolean(process.env.FERRYTRANSIT_NATIVE_PUSH_PROJECT_ID) &&
+          process.env.FERRYTRANSIT_NATIVE_PUSH_PROJECT_ID === process.env.NUXT_PUBLIC_FIREBASE_PROJECT_ID,
       },
       firebase: {
         apiKey: process.env.NUXT_PUBLIC_FIREBASE_API_KEY || "",

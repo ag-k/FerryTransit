@@ -1,5 +1,7 @@
 package com.naturebotlab.ferrytransit;
 
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.os.Build;
 import android.os.Bundle;
 
@@ -14,6 +16,14 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         applySystemBarStyle();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel channel = new NotificationChannel(
+                getString(R.string.service_status_channel_id),
+                getString(R.string.service_status_channel_name),
+                NotificationManager.IMPORTANCE_DEFAULT
+            );
+            getSystemService(NotificationManager.class).createNotificationChannel(channel);
+        }
     }
 
     @Override

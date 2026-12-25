@@ -483,6 +483,13 @@
     "clearConfirm": "削除する",
     "systemSettings": "システム設定",
     "notifications": "通知",
+    "serviceStatusPush": {
+      "title": "運航状況の通知",
+      "description": "欠航や運航変更、通常運航への復帰をお知らせします。",
+      "okiKisen": "隠岐汽船",
+      "permissionDenied": "通知を受け取るには、端末の設定でこのアプリの通知を許可してください。",
+      "syncFailed": "通知設定を同期できませんでした。通信状況を確認して再試行してください。"
+    },
     "notificationSound": "通知音",
     "notificationSoundDesc": "通知時に音を鳴らします",
     "notificationVibration": "バイブレーション",

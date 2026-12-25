@@ -51,6 +51,19 @@ describe('Capacitor build privacy configuration', () => {
 })
 
 describe('Capacitor 8 native configuration', () => {
+  it('sets the APNs signing environment and opts out of automatic FCM registration', () => {
+    const project = readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')
+    const entitlement = readFileSync('ios/App/App/App.entitlements', 'utf8')
+    const info = readFileSync('ios/App/App/Base.lproj/Info.plist', 'utf8')
+    const android = readFileSync('android/app/src/main/AndroidManifest.xml', 'utf8')
+
+    expect(project).toContain('FERRYTRANSIT_APS_ENVIRONMENT = development')
+    expect(project).toContain('FERRYTRANSIT_APS_ENVIRONMENT = production')
+    expect(entitlement).toContain('$(FERRYTRANSIT_APS_ENVIRONMENT)')
+    expect(info).toMatch(/<key>FirebaseMessagingAutoInitEnabled<\/key>\s*<false\/>/)
+    expect(android).toContain('android:name="firebase_messaging_auto_init_enabled" android:value="false"')
+  })
+
   it('supports Android API 24 and targets Android 16', () => {
     const variables = readFileSync(
       resolve(process.cwd(), 'android/variables.gradle'),

@@ -10,7 +10,7 @@
  */
 
 import { readFileSync, writeFileSync, copyFileSync, existsSync, rmSync } from 'fs';
-import { execSync } from 'child_process';
+import { execFileSync, execSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 
@@ -45,9 +45,25 @@ function updateAppId(content, newAppId) {
   );
 }
 
-function run(command) {
+function run(command, env = {}) {
   console.log(`\n> ${command}\n`);
-  execSync(command, { stdio: 'inherit', cwd: projectRoot });
+  execSync(command, { stdio: 'inherit', cwd: projectRoot, env: { ...process.env, ...env } });
+}
+
+function nativeFirebaseProjectId(platform, appId) {
+  if (platform === 'android') {
+    const path = join(projectRoot, 'android/app/google-services.json');
+    if (!existsSync(path)) return '';
+    const config = JSON.parse(readFileSync(path, 'utf8'));
+    const registered = config.client?.some(client =>
+      client.client_info?.android_client_info?.package_name === appId);
+    return registered ? config.project_info?.project_id ?? '' : '';
+  }
+
+  const path = join(projectRoot, 'ios/App/App/GoogleService-Info.plist');
+  if (!existsSync(path)) return '';
+  const read = key => execFileSync('plutil', ['-extract', key, 'raw', '-o', '-', path], { encoding: 'utf8' }).trim();
+  return read('BUNDLE_ID') === appId ? read('PROJECT_ID') : '';
 }
 
 function runNpmInstall(commandArgs) {
@@ -116,7 +132,9 @@ async function main() {
     // Run Nuxt generate
     // Mobile builds use the anonymous aggregate Firestore counters only.
     // Keep the Google Analytics measurement ID out of the generated WebView assets.
-    run('CAPACITOR_BUILD=true NUXT_PUBLIC_FIREBASE_MEASUREMENT_ID= npm run generate');
+    run('CAPACITOR_BUILD=true NUXT_PUBLIC_FIREBASE_MEASUREMENT_ID= npm run generate', {
+      FERRYTRANSIT_NATIVE_PUSH_PROJECT_ID: nativeFirebaseProjectId(platform, targetAppId),
+    });
 
     // テスト用HTMLをアプリへ含めず、時刻表データが成果物へ混入していないことを保証
     rmSync(join(projectRoot, '.output', 'public', 'test-route.html'), { force: true });

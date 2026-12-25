@@ -18,6 +18,10 @@
         <MapSettings />
       </div>
 
+      <div v-if="showServiceStatusPush" class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <ServiceStatusPushSettings />
+      </div>
+
       <!-- Data Management -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
         <DataManagement />
@@ -97,9 +101,12 @@ import LanguageSelector from '~/components/settings/LanguageSelector.vue'
 import ThemeSelector from '~/components/settings/ThemeSelector.vue'
 import MapSettings from '~/components/settings/MapSettings.vue'
 import DataManagement from '~/components/settings/DataManagement.vue'
+import ServiceStatusPushSettings from '~/components/settings/ServiceStatusPushSettings.vue'
+import { canUseServiceStatusPush } from '~/stores/serviceStatusPush'
 
 const runtimeConfig = useRuntimeConfig()
 const localePath = useLocalePath()
+const showServiceStatusPush = canUseServiceStatusPush(runtimeConfig.public.features.serviceStatusPush)
 const releaseDateLabel = computed(() => {
   const releaseDate = runtimeConfig.public.releaseDate
   if (!releaseDate) return '-'
