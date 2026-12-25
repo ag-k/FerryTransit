@@ -25,7 +25,9 @@ vi.mock('firebase-admin/firestore', () => {
   }
 })
 vi.mock('firebase-admin/messaging', () => ({ getMessaging: () => ({ send }) }))
-vi.mock('firebase-functions/params', () => ({ defineString: () => ({ value: () => 'https://status.example/api' }) }))
+vi.mock('firebase-functions/params', () => ({
+  defineString: (name: string) => ({ name, value: () => 'https://status.example/api' })
+}))
 vi.mock('firebase-functions/v2/scheduler', () => ({
   onSchedule: (options: unknown, run: unknown) => {
     scheduleOptions(options)
@@ -59,7 +61,7 @@ describe('運航状況の配信ジョブ', () => {
 
   it('通知専用サービスアカウントで実行する', () => {
     expect(scheduleOptions).toHaveBeenCalledWith(expect.objectContaining({
-      serviceAccount: 'ferry-status-notify@',
+      serviceAccount: expect.objectContaining({ name: 'FERRY_STATUS_NOTIFIER_SERVICE_ACCOUNT' }),
       schedule: 'every 5 minutes'
     }))
   })
