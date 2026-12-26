@@ -11,13 +11,16 @@ describe('mobile app privacy policy', () => {
   })
 
   it('records the privacy policy revision date', () => {
-    expect(source).toContain('最終改定日: 2026年7月22日')
-    expect(source).toContain('Last Updated: July 22, 2026')
+    expect(source).toContain('最終改定日: 2026年12月26日')
+    expect(source).toContain('Last Updated: December 26, 2026')
   })
 
   it('discloses the use of Firebase Cloud Messaging for opt-in alerts in both languages', () => {
-    expect(source).toContain('運航状況の通知を有効にした場合')
-    expect(source).toContain('When you enable service status alerts')
     expect(source.match(/Firebase Cloud Messaging/g)).toHaveLength(2)
+    expect(source).toContain('インストールID、通知の登録トークン、購読先')
+    expect(source).toContain('app installation ID, a registration token, and your subscriptions')
+    expect(source.match(/Apple Push Notification service/g)).toHaveLength(2)
+    expect(source).toContain('端末の設定で本アプリの通知を停止できます')
+    expect(source).toContain('notifications in your device settings')
   })
 })
