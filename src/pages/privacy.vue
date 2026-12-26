@@ -89,7 +89,7 @@ const jaPolicy: PolicyContent = {
   title: 'プライバシーポリシー',
   intro:
     '合同会社隠岐デジタルラボ（OKi Digital Lab, LLC.）（以下「当社」）は、隠岐航路案内（以下「本アプリ」）における利用者情報の取扱いについて、以下のとおり定めます。',
-  effectiveDate: '制定日: 2026年2月9日 / 最終改定日: 2026年7月22日',
+  effectiveDate: '制定日: 2026年2月9日 / 最終改定日: 2026年12月26日',
   sections: [
     {
       heading: '1. 取得する情報',
@@ -97,7 +97,8 @@ const jaPolicy: PolicyContent = {
         '本アプリの利用状況（閲覧ページ、検索条件（出発地・到着地・検索日時）などの統計情報）',
         '端末情報・通信情報（IPアドレス、ブラウザ/OS情報、Cookie等の識別子）',
         '利用者が端末内に保存する情報（設定、お気に入り、検索履歴、時刻表/お知らせキャッシュ）',
-        '運航状況の通知を有効にした場合、通知の配信に使うアプリの識別子と購読先をFirebase Cloud Messagingが管理します。購読先はアプリの設定から変更できます。'
+        '運航状況の通知にFirebase Cloud Messagingを利用します。配信に必要なアプリのインストールID、通知の登録トークン、購読先（航路・言語）を取り扱います。iOSではApple Push Notification service（APNs）のトークンも使用します。購読の登録・解除や配信の診断には、端末の機種、OSやアプリのバージョンなどの情報が使われます。',
+        '通知を受け取る航路はアプリの設定で変更できます。端末の設定で本アプリの通知を停止できます。'
       ]
     },
     {
@@ -190,7 +191,7 @@ const enPolicy: PolicyContent = {
   title: 'Privacy Policy',
   intro:
     'Oki Digital Lab, LLC. (hereinafter referred to as "we", "our", or "us") sets forth the following policy regarding the handling of user information in Oki Route Guide (the "App").',
-  effectiveDate: 'Established: February 9, 2026 / Last Updated: July 22, 2026',
+  effectiveDate: 'Established: February 9, 2026 / Last Updated: December 26, 2026',
   sections: [
     {
       heading: '1. Information We Collect',
@@ -198,7 +199,8 @@ const enPolicy: PolicyContent = {
         'App usage information (such as viewed pages and search conditions including departure port, destination port, and search date/time)',
         'Device and communication information (such as IP address, browser/OS information, and identifiers including cookies)',
         'Information stored locally on your device (settings, favorites, search history, timetable/news cache)',
-        'When you enable service status alerts, Firebase Cloud Messaging manages an app identifier and subscriptions to deliver them. You can change your subscriptions in the app settings.'
+        'We use Firebase Cloud Messaging for service status alerts. Delivery uses an app installation ID, a registration token, and your subscriptions by service and language. On iOS, it also uses an Apple Push Notification service (APNs) token. Information such as the device model, OS version, and app version is used to manage subscriptions and diagnose delivery issues.',
+        'You can change which services you get alerts for in the app settings. You can turn off this app’s notifications in your device settings.'
       ]
     },
     {
