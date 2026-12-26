@@ -1,33 +1,25 @@
 <template>
-  <section aria-labelledby="service-status-push-title">
+  <section id="service-status-notifications" ref="section" class="scroll-mt-4" aria-labelledby="service-status-push-title">
     <h3 id="service-status-push-title" class="text-lg font-medium text-app-fg">
       {{ $t('settings.serviceStatusPush.title') }}
     </h3>
     <p class="mt-1 text-sm text-app-muted">{{ $t('settings.serviceStatusPush.description') }}</p>
 
     <div class="mt-3 divide-y divide-app-border" :aria-busy="store.busy">
-      <button
+      <label
         v-for="group in serviceStatusGroups"
         :key="group"
-        type="button"
-        role="switch"
-        :aria-checked="store.preferences[group] === true"
-        :disabled="store.busy"
-        class="flex min-h-12 w-full items-center justify-between gap-3 rounded-sm py-2 text-left text-sm font-medium text-app-fg focus-visible:outline-2 focus-visible:outline-app-primary disabled:opacity-60"
-        @click="store.setPreference(group, !store.preferences[group])"
+        class="flex items-center justify-between gap-3 text-sm font-medium text-app-fg"
+        :class="store.busy ? 'cursor-default' : 'cursor-pointer'"
       >
-        <span>{{ $t(group === 'oki-kisen' ? 'settings.serviceStatusPush.okiKisen' : 'DOZEN_LOCAL_SHIPS') }}</span>
-        <span
-          class="flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors"
-          :class="store.preferences[group] ? 'bg-app-primary' : 'bg-app-border'"
-          aria-hidden="true"
-        >
-          <span
-            class="h-5 w-5 rounded-full bg-white shadow-sm transition-transform"
-            :class="store.preferences[group] ? 'translate-x-5' : 'translate-x-0'"
-          />
-        </span>
-      </button>
+        <span>{{ $t(groupLabels[group]) }}</span>
+        <SettingsSwitch
+          :checked="store.preferences[group] === true"
+          :label="$t(groupLabels[group])"
+          :disabled="store.busy"
+          @update:checked="store.setPreference(group, $event)"
+        />
+      </label>
     </div>
 
     <p v-if="store.permission === 'denied'" role="status" class="mt-2 text-sm text-app-muted">
@@ -48,8 +40,22 @@
 </template>
 
 <script setup lang="ts">
+import { ref, watchEffect } from 'vue'
 import { serviceStatusGroups } from '@/functions/src/serviceStatus/topics'
 import { useServiceStatusPushStore } from '@/stores/serviceStatusPush'
+import SettingsSwitch from './SettingsSwitch.vue'
 
 const store = useServiceStatusPushStore()
+const route = useRoute()
+const section = ref<HTMLElement | null>(null)
+const groupLabels = {
+  'oki-kisen': 'settings.serviceStatusPush.okiKisen',
+  dozen: 'DOZEN_LOCAL_SHIPS'
+} as const
+
+watchEffect(() => {
+  if (route.hash === '#service-status-notifications') {
+    section.value?.scrollIntoView({ block: 'start' })
+  }
+}, { flush: 'post' })
 </script>

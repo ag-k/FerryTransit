@@ -487,6 +487,12 @@
     "serviceStatusPush": {
       "title": "Service status notifications",
       "description": "Get alerts about cancellations, service changes, and the return to normal service.",
+      "guide": {
+        "title": "Get service status notifications",
+        "message": "Get alerts about cancellations, changes, and the return to normal service for Oki Kisen and Dōzen inter-island services. Turn on the alerts you want in notification settings. If your device asks for permission, tap Allow.",
+        "openSettings": "Open notification settings",
+        "later": "Not now"
+      },
       "okiKisen": "Oki Kisen",
       "permissionDenied": "Allow notifications for this app in your device settings to receive alerts.",
       "syncFailed": "Notification settings could not sync. Check your connection and try again."

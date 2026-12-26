@@ -15,13 +15,13 @@
       >
         <!-- Backdrop -->
         <div
-          class="absolute inset-0 bg-black bg-opacity-50"
+          class="absolute inset-0 bg-black/50"
           @click="cancel"
         ></div>
         
         <!-- Dialog -->
         <FocusTrap
-          as="div" :features="focusTrapFeatures" role="dialog" aria-modal="true" :aria-label="title"
+          as="div" :features="focusTrapFeatures" role="dialog" aria-modal="true" :aria-label="title" :aria-describedby="messageId"
           tabindex="-1" @keydown="trapModalTab"
           class="relative bg-app-surface text-app-fg border border-app-border/70 rounded-lg shadow-xl max-w-md w-full p-6 transform transition-all duration-200"
           :class="isOpen ? 'scale-100' : 'scale-95'"
@@ -32,7 +32,7 @@
           </h3>
           
           <!-- Message -->
-          <p class="text-app-muted mb-6">
+          <p :id="messageId" class="text-app-muted mb-6">
             {{ message }}
           </p>
           
@@ -64,6 +64,7 @@
 
 <script setup lang="ts">
 import { FocusTrap } from '@headlessui/vue'
+import { useId } from 'vue'
 import { useModalFocus } from '@/composables/useModalFocus'
 interface Props {
   isOpen: boolean
@@ -80,6 +81,7 @@ const props = withDefaults(defineProps<Props>(), {
   confirmType: 'primary'
 })
 const { isTopModal, focusTrapFeatures, finishModalClose, trapModalTab } = useModalFocus(() => props.isOpen)
+const messageId = useId()
 
 const emit = defineEmits<{
   confirm: []

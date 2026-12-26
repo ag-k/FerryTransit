@@ -19,17 +19,17 @@ function fixture(overrides: Record<string, string> = {}) {
       namespace "com.naturebotlab.ferrytransit"
       applicationId "com.naturebotlab.ferrytransit"
       versionCode 24000
-      versionName "2.4"
+      versionName "2.4.0"
     `,
     androidVariables: `
-      minSdkVersion = 23
+      minSdkVersion = 24
       compileSdkVersion = 36
       targetSdkVersion = 36
     `,
     iosProject: `
       CURRENT_PROJECT_VERSION = 24000;
       IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-      MARKETING_VERSION = 2.4;
+      MARKETING_VERSION = 2.4.0;
       PRODUCT_BUNDLE_IDENTIFIER = "com.naturebot-lab.FerryTransit";
     `,
     capacitorConfig: `appId: 'com.naturebotlab.ferrytransit',`,
@@ -41,13 +41,13 @@ describe('verifyReleaseConfigContents', () => {
   it('Web・iOS・Android・Firebaseの本番設定が一致する', () => {
     expect(verifyReleaseConfigContents(fixture())).toEqual({
       webVersion: '2.4.0',
-      nativeVersion: '2.4',
+      nativeVersion: '2.4.0',
       buildNumber: 24000,
       releaseDate: '2026-07-14',
       iosBundleId: 'com.naturebot-lab.FerryTransit',
       androidApplicationId: 'com.naturebotlab.ferrytransit',
       iosDeploymentTarget: 15,
-      minSdk: 23,
+      minSdk: 24,
       targetSdk: 36,
       firebaseProject: 'oki-ferryguide',
     })
@@ -58,10 +58,18 @@ describe('verifyReleaseConfigContents', () => {
       iosProject: `
         CURRENT_PROJECT_VERSION = 24001;
         IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-        MARKETING_VERSION = 2.4;
+        MARKETING_VERSION = 2.4.0;
         PRODUCT_BUNDLE_IDENTIFIER = "com.naturebot-lab.FerryTransit";
       `,
     }))).toThrow('iOS build番号とAndroid versionCodeが不一致です')
+  })
+
+  it('iOSとAndroidでWeb公開versionのパッチ番号まで一致させる', () => {
+    const contents = fixture()
+    expect(() => verifyReleaseConfigContents({ ...contents, iosProject: contents.iosProject.replace('2.4.0', '2.4.1') }))
+      .toThrow('iOS MARKETING_VERSIONがWeb公開versionと不一致です')
+    expect(() => verifyReleaseConfigContents({ ...contents, androidBuildGradle: contents.androidBuildGradle.replace('2.4.0', '2.4.1') }))
+      .toThrow('Android versionNameがWeb公開versionと不一致です')
   })
 
   it('production環境のdev Firebase Project IDを拒否する', () => {
@@ -93,7 +101,7 @@ describe('verifyReleaseConfigContents', () => {
   it('Android targetSdk 36未満を拒否する', () => {
     expect(() => verifyReleaseConfigContents(fixture({
       androidVariables: `
-        minSdkVersion = 23
+        minSdkVersion = 24
         compileSdkVersion = 35
         targetSdkVersion = 35
       `,
