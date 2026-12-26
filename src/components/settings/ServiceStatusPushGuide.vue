@@ -3,21 +3,25 @@
     :is-open="isOpen"
     :title="$t('settings.serviceStatusPush.guide.title')"
     :message="$t('settings.serviceStatusPush.guide.message')"
-    :confirm-text="$t('settings.serviceStatusPush.guide.openSettings')"
-    :cancel-text="$t('settings.serviceStatusPush.guide.later')"
-    @confirm="openSettings"
+    :confirm-text="$t(hasEnabledNotifications ? 'settings.serviceStatusPush.guide.close' : 'settings.serviceStatusPush.guide.later')"
+    hide-cancel
+    @confirm="isOpen = false"
     @cancel="isOpen = false"
-  />
+  >
+    <ServiceStatusPushControls class="mb-6" />
+  </ConfirmDialog>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import { canUseServiceStatusPush, useServiceStatusPushStore } from '@/stores/serviceStatusPush'
+import ServiceStatusPushControls from './ServiceStatusPushControls.vue'
 
 const isOpen = ref(false)
 const runtimeConfig = useRuntimeConfig()
-const localePath = useLocalePath()
+const store = useServiceStatusPushStore()
+const hasEnabledNotifications = computed(() => Object.values(store.preferences).includes(true))
 
 onMounted(() => {
   if (!canUseServiceStatusPush(runtimeConfig.public.features.serviceStatusPush)) return
@@ -30,12 +34,6 @@ onMounted(() => {
     // Show the guide for this launch if its state cannot be persisted.
   }
 
-  const { preferences } = useServiceStatusPushStore()
-  isOpen.value = !Object.values(preferences).includes(true)
+  isOpen.value = !hasEnabledNotifications.value
 })
-
-function openSettings() {
-  isOpen.value = false
-  return navigateTo({ path: localePath('/settings'), hash: '#service-status-notifications' })
-}
 </script>

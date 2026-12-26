@@ -31,7 +31,7 @@ android {
         applicationId "com.naturebotlab.ferrytransit"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 25014
+        versionCode 25015
         versionName "2.5.4"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {

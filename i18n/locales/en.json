@@ -489,8 +489,8 @@
       "description": "Get alerts about cancellations, service changes, and the return to normal service.",
       "guide": {
         "title": "Get service status notifications",
-        "message": "Get alerts about cancellations, changes, and the return to normal service for Oki Kisen and Dōzen inter-island services. Turn on the alerts you want in notification settings. If your device asks for permission, tap Allow.",
-        "openSettings": "Open notification settings",
+        "message": "Get alerts about cancellations, service changes, and the return to normal service. Turn on alerts for the services you want. If your device asks for permission, tap Allow.",
+        "close": "Close",
         "later": "Not now"
       },
       "okiKisen": "Oki Kisen",
