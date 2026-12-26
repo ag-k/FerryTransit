@@ -13,7 +13,7 @@ type Feed = {
 }
 
 const legacyDir = resolve('gtfs/raw/bus/ama/2025-12-22')
-const outputDir = resolve('gtfs/current/bus/ama')
+const outputDir = resolve('gtfs/raw/bus/ama/2026-06-11')
 
 function readCsv(dir: string, name: string): CsvRow[] {
   return Papa.parse<CsvRow>(readFileSync(join(dir, name), 'utf8'), {
@@ -175,16 +175,18 @@ describe('海士町バス R8 2026年6月11日改訂', () => {
     const feed = JSON.parse(readFileSync(resolve('gtfs/public-data/data/bus-search/ama.json'), 'utf8'))
     expect(feed).toMatchObject({
       feedId: 'ama',
-      feedVersion: 'R8_20260611',
+      feedVersion: 'R8_R9_20261221',
       source: {
         sourceId: 'ama-town',
-        updatedAt: '2026-06-11',
-        officialPageUpdatedAt: '2026-07-01',
+        updatedAt: '2026-12-21',
+        officialPageUpdatedAt: '2026-12-25',
         legacyEndDate: '2026-05-31'
       }
     })
-    expect(feed.source.urls).toHaveLength(2)
+    expect(feed.source.urls).toHaveLength(4)
     expect(feed.source.documents).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: 'ama-20261221', sha256: 'd906ae505a3a0d709609f78e45edc64342bc20e32e5f6a79c140b59381a28ebd' }),
+      expect.objectContaining({ id: 'toyoda-20261221', sha256: '065de7122c7e6e14b29f596833c237b3cb303ff5f1226141c9ed7464aa3b42c6' }),
       expect.objectContaining({ id: 'toyoda-20260611', sha256: '55f04419fff498da59f6d7cd89791bc1b6f01929ced6af7f92c26ff6feb64f0b' }),
       expect.objectContaining({ id: 'ama-20260611', sha256: 'db2f84de76797985ee601dec37a2208822ff0b8544d5fec1cf525ee25e7e86c1' })
     ]))

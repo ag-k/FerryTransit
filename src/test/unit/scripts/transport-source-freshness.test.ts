@@ -41,7 +41,7 @@ describe('交通ソースの公開前ゲート', () => {
       collectedAt: '2026-08-06T00:00:00.000Z',
       sources: [{
         id: 'ama-town',
-        pages: [{ url: source.sourceUrl, updatedText: '更新日：2026年7月1日' }],
+        pages: [{ url: source.sourceUrl, updatedText: '更新日：2026年12月25日' }],
         documents: source.sourceDocuments.map((document: any) => ({ ...document, type: 'timetable', dateText: document.sourceDate }))
       }]
     }
@@ -50,18 +50,18 @@ describe('交通ソースの公開前ゲート', () => {
 
   it('未採用の公式更新と新しい時刻表を公開停止理由として返す', () => {
     const snapshot = {
-      collectedAt: '2026-08-06T00:00:00.000Z',
+      collectedAt: '2026-12-26T00:00:00.000Z',
       sources: [{
         id: 'ama-town',
-        pages: [{ url: source.sourceUrl, updatedText: '更新日：2026年8月6日' }],
+        pages: [{ url: source.sourceUrl, updatedText: '更新日：2026年12月26日' }],
         documents: [{
           type: 'timetable',
-          dateText: '2026-08-06',
+          dateText: '2026-12-26',
           url: 'https://example.test/new-ama-timetable.pdf'
         }]
       }]
     }
-    expect(collectSourceMonitorIssues({ source, snapshot, now: new Date('2026-08-07T00:00:00.000Z') }))
+    expect(collectSourceMonitorIssues({ source, snapshot, now: new Date('2026-12-27T00:00:00.000Z') }))
       .toEqual(expect.arrayContaining([
         expect.objectContaining({ code: 'unadopted_official_page_update' }),
         expect.objectContaining({ code: 'unadopted_timetable_document' })
@@ -73,7 +73,7 @@ describe('交通ソースの公開前ゲート', () => {
       collectedAt: '2026-08-01T00:00:00.000Z',
       sources: [{
         id: 'ama-town',
-        pages: [{ url: source.sourceUrl, updatedText: '更新日：2026年7月1日' }],
+        pages: [{ url: source.sourceUrl, updatedText: '更新日：2026年12月25日' }],
         documents: []
       }]
     }
@@ -87,7 +87,7 @@ describe('交通ソースの公開前ゲート', () => {
       collectedAt: '2026-08-06T00:00:00.000Z',
       sources: [{
         id: 'ama-town',
-        pages: [{ url: source.sourceUrl, updatedText: '更新日：2026年7月1日' }],
+        pages: [{ url: source.sourceUrl, updatedText: '更新日：2026年12月25日' }],
         documents: [{ ...document, type: 'timetable', hash: 'different-hash' }]
       }]
     }

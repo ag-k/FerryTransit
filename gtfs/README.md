@@ -99,15 +99,16 @@ npm run transport:promote -- --from dev --target prod \
 
 ## R8 PDF からの変換
 
-`gtfs/pdf/bus/ama/r8/` の時刻表 PDF から GTFS を生成します。
+`gtfs/pdf/bus/ama/r9/` の令和9年PDFと、保存済みR8原本 `gtfs/raw/bus/ama/2026-06-11` から、2026–2027年のGTFSを生成します。R9は1月2日から12月31日まで。1月1日は公式表の範囲外で、運休を断定しません。
 
 ```bash
-npm run gtfs:convert:ama:r8 -- --current
+npm run gtfs:acquire:ama:r9 -- --check
+npm run gtfs:convert:ama:r9 -- --current
 npm run gtfs:validate -- bus ama
 npm run gtfs:build -- bus ama
 ```
 
-変換処理は PDF から時刻行と運行期間を抽出し、停留所並びは `scripts/gtfs/convert-ama-r8-pdf.mjs` の行パターン定義に従って `trips.txt` / `stop_times.txt` を生成します。
+公式資料のハッシュと紙面の停留所列を確認し、`scripts/gtfs/convert-ama-r9-pdf.py` の行パターン・明示した適用期間で生成します。R8の冬季4便（P4）の停留所割当・終点を補正し、過去原本は変更しません。Python 3 と pypdf が必要です（`GTFS_PYTHON`で指定）。R8の再現は `npm run gtfs:convert:ama:r8 -- --output <別ディレクトリ> --no-report` で行い、R9採用済みcurrentへの上書きは拒否します。
 
 ## 西ノ島町営バス PDF からの変換
 

@@ -13,8 +13,8 @@ describe('transport source registry', () => {
     expect(registry.feedById.ama).toMatchObject({
       id: 'ama',
       sourceId: 'ama-town',
-      acquisitionTask: 'npm run gtfs:acquire:ama:r8',
-      conversionTask: 'npm run gtfs:convert:ama:r8',
+      acquisitionTask: 'npm run gtfs:acquire:ama:r9',
+      conversionTask: 'npm run gtfs:convert:ama:r9',
       currentPath: 'gtfs/current/bus/ama'
     })
     expect(registry.byId['jal-oki-flights']).toMatchObject({

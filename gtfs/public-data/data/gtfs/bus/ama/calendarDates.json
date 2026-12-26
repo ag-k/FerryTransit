@@ -328,5 +328,315 @@
     "service_id": "R8_AMA_P4_01_holiday",
     "date": "20261123",
     "exception_type": "1"
+  },
+  {
+    "service_id": "R9_TOYODA_NORMAL_01_weekday",
+    "date": "20270111",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_TOYODA_NORMAL_01_weekday",
+    "date": "20270211",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_TOYODA_NORMAL_01_weekday",
+    "date": "20270223",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_TOYODA_NORMAL_01_weekday",
+    "date": "20270321",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_TOYODA_NORMAL_01_weekday",
+    "date": "20270322",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_TOYODA_NORMAL_01_weekday",
+    "date": "20270429",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_TOYODA_NORMAL_01_weekday",
+    "date": "20270503",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_TOYODA_NORMAL_01_weekday",
+    "date": "20270504",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_TOYODA_NORMAL_01_weekday",
+    "date": "20270505",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_TOYODA_NORMAL_01_weekday",
+    "date": "20270719",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_TOYODA_NORMAL_01_holiday",
+    "date": "20270111",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "R9_TOYODA_NORMAL_01_holiday",
+    "date": "20270211",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "R9_TOYODA_NORMAL_01_holiday",
+    "date": "20270223",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "R9_TOYODA_NORMAL_01_holiday",
+    "date": "20270322",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "R9_TOYODA_NORMAL_01_holiday",
+    "date": "20270429",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "R9_TOYODA_NORMAL_01_holiday",
+    "date": "20270503",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "R9_TOYODA_NORMAL_01_holiday",
+    "date": "20270504",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "R9_TOYODA_NORMAL_01_holiday",
+    "date": "20270505",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "R9_TOYODA_NORMAL_01_holiday",
+    "date": "20270719",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "R9_TOYODA_OBON_01_weekday",
+    "date": "20270811",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_TOYODA_OBON_01_holiday",
+    "date": "20270811",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "R9_TOYODA_NORMAL_02_weekday",
+    "date": "20270920",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_TOYODA_NORMAL_02_weekday",
+    "date": "20270923",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_TOYODA_NORMAL_02_weekday",
+    "date": "20271011",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_TOYODA_NORMAL_02_weekday",
+    "date": "20271103",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_TOYODA_NORMAL_02_weekday",
+    "date": "20271123",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_TOYODA_NORMAL_02_holiday",
+    "date": "20270920",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "R9_TOYODA_NORMAL_02_holiday",
+    "date": "20270923",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "R9_TOYODA_NORMAL_02_holiday",
+    "date": "20271011",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "R9_TOYODA_NORMAL_02_holiday",
+    "date": "20271103",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "R9_TOYODA_NORMAL_02_holiday",
+    "date": "20271123",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "R9_AMA_WINTER_01_weekday",
+    "date": "20270111",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_AMA_WINTER_01_weekday",
+    "date": "20270211",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_AMA_WINTER_01_weekday",
+    "date": "20270223",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_AMA_WINTER_01_holiday",
+    "date": "20270111",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "R9_AMA_WINTER_01_holiday",
+    "date": "20270211",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "R9_AMA_WINTER_01_holiday",
+    "date": "20270223",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "R9_AMA_NORMAL_01_weekday",
+    "date": "20270321",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_AMA_NORMAL_01_weekday",
+    "date": "20270322",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_AMA_NORMAL_01_weekday",
+    "date": "20270429",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_AMA_NORMAL_01_weekday",
+    "date": "20270503",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_AMA_NORMAL_01_weekday",
+    "date": "20270504",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_AMA_NORMAL_01_weekday",
+    "date": "20270505",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_AMA_NORMAL_01_weekday",
+    "date": "20270719",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_AMA_NORMAL_01_holiday",
+    "date": "20270322",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "R9_AMA_NORMAL_01_holiday",
+    "date": "20270429",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "R9_AMA_NORMAL_01_holiday",
+    "date": "20270503",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "R9_AMA_NORMAL_01_holiday",
+    "date": "20270504",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "R9_AMA_NORMAL_01_holiday",
+    "date": "20270505",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "R9_AMA_NORMAL_01_holiday",
+    "date": "20270719",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "R9_AMA_OBON_01_weekday",
+    "date": "20270811",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_AMA_OBON_01_holiday",
+    "date": "20270811",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "R9_AMA_WINTER_02_weekday",
+    "date": "20270920",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_AMA_WINTER_02_weekday",
+    "date": "20270923",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_AMA_WINTER_02_weekday",
+    "date": "20271011",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_AMA_WINTER_02_weekday",
+    "date": "20271103",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_AMA_WINTER_02_weekday",
+    "date": "20271123",
+    "exception_type": "2"
+  },
+  {
+    "service_id": "R9_AMA_WINTER_02_holiday",
+    "date": "20270920",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "R9_AMA_WINTER_02_holiday",
+    "date": "20270923",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "R9_AMA_WINTER_02_holiday",
+    "date": "20271011",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "R9_AMA_WINTER_02_holiday",
+    "date": "20271103",
+    "exception_type": "1"
+  },
+  {
+    "service_id": "R9_AMA_WINTER_02_holiday",
+    "date": "20271123",
+    "exception_type": "1"
   }
 ]
