@@ -15,16 +15,17 @@
       >
         <!-- Backdrop -->
         <div
-          class="absolute inset-0 bg-black bg-opacity-50"
+          class="absolute inset-0 bg-black/50"
           @click="cancel"
         ></div>
         
         <!-- Dialog -->
         <FocusTrap
-          as="div" :features="focusTrapFeatures" role="dialog" aria-modal="true" :aria-label="title"
-          tabindex="-1" @keydown="trapModalTab"
-          class="relative bg-app-surface text-app-fg border border-app-border/70 rounded-lg shadow-xl max-w-md w-full p-6 transform transition-all duration-200"
+          as="div" :features="focusTrapFeatures" role="dialog" aria-modal="true" :aria-label="title" :aria-describedby="messageId"
+          tabindex="-1"
+          class="relative bg-app-surface text-app-fg border border-app-border/70 rounded-lg shadow-xl max-w-md w-full max-h-[calc(100dvh-2rem)] overflow-y-auto p-6 transform transition-all duration-200"
           :class="isOpen ? 'scale-100' : 'scale-95'"
+          @keydown="trapModalTab"
         >
           <!-- Title -->
           <h3 class="text-lg font-semibold text-app-fg mb-4">
@@ -32,26 +33,29 @@
           </h3>
           
           <!-- Message -->
-          <p class="text-app-muted mb-6">
+          <p :id="messageId" class="text-app-muted mb-6">
             {{ message }}
           </p>
+
+          <slot />
           
           <!-- Actions -->
           <div class="flex justify-end space-x-2">
             <button
-              @click="cancel"
+              v-if="!hideCancel"
               class="px-4 py-2 text-app-fg bg-app-surface-2 hover:bg-app-surface-2/80 border border-app-border/70 rounded-md transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-app-primary-2 focus:ring-offset-2 focus:ring-offset-app-surface"
+              @click="cancel"
             >
               {{ cancelText }}
             </button>
             <button
-              @click="confirm"
               :class="[
                 'px-4 py-2 rounded-md transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-app-surface',
                 confirmType === 'danger'
                   ? 'bg-red-600 hover:bg-red-700 text-white focus:ring-red-500'
                   : 'bg-app-primary hover:bg-app-primary/90 text-white focus:ring-app-primary-2'
               ]"
+              @click="confirm"
             >
               {{ confirmText }}
             </button>
@@ -64,6 +68,7 @@
 
 <script setup lang="ts">
 import { FocusTrap } from '@headlessui/vue'
+import { useId } from 'vue'
 import { useModalFocus } from '@/composables/useModalFocus'
 interface Props {
   isOpen: boolean
@@ -72,6 +77,7 @@ interface Props {
   confirmText?: string
   cancelText?: string
   confirmType?: 'primary' | 'danger'
+  hideCancel?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -80,6 +86,7 @@ const props = withDefaults(defineProps<Props>(), {
   confirmType: 'primary'
 })
 const { isTopModal, focusTrapFeatures, finishModalClose, trapModalTab } = useModalFocus(() => props.isOpen)
+const messageId = useId()
 
 const emit = defineEmits<{
   confirm: []

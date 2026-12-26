@@ -33,12 +33,15 @@
     <!-- Bottom Navigation (Mobile Only) - Outside scroll area -->
     <AppBottomNavigation />
 
+    <ServiceStatusPushGuide />
+
     <!-- Toast Container -->
     <ToastContainer />
   </div>
 </template>
 
 <script setup lang="ts">
+import ServiceStatusPushGuide from '~/components/settings/ServiceStatusPushGuide.vue'
 import { useUIStore } from '@/stores/ui'
 import ToastContainer from '~/components/ToastContainer.vue'
 

@@ -34,15 +34,14 @@ export function verifyReleaseConfigContents(contents) {
   const firebaseRc = JSON.parse(contents.firebaseRc)
   const publicEnv = parsePublicEnv(contents.productionEnv)
 
-  const semver = packageJson.version?.match(/^(\d+)\.(\d+)\.(\d+)$/)
-  assert(semver, `package.jsonのversionが有効なSemVerではありません: ${packageJson.version}`)
+  const version = packageJson.version
+  assert(typeof version === 'string' && /^\d+\.\d+\.\d+$/.test(version), `package.jsonのversionが有効なSemVerではありません: ${version}`)
   assert(packageLock.version === packageJson.version, 'package-lock.jsonのversionがpackage.jsonと不一致です')
   assert(
     packageLock.packages?.['']?.version === packageJson.version,
     'package-lock.jsonのルートpackage versionがpackage.jsonと不一致です',
   )
 
-  const nativeVersion = `${semver[1]}.${semver[2]}`
   const androidVersionName = uniqueMatches(
     contents.androidBuildGradle,
     /^\s*versionName\s+"([^"]+)"/gm,
@@ -108,8 +107,8 @@ export function verifyReleaseConfigContents(contents) {
 
   assert(publicEnv.NUXT_PUBLIC_APP_VERSION === packageJson.version, 'Web公開versionがpackage.jsonと不一致です')
   assert(/^\d{4}-\d{2}-\d{2}$/.test(publicEnv.NUXT_PUBLIC_RELEASE_DATE ?? ''), 'Web公開日がYYYY-MM-DD形式ではありません')
-  assert(androidVersionName === nativeVersion, 'Android versionNameがWebのmajor.minorと不一致です')
-  assert(iosVersion === nativeVersion, 'iOS MARKETING_VERSIONがWebのmajor.minorと不一致です')
+  assert(androidVersionName === version, 'Android versionNameがWeb公開versionと不一致です')
+  assert(iosVersion === version, 'iOS MARKETING_VERSIONがWeb公開versionと不一致です')
   assert(Number.isInteger(androidVersionCode) && androidVersionCode > 0, 'Android versionCodeが正の整数ではありません')
   assert(iosBuild === androidVersionCode, 'iOS build番号とAndroid versionCodeが不一致です')
 
@@ -118,7 +117,7 @@ export function verifyReleaseConfigContents(contents) {
   assert(capacitorAppId === ANDROID_APPLICATION_ID, 'Capacitor appIdがAndroid本番値ではありません')
   assert(iosBundleId === IOS_BUNDLE_ID, 'iOS Bundle IDが本番値ではありません')
   assert(iosDeploymentTarget === 15, 'iOS deployment targetが15.0ではありません')
-  assert(minSdk === 23, 'Android minSdkVersionが23ではありません')
+  assert(minSdk === 24, 'Android minSdkVersionが24ではありません')
   assert(compileSdk === 36 && targetSdk === 36, 'Android compileSdkVersion/targetSdkVersionが36ではありません')
 
   assert(publicEnv.NUXT_PUBLIC_FIREBASE_PROJECT_ID === PRODUCTION_FIREBASE_PROJECT, 'Firebase Project IDが本番値ではありません')
@@ -135,8 +134,8 @@ export function verifyReleaseConfigContents(contents) {
   )
 
   return {
-    webVersion: packageJson.version,
-    nativeVersion,
+    webVersion: version,
+    nativeVersion: version,
     buildNumber: androidVersionCode,
     releaseDate: publicEnv.NUXT_PUBLIC_RELEASE_DATE,
     iosBundleId,
