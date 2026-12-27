@@ -2,6 +2,8 @@
 
 import { resolveFirebaseEmulatorRuntimeConfig } from "./src/config/firebaseRuntimeConfig";
 
+const defaultLocale = "ja";
+
 const parseBooleanEnv = (value?: string) => {
   if (!value) {
     return false;
@@ -149,7 +151,7 @@ export default defineNuxtConfig({
       { code: "ja", name: "日本語", file: "ja.json" },
       { code: "en", name: "English", file: "en.json" },
     ],
-    defaultLocale: "ja",
+    defaultLocale,
     langDir: "../i18n/locales",
     detectBrowserLanguage: {
       useCookie: true,
@@ -235,6 +237,7 @@ export default defineNuxtConfig({
 
   app: {
     head: {
+      htmlAttrs: { lang: defaultLocale },
       title: "隠岐航路案内 - Oki Route Guide",
       meta: [
         { charset: "utf-8" },
