@@ -179,7 +179,7 @@ describe('海士町バス R8 2026年6月11日改訂', () => {
       source: {
         sourceId: 'ama-town',
         updatedAt: '2026-12-21',
-        officialPageUpdatedAt: '2026-12-25',
+        officialPageUpdatedAt: '2026-12-28',
         legacyEndDate: '2026-05-31'
       }
     })

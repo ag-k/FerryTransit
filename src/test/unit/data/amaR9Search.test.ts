@@ -28,10 +28,19 @@ describe('R9 published-data candidate actual route search',()=>{
   expect(hours(search('126','113','2027-01-04'),'08:10','08:16')).toBe(true)
   expect(search('126','206','2027-01-01')).toHaveLength(0)
  })
- it('all 364 in-period dates have a Toyoda and an Ama departure; Jan 1 outside the source period',()=>{
+ it('Jan 2 Toyoda is suspended, Jan 3 resumes, and the Ama line remains unchanged',()=>{
+  for (const [from,to] of [['126','100'],['100','126']]) {
+   expect(search(from!,to!,'2027-01-01')).toHaveLength(0)
+   expect(search(from!,to!,'2027-01-02')).toHaveLength(0)
+   expect(search(from!,to!,'2027-01-03').length).toBeGreaterThan(0)
+   expect(search(from!,to!,'2027-01-04').length).toBeGreaterThan(0)
+  }
+  expect(hours(search('126','206','2027-01-02'),'08:15','08:36')).toBe(true)
+ })
+ it('only Jan 2 is removed from the 2027 Toyoda PDF period; Ama is unaffected',()=>{
   for(let i=0;i<365;i++){
    const date=new Date(Date.UTC(2027,0,1+i)).toISOString().slice(0,10)
-   expect(search('126','100',date).length>0, date).toBe(i>0)
+   expect(search('126','100',date).length>0, date).toBe(i>1)
    expect(search('126','206',date).length>0, date).toBe(i>0)
   }
  })

@@ -638,5 +638,10 @@
     "service_id": "R9_AMA_WINTER_02_holiday",
     "date": "20271123",
     "exception_type": "1"
+  },
+  {
+    "service_id": "R9_TOYODA_NORMAL_01_holiday",
+    "date": "20270102",
+    "exception_type": "2"
   }
 ]

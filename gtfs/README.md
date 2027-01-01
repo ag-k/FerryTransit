@@ -69,8 +69,8 @@ npm run transport:promote -- --from dev --target prod \
 - 種別: `bus`
   - ID: `ama`
   - 事業者: 海士町
-  - 元データ日付: `2026-06-11`（1月2日〜5月31日は `2025-12-22` 版を継続利用）
-  - GTFS フィード期間: `2026-01-02` から `2026-12-31`
+  - 元データ日付: `2026-12-21`（2026年分は従来の `2025-12-22` / `2026-06-11` 版、2027年1月2日の豊田線は臨時運休）
+  - GTFS フィード期間: `2026-01-02` から `2027-12-31`
 - 種別: `bus`
   - ID: `nishinoshima`
   - 事業者: 西ノ島町
@@ -97,9 +97,9 @@ npm run transport:promote -- --from dev --target prod \
   - 元データ適用開始日: `2026-06-08`、`2027-01-01`
   - GTFS フィード期間: `2026-06-08` から `2027-12-31`
 
-## R8 PDF からの変換
+## 海士町バス PDF からの変換
 
-`gtfs/pdf/bus/ama/r9/` の令和9年PDFと、保存済みR8原本 `gtfs/raw/bus/ama/2026-06-11` から、2026–2027年のGTFSを生成します。R9は1月2日から12月31日まで。1月1日は公式表の範囲外で、運休を断定しません。
+`gtfs/pdf/bus/ama/r9/` の令和9年PDFと、保存済みR8原本 `gtfs/raw/bus/ama/2026-06-11` から、2026–2027年のGTFSを生成します。R9は1月2日から12月31日まで。海士交通の[2026年12月31日付告知](https://plus.sugumail.com/usr/shimane-ama/doc/1428462)に基づき、豊田線は2027年1月1日・2日が運休、1月3日から運行です。1月2日の豊田線のみGTFSの運休例外を追加し、海士島線は変更しません。1月1日は両線ともPDFの掲載期間外です。
 
 ```bash
 npm run gtfs:acquire:ama:r9 -- --check
@@ -108,7 +108,7 @@ npm run gtfs:validate -- bus ama
 npm run gtfs:build -- bus ama
 ```
 
-公式資料のハッシュと紙面の停留所列を確認し、`scripts/gtfs/convert-ama-r9-pdf.py` の行パターン・明示した適用期間で生成します。R8の冬季4便（P4）の停留所割当・終点を補正し、過去原本は変更しません。Python 3 と pypdf が必要です（`GTFS_PYTHON`で指定）。R8の再現は `npm run gtfs:convert:ama:r8 -- --output <別ディレクトリ> --no-report` で行い、R9採用済みcurrentへの上書きは拒否します。
+公式資料のハッシュと紙面の停留所列を確認し、`scripts/gtfs/convert-ama-r9-pdf.py` の行パターン・明示した適用期間と `gtfs/sources/ama.bus.json` の臨時運休情報から生成します。R8の冬季4便（P4）の停留所割当・終点を補正し、過去原本は変更しません。告知を反映したrawは `gtfs/raw/bus/ama/2026-12-31` に保存します。Python 3 と pypdf が必要です（`GTFS_PYTHON`で指定）。R8の再現は `npm run gtfs:convert:ama:r8 -- --output <別ディレクトリ> --no-report` で行い、R9採用済みcurrentへの上書きは拒否します。
 
 ## 西ノ島町営バス PDF からの変換
 

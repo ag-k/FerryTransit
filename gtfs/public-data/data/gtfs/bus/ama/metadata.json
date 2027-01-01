@@ -1,13 +1,25 @@
 {
   "id": "ama",
   "mode": "bus",
-  "generatedAt": "2026-12-26T07:07:46.003Z",
-  "convertedAt": "2026-12-26T05:10:52.241362+00:00",
+  "generatedAt": "2027-01-01T05:26:21.611Z",
+  "convertedAt": "2027-01-01T05:25:57Z",
   "source": {
     "sourceId": "ama-town",
     "updatedAt": "2026-12-21",
-    "officialPageUpdatedAt": "2026-12-25",
+    "officialPageUpdatedAt": "2026-12-28",
     "legacyEndDate": "2026-05-31",
+    "serviceExceptions": [
+      {
+        "serviceId": "R9_TOYODA_NORMAL_01_holiday",
+        "date": "20270102",
+        "exceptionType": "2",
+        "title": "路線バスの運行について（豊田線）",
+        "announcedAt": "2026-12-31T18:29:00+09:00",
+        "sourceUrl": "https://plus.sugumail.com/usr/shimane-ama/doc/1428462",
+        "confirmedAt": "2027-01-01T06:39:00+09:00",
+        "confirmationUrl": "https://plus.sugumail.com/usr/shimane-ama/doc/1428769"
+      }
+    ],
     "urls": [
       "https://storage.googleapis.com/ama-town-portal/media/uploaded-files/R8_6.1%E8%B1%8A%E7%94%B0%E7%B7%9A%E6%99%82%E5%88%BB%E8%A1%A8%E6%94%B9%E5%AE%9A_20260611.pdf",
       "https://storage.googleapis.com/ama-town-portal/media/uploaded-files/R8_6.1%E6%B5%B7%E5%A3%AB%E5%B3%B6%E7%B7%9A%E6%99%82%E5%88%BB%E8%A1%A8%E6%94%B9%E5%AE%9A_20260611.pdf",
@@ -74,6 +86,6 @@
     "trips": 432,
     "stopTimes": 7929,
     "calendarServices": 42,
-    "calendarDates": 128
+    "calendarDates": 129
   }
 }

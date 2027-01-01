@@ -91,12 +91,14 @@ def weekday(date):
 
 def main():
  parser=argparse.ArgumentParser(description=__doc__)
- parser.add_argument('--output',type=Path,default=root/'gtfs/raw/bus/ama/2026-12-21')
+ parser.add_argument('--output',type=Path,default=root/'gtfs/raw/bus/ama'/metadata.get('exceptionRawDate',metadata['currentRawDate']))
  parser.add_argument('--current',action='store_true')
  parser.add_argument('--no-report',action='store_true')
  args=parser.parse_args()
  if args.output.resolve()==p.resolve():
   raise ValueError('Historical R8 raw snapshot is immutable')
+ if metadata.get('serviceExceptions') and args.output.resolve()==(root/'gtfs/raw/bus/ama'/metadata['currentRawDate']).resolve():
+  raise ValueError('Historical R9 PDF snapshot is immutable')
  calendar,exceptions,trips,times=[read(n) for n in ['calendar','calendar_dates','trips','stop_times']]
  names={row['stop_id']:row['stop_name'] for row in read('stops')}
  def stop_times(trip_id,pairs):
@@ -138,11 +140,22 @@ def main():
     trip=dict(route_id=route,service_id=sid,trip_id=tid,trip_headsign=names[pairs[-1][0]],direction_id='1' if tag.startswith('R') else '0',block_id='',trip_short_name='',shape_id='',jp_trip_desc='',jp_pattern_id=f'R9_{group}_{tag[0]}{page+2}{tag[1:]}')
     trips.append(trip)
     times.extend(stop_times(tid,pairs))
+ # Apply dated official cancellations without changing the original PDF snapshot.
+ for notice in metadata.get('serviceExceptions',[]):
+  sid,date,kind=notice['serviceId'],notice['date'],notice['exceptionType']
+  service=next((row for row in calendar if row['service_id']==sid),None)
+  day=dt.datetime.strptime(date,'%Y%m%d').weekday()
+  day_column=['monday','tuesday','wednesday','thursday','friday','saturday','sunday'][day]
+  if (not service or kind!='2' or len(date)!=8 or
+      not service['start_date']<=date<=service['end_date'] or service[day_column]!='1' or
+      any(row['service_id']==sid and row['date']==date for row in exceptions)):
+   raise ValueError(f'Invalid or duplicate service cancellation: {sid} {date}')
+  exceptions.append(dict(service_id=sid,date=date,exception_type=kind))
  if len(trips)!=432 or len(times)!=7929: raise ValueError(f'Unexpected counts {len(trips)} trips {len(times)} times')
  feed_info=read('feed_info')
  feed_info[0].update(feed_end_date='20271231',feed_version='R8_R9_20261221')
- # Record the first audited candidate conversion, fixed for reproducible raw/current output.
- source_info=dict(version=1,sourceId=metadata['sourceId'],sourceUpdatedAt=metadata['currentRawDate'],officialPageUpdatedAt=metadata['officialPageUpdatedAt'],convertedAt='2026-12-26T05:10:52.241362+00:00',feedVersion='R8_R9_20261221',legacyEndDate='2026-05-31',documents=documents)
+ # Keep the adopted conversion timestamp fixed for reproducible output.
+ source_info=dict(version=1,sourceId=metadata['sourceId'],sourceUpdatedAt=metadata['currentRawDate'],officialPageUpdatedAt=metadata['officialPageUpdatedAt'],convertedAt=metadata.get('convertedAt','2026-12-26T05:10:52.241362+00:00'),feedVersion='R8_R9_20261221',legacyEndDate='2026-05-31',documents=documents,serviceExceptions=metadata.get('serviceExceptions',[]))
  output_dirs=[args.output]
  if args.current: output_dirs.append(root/'gtfs/current/bus/ama')
  for output in output_dirs:
