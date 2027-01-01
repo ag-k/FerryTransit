@@ -82,7 +82,7 @@ export async function acquireAmaSources({ root = ROOT, fetchImpl = fetch, writeF
     documents.push({ ...document, bytes: contents.byteLength, localHash, actualHash, updated: localHash !== actualHash })
   }
 
-  return { sourceId: source.sourceId, page, documents }
+  return { sourceId: source.sourceId, currentRawDate: source.currentRawDate, page, documents }
 }
 
 function parseArgs(argv) {
@@ -102,9 +102,10 @@ async function main() {
   }
   if (args.checkOnly) return
 
-  const converterArgs = ['scripts/gtfs/convert-ama-r8-pdf.mjs']
+  const isR9 = result.currentRawDate === '2026-12-21'
+  const converterArgs = [isR9 ? 'scripts/gtfs/convert-ama-r9-pdf.py' : 'scripts/gtfs/convert-ama-r8-pdf.mjs']
   if (args.updateCurrent) converterArgs.push('--current')
-  const converted = spawnSync(process.execPath, converterArgs, { cwd: ROOT, stdio: 'inherit', env: process.env })
+  const converted = spawnSync(isR9 ? (process.env.GTFS_PYTHON || 'python3') : process.execPath, converterArgs, { cwd: ROOT, stdio: 'inherit', env: process.env })
   if (converted.error) throw converted.error
   if (converted.status !== 0) throw new Error(`海士町GTFS変換に失敗しました: exit=${converted.status}`)
 }

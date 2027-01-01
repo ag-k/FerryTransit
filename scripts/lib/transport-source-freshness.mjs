@@ -1,7 +1,9 @@
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
 import { loadTransportSourceRegistry } from './transport-source-registry.mjs'
+import { formatGtfsDate, readCsvRows } from './transport-data.mjs'
 
 const DEFAULT_SNAPSHOT_PATH = 'tools/oki-transport-dashboard/data/snapshots/latest.json'
 const MAX_SNAPSHOT_AGE_MS = 48 * 60 * 60 * 1000
@@ -35,6 +37,29 @@ export function collectSourceProvenanceIssues({ root, source, gtfsDir, feedVersi
   }
   if (sourceInfo.feedVersion !== feedVersion) {
     issues.push({ code: 'source_feed_version_mismatch', expected: feedVersion, actual: sourceInfo.feedVersion || null })
+  }
+
+  const serviceExceptions = source.serviceExceptions || []
+  if (!isDeepStrictEqual(sourceInfo.serviceExceptions || [], serviceExceptions)) {
+    issues.push({ code: 'source_service_exceptions_mismatch', sourceId: source.sourceId })
+  }
+  if (serviceExceptions.length) {
+    const datesPath = join(gtfsDir, 'calendar_dates.txt')
+    const publicDatesPath = join(root, 'gtfs', 'public-data', 'data', 'gtfs', source.mode, source.id, 'calendarDates.json')
+    const searchPath = join(root, 'gtfs', 'public-data', 'data', 'bus-search', `${source.id}.json`)
+    const dates = existsSync(datesPath) ? readCsvRows(datesPath) : []
+    const publicDates = existsSync(publicDatesPath) ? JSON.parse(readFileSync(publicDatesPath, 'utf8')) : []
+    const search = existsSync(searchPath) ? JSON.parse(readFileSync(searchPath, 'utf8')) : null
+    if (!isDeepStrictEqual(search?.source?.serviceExceptions || [], serviceExceptions)) {
+      issues.push({ code: 'public_service_exceptions_mismatch', sourceId: source.sourceId })
+    }
+    for (const exception of serviceExceptions) {
+      const matches = row => row.service_id === exception.serviceId && row.date === exception.date && row.exception_type === exception.exceptionType
+      const removed = exception.exceptionType === '2' && search?.services?.[exception.serviceId]?.removedDates?.includes(formatGtfsDate(exception.date))
+      if (dates.filter(matches).length !== 1 || publicDates.filter(matches).length !== 1 || !removed) {
+        issues.push({ code: 'service_exception_not_applied', sourceId: source.sourceId, serviceId: exception.serviceId, date: exception.date })
+      }
+    }
   }
 
   const infoDocuments = new Map((sourceInfo.documents || []).map(document => [document.id, document]))

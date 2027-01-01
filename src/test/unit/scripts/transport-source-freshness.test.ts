@@ -36,12 +36,30 @@ describe('交通ソースの公開前ゲート', () => {
     }
   })
 
+  it('採用した臨時運休が原本・検索データに反映されていなければ公開を止める', () => {
+    const mismatched = {
+      ...source,
+      serviceExceptions: source.serviceExceptions.map((exception: any) => ({ ...exception, date: '20270103' }))
+    }
+    const issues = collectSourceProvenanceIssues({
+      root: resolve('.'),
+      source: mismatched,
+      gtfsDir: resolve(source.currentPath),
+      feedVersion: 'R8_R9_20261221'
+    })
+    expect(issues).toEqual(expect.arrayContaining([
+      expect.objectContaining({ code: 'source_service_exceptions_mismatch' }),
+      expect.objectContaining({ code: 'public_service_exceptions_mismatch' }),
+      expect.objectContaining({ code: 'service_exception_not_applied', date: '20270103' })
+    ]))
+  })
+
   it('採用済みの公式ページとPDFだけなら公開可能と判定する', () => {
     const snapshot = {
       collectedAt: '2026-08-06T00:00:00.000Z',
       sources: [{
         id: 'ama-town',
-        pages: [{ url: source.sourceUrl, updatedText: '更新日：2026年7月1日' }],
+        pages: [{ url: source.sourceUrl, updatedText: '更新日：2026年12月28日' }],
         documents: source.sourceDocuments.map((document: any) => ({ ...document, type: 'timetable', dateText: document.sourceDate }))
       }]
     }
@@ -50,18 +68,18 @@ describe('交通ソースの公開前ゲート', () => {
 
   it('未採用の公式更新と新しい時刻表を公開停止理由として返す', () => {
     const snapshot = {
-      collectedAt: '2026-08-06T00:00:00.000Z',
+      collectedAt: '2026-12-29T00:00:00.000Z',
       sources: [{
         id: 'ama-town',
-        pages: [{ url: source.sourceUrl, updatedText: '更新日：2026年8月6日' }],
+        pages: [{ url: source.sourceUrl, updatedText: '更新日：2026年12月29日' }],
         documents: [{
           type: 'timetable',
-          dateText: '2026-08-06',
+          dateText: '2026-12-29',
           url: 'https://example.test/new-ama-timetable.pdf'
         }]
       }]
     }
-    expect(collectSourceMonitorIssues({ source, snapshot, now: new Date('2026-08-07T00:00:00.000Z') }))
+    expect(collectSourceMonitorIssues({ source, snapshot, now: new Date('2026-12-30T00:00:00.000Z') }))
       .toEqual(expect.arrayContaining([
         expect.objectContaining({ code: 'unadopted_official_page_update' }),
         expect.objectContaining({ code: 'unadopted_timetable_document' })
@@ -73,7 +91,7 @@ describe('交通ソースの公開前ゲート', () => {
       collectedAt: '2026-08-01T00:00:00.000Z',
       sources: [{
         id: 'ama-town',
-        pages: [{ url: source.sourceUrl, updatedText: '更新日：2026年7月1日' }],
+        pages: [{ url: source.sourceUrl, updatedText: '更新日：2026年12月25日' }],
         documents: []
       }]
     }
@@ -87,7 +105,7 @@ describe('交通ソースの公開前ゲート', () => {
       collectedAt: '2026-08-06T00:00:00.000Z',
       sources: [{
         id: 'ama-town',
-        pages: [{ url: source.sourceUrl, updatedText: '更新日：2026年7月1日' }],
+        pages: [{ url: source.sourceUrl, updatedText: '更新日：2026年12月25日' }],
         documents: [{ ...document, type: 'timetable', hash: 'different-hash' }]
       }]
     }

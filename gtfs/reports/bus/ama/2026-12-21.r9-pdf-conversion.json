@@ -1,0 +1,62 @@
+{
+  "feedVersion": "R8_R9_20261221",
+  "counts": {
+    "trips": 432,
+    "stopTimes": 7929,
+    "services": 42
+  },
+  "correctedR8Trips": [
+    "R8_21_R8_AMA_P4_01_holiday_H1_700",
+    "R8_22_R8_AMA_P4_01_weekday_W2_726",
+    "R8_26_R8_AMA_P4_01_holiday_H4_1535",
+    "R8_26_R8_AMA_P4_01_weekday_W6_1535"
+  ],
+  "documents": [
+    {
+      "id": "toyoda-20251222",
+      "title": "R8_豊田線時刻表_20251222-1.pdf",
+      "sourceDate": "2025-12-22",
+      "file": "gtfs/pdf/bus/ama/r8/R8_豊田線時刻表_20251222-1.pdf",
+      "sha256": "9d7e70fc97776e7680a453a16f6daed00c743fb2bdccf77a7b5307fb179de167"
+    },
+    {
+      "id": "ama-20251222",
+      "title": "R8_海士島線時刻表_20251222-1.pdf",
+      "sourceDate": "2025-12-22",
+      "file": "gtfs/pdf/bus/ama/r8/R8_海士島線時刻表_20251222-1.pdf",
+      "sha256": "292eb6bf7f89bf21cc5b2639e13e0b24062f776145827e78390d5f057f55f63f"
+    },
+    {
+      "id": "toyoda-20260611",
+      "title": "R8_豊田線時刻表.pdf",
+      "sourceDate": "2026-06-11",
+      "url": "https://storage.googleapis.com/ama-town-portal/media/uploaded-files/R8_6.1%E8%B1%8A%E7%94%B0%E7%B7%9A%E6%99%82%E5%88%BB%E8%A1%A8%E6%94%B9%E5%AE%9A_20260611.pdf",
+      "file": "gtfs/pdf/bus/ama/r8/R8_豊田線時刻表改定_20260611.pdf",
+      "sha256": "55f04419fff498da59f6d7cd89791bc1b6f01929ced6af7f92c26ff6feb64f0b"
+    },
+    {
+      "id": "ama-20260611",
+      "title": "R8_海士島線時刻表.pdf",
+      "sourceDate": "2026-06-11",
+      "url": "https://storage.googleapis.com/ama-town-portal/media/uploaded-files/R8_6.1%E6%B5%B7%E5%A3%AB%E5%B3%B6%E7%B7%9A%E6%99%82%E5%88%BB%E8%A1%A8%E6%94%B9%E5%AE%9A_20260611.pdf",
+      "file": "gtfs/pdf/bus/ama/r8/R8_海士島線時刻表改定_20260611.pdf",
+      "sha256": "db2f84de76797985ee601dec37a2208822ff0b8544d5fec1cf525ee25e7e86c1"
+    },
+    {
+      "id": "ama-20261221",
+      "title": "R9_海士島線時刻表_20261221.pdf",
+      "sourceDate": "2026-12-21",
+      "url": "https://storage.googleapis.com/ama-town-portal/media/%E8%B7%AF%E7%B7%9A%E3%83%90%E3%82%B9%E6%99%82%E5%88%BB%E8%A1%A8/R9_%E6%B5%B7%E5%A3%AB%E5%B3%B6%E7%B7%9A%E6%99%82%E5%88%BB%E8%A1%A8_20261221.pdf",
+      "file": "gtfs/pdf/bus/ama/r9/R9_海士島線時刻表_20261221.pdf",
+      "sha256": "d906ae505a3a0d709609f78e45edc64342bc20e32e5f6a79c140b59381a28ebd"
+    },
+    {
+      "id": "toyoda-20261221",
+      "title": "R9_豊田線時刻_20261221.pdf",
+      "sourceDate": "2026-12-21",
+      "url": "https://storage.googleapis.com/ama-town-portal/media/%E8%B7%AF%E7%B7%9A%E3%83%90%E3%82%B9%E6%99%82%E5%88%BB%E8%A1%A8/R9_%E8%B1%8A%E7%94%B0%E7%B7%9A%E6%99%82%E5%88%BB_20261221.pdf",
+      "file": "gtfs/pdf/bus/ama/r9/R9_豊田線時刻_20261221.pdf",
+      "sha256": "065de7122c7e6e14b29f596833c237b3cb303ff5f1226141c9ed7464aa3b42c6"
+    }
+  ]
+}

@@ -154,6 +154,7 @@ function buildPublicData(mode, id) {
       updatedAt: sourceInfo.sourceUpdatedAt || null,
       officialPageUpdatedAt: sourceInfo.officialPageUpdatedAt || null,
       legacyEndDate: sourceInfo.legacyEndDate || null,
+      ...(sourceInfo.serviceExceptions?.length ? { serviceExceptions: sourceInfo.serviceExceptions } : {}),
       urls: (sourceInfo.documents || []).map(document => document.url).filter(Boolean),
       documents: (sourceInfo.documents || []).map(document => ({
         id: document.id,

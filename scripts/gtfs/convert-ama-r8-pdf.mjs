@@ -591,8 +591,12 @@ function documentById(documents, id) {
 function main() {
   const args = parseArgs(process.argv.slice(2))
   const sourceMetadata = readSourceMetadata()
-  const legacyDocuments = sourceMetadata.legacySourceDocuments || []
-  const revisionDocuments = sourceMetadata.sourceDocuments || []
+  const documents = [...(sourceMetadata.legacySourceDocuments || []), ...(sourceMetadata.sourceDocuments || [])]
+  const legacyDocuments = ['toyoda-20251222', 'ama-20251222'].map(id => documentById(documents, id))
+  const revisionDocuments = ['toyoda-20260611', 'ama-20260611'].map(id => documentById(documents, id))
+  if (sourceMetadata.currentRawDate > '2026-06-11' && (args.updateCurrent || resolve(args.outputDir) === resolve(CURRENT_DIR) || resolve(args.outputDir) === resolve(RAW_DIR) || args.writeReport)) {
+    throw new Error('R9 採用済みです。R8 の再現は --output <別ディレクトリ> --no-report を指定してください。')
+  }
   verifySourceDocuments([...legacyDocuments, ...revisionDocuments])
 
   const legacyToyodaPdf = sourceDocumentPath(documentById(legacyDocuments, 'toyoda-20251222'))
@@ -657,8 +661,8 @@ function main() {
   const sourceInfo = {
     version: 1,
     sourceId: sourceMetadata.sourceId || 'ama-town',
-    sourceUpdatedAt: sourceMetadata.currentRawDate,
-    officialPageUpdatedAt: sourceMetadata.officialPageUpdatedAt,
+    sourceUpdatedAt: '2026-06-11',
+    officialPageUpdatedAt: '2026-07-01',
     convertedAt,
     feedVersion: FEED_VERSION,
     legacyEndDate: '2026-05-31',

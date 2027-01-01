@@ -62,6 +62,7 @@ function signature(trip: BusSearchFeed['trips'][number]): string {
 }
 
 function expectedNoService(feedId: BusFeedId, date: string): boolean {
+  if (feedId === 'ama') return date === '2027-01-01' // 公式の掲載期間は1/2から
   if (feedId === 'okinoshima') return ['2026-01-01', '2026-01-02', '2026-01-03'].includes(date)
   if (feedId !== 'chibu') return false
   const [year, month, day] = date.split('-').map(Number)
